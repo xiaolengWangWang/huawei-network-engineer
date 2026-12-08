@@ -170,12 +170,7 @@ interface Eth-Trunk 1
  mode lacp-static
  port link-type trunk
  port trunk allow-pass vlan 10 20
-quit
-interface GigabitEthernet 0/0/1
- eth-trunk 1
-quit
-interface GigabitEthernet 0/0/2
- eth-trunk 1
+ trunkport GigabitEthernet 0/0/1 to 0/0/2
 quit
 return
 save
@@ -199,12 +194,7 @@ interface Eth-Trunk 1
  mode lacp-static
  port link-type trunk
  port trunk allow-pass vlan 10 20
-quit
-interface GigabitEthernet 0/0/1
- eth-trunk 1
-quit
-interface GigabitEthernet 0/0/2
- eth-trunk 1
+ trunkport GigabitEthernet 0/0/1 to 0/0/2
 quit
 return
 save
@@ -216,7 +206,6 @@ save
 
 ~~~text
 display eth-trunk 1
-display lacp statistics
 display interface brief
 display vlan
 ~~~
