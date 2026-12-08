@@ -14,7 +14,7 @@ Quick reference for Huawei VRP (S-series switches, AR/NE routers, USG firewalls)
 | Show running config | `show running-config` | `display current-configuration` |
 | Show saved config | `show startup-config` | `display saved-configuration` |
 | Save config | `write memory` | `save` (user view) |
-| Commit (VRP8 / CE / NE) | N/A | `commit` |
+| Apply candidate configuration | N/A | `commit` on platforms using candidate configuration |
 | Show routing table | `show ip route` | `display ip routing-table` |
 | Show interface summary | `show ip interface brief` | `display ip interface brief` / `display interface brief` |
 | Access port | `switchport mode access` | `port link-type access` |
@@ -28,7 +28,6 @@ Quick reference for Huawei VRP (S-series switches, AR/NE routers, USG firewalls)
 ```text
 system-view
 sysname SW-CORE-01
-undo info-center enable                     # Optional in labs; keep enabled in production
 clock timezone BJ add 08:00:00
 stelnet server enable
 ssh authentication-type default password
@@ -36,6 +35,8 @@ user-interface vty 0 4
  authentication-mode aaa
  protocol inbound ssh
 ```
+
+This SSH excerpt assumes management reachability, server key material and a permitted AAA user. Check the supported SSH and authentication commands for the device and confirm access from a second session before changing the management path.
 
 ## 3. Layer 2 Switching and Diagnostics
 
@@ -47,7 +48,7 @@ user-interface vty 0 4
 - Hybrid port: `port link-type hybrid` + `port hybrid pvid vlan 10` + `port hybrid untagged vlan 10`
 - LACP Eth-Trunk:
   - `interface Eth-Trunk 1`
-  - `mode lacp-static` (or `mode lacp` on VRP8)
+  - `mode lacp-static` on the switches used in the lab. Check the mode names supported by the target release.
   - `trunkport GigabitEthernet 0/0/1 to 0/0/2`
 - MSTP root: `stp mode mstp`, `stp instance 1 root primary`, `stp edged-port enable` (on access ports)
 
@@ -77,7 +78,7 @@ user-interface vty 0 4
 
 ### OSPF
 
-- `display ospf peer brief` (healthy state: `Full`)
+- `display ospf peer brief` (expect `Full` where adjacency is required, and `2-Way` between two DROthers on a broadcast segment)
 - `display ospf peer` (check DR/BDR, Router ID, dead timer, area ID)
 - `display ospf lsdb` (inspect Router/Network/Summary/ASE LSAs)
 - `display ospf error` (rapidly spot area mismatch, hello/dead timer mismatch, MTU mismatch, auth failure)
@@ -93,7 +94,7 @@ user-interface vty 0 4
 
 - `display bgp peer` (healthy state: `Established`)
 - `display bgp routing-table` (check `*` valid and `>` best; inspect NextHop, LocPrf, PrefVal, MED, Path/Ogn)
-- `display bgp routing-table 10.0.0.0 24` (see why a route was not selected as best)
+- `display bgp routing-table 10.0.0.0 24` (compare validity, next hop and attributes for the same prefix)
 - `display bgp routing-table peer <ip> advertised-routes`
 - `display bgp routing-table peer <ip> received-routes`
 
@@ -107,8 +108,8 @@ user-interface vty 0 4
 
 ### IPsec VPN
 
-- `display ike sa` (Phase 1: look for `RD|ST` established flags)
-- `display ipsec sa` (Phase 2: check `Inbound`/`Outbound` SPI and encrypted/decrypted packet counts)
+- `display ike sa` (check IKE negotiation state and peer)
+- `display ipsec sa` (check Child SA or IPsec SA selectors, inbound and outbound SPI, and counters exposed by the release)
 - `display ipsec statistics` (check dropped packets and reason)
 
 ### Huawei USG Firewall
@@ -130,4 +131,4 @@ Before any production change, capture baseline outputs:
 - `display ip routing-table statistics`
 - `display ospf peer brief` / `display bgp peer` / `display vrrp brief`
 
-On VRP8 / CloudEngine, use `commit trial <seconds>` for risky remote changes so the device auto-rolls back if management connectivity is lost.
+On platforms that support trial commits, verify the timeout unit and confirmation sequence for the exact release. Set aside time to validate the management path and confirm the trial. Keep an independent management path available for remote changes.

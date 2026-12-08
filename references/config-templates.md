@@ -1,10 +1,10 @@
 # Huawei VRP Configuration Templates
 
-Standardized, production-aligned templates for Huawei S-series switches, AR routers, and USG firewalls. Adapt interface names, VLAN IDs, and IP prefixes to match the user's topology.
+Worked examples for Huawei S-series switches, AR routers, and USG firewalls. Check the software release, interface names, VLANs, addresses and configuration mode before use. Lines starting with `#` describe the example. Enter commands without those lines. Any `save` shown belongs after successful verification.
 
 ## 1. Campus Aggregation/Core Switch (VLAN + Eth-Trunk + MSTP + VRRP + OSPF)
 
-Target: Huawei S5700/S6700/S7700 (VRP5). For CloudEngine (VRP8), add `commit` at the end.
+This example shows Core A on an S-series switch. On Core B, use distinct physical gateway addresses with the same VRRP virtual IPs and VRIDs. Set the intended VRRP primary and MSTP root together for each VLAN. Verify that the interface tracked by VRRP actually loses state when the required uplink fails. For models with candidate configuration, verify the compatible commands and apply them with the device's documented commit sequence.
 
 ```text
 system-view
@@ -153,14 +153,11 @@ sysname FW-EDGE-01
 interface GigabitEthernet 1/0/0
  description TO-TRUST-CORE
  ip address 172.16.100.1 255.255.255.252
- service-manage ping permit
- service-manage ssh permit
 quit
 
 interface GigabitEthernet 1/0/1
  description TO-UNTRUST-ISP
  ip address 203.0.113.2 255.255.255.252
- service-manage ping permit
 quit
 
 # Bind interfaces to security zones (mandatory on USG)
@@ -178,13 +175,14 @@ security-policy
   destination-zone untrust
   source-address 10.10.0.0 mask 255.255.0.0
   action permit
- rule name PERMIT_LOCAL_OSPF
-  source-zone local
-  source-zone trust
-  destination-zone local
+ quit
+ rule name PERMIT_PUBLISHED_HTTPS
+  source-zone untrust
   destination-zone trust
-  service ospf
+  destination-address 10.10.20.10 mask 255.255.255.255
+  service https
   action permit
+ quit
 quit
 
 # NAT policy: Easy-IP for outbound internet access
@@ -194,6 +192,7 @@ nat-policy
   destination-zone untrust
   source-address 10.10.0.0 mask 255.255.0.0
   action source-nat easy-ip
+ quit
 quit
 
 # Publish internal web server (DNAT)
@@ -205,9 +204,13 @@ return
 save
 ```
 
-**Verification**: `display zone`, `display security-policy rule all`, `display firewall session table`.
+The example uses static routes. The inbound security policy matches the translated server `10.10.20.10:443`. The outside client connects to `203.0.113.2:8443`. The server's return path must pass through this firewall. [Huawei security policy and NAT processing order](https://info.support.huawei.com/info-finder/encyclopedia/en/detail?action=queryEntityDetail&keyword=Security+Policy)
+
+Use `display zone`, `display security-policy rule all`, and `display firewall session table`. From the outside test client, confirm that TCP/8443 reaches the server and that an unpublished port fails. From the inside, verify outbound source NAT separately.
 
 ## 5. Site-to-Site IPsec VPN (IKEv2 on AR Router)
+
+This example configures one peer. Replace the documentation address and key placeholder. On the other peer, mirror the traffic selectors and agree on the IKE and IPsec proposals. Check the exact IKEv2 syntax for the release.
 
 ```text
 # 1. Interesting traffic ACL
@@ -226,7 +229,7 @@ quit
 
 ike peer PEER-BRANCH
  undo version 1
- pre-shared-key cipher Huawei@2026!
+ pre-shared-key cipher <SITE_SPECIFIC_PSK>
  ike-proposal 10
  remote-address 198.51.100.2
 quit
@@ -243,10 +246,12 @@ ipsec policy POLICY-BRANCH 10 isakmp
  proposal PROP-BRANCH
 quit
 
-# 4. Apply on WAN interface (ensure NAT exempts ACL 3001 first!)
+# 4. Apply on the WAN interface after configuring the NAT exemption
 interface GigabitEthernet 0/0/0
  ipsec policy POLICY-BRANCH
 quit
 ```
 
-**Gotcha**: If outbound NAT runs on the same WAN interface, add a `rule deny` for the VPN interesting traffic before the `rule permit` in the NAT ACL so VPN packets are not NATed before encryption.
+When the WAN also provides internet NAT, use the platform's NAT exemption mechanism for the source and destination VPN subnets. If an advanced NAT ACL is supported, put the VPN exclusion before the general internet NAT match. ACL 3001 is the IPsec selector and continues to permit the protected subnet pair.
+
+Generate traffic between the protected subnets, then use `display ike sa` and `display ipsec sa` to verify both inbound and outbound packet counters. If only one direction increments, check the reverse route, peer selectors, and firewall policy.

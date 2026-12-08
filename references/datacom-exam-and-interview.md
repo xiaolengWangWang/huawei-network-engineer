@@ -1,6 +1,12 @@
 # Huawei Datacom Exam and Interview Guide
 
-Reference map for HCIA/HCIP/HCIE-Datacom scope, high-frequency interview questions, and resume optimization.
+Use this study map to select a starting level. Check the outline for the exact certification and version you plan to take. [Huawei Datacom certification overview](https://e.huawei.com/en/news/ebg/2020/datacom-certification-launch-for-future-professional)
+
+| Level | Lab guide | What to demonstrate |
+| --- | --- | --- |
+| HCIA | [Switching, single-area OSPF, and NAT](hcia-knowledge-and-lab.md) | Trace a packet through the LAN and the internet edge. |
+| HCIP | [Campus redundancy and dual BGP exits](hcip-knowledge-and-lab.md) | Predict route policy outcomes and prove failover with route and traffic evidence. |
+| HCIE | [MPLS VPN, EVPN, SRv6, and redistribution](hcie-knowledge-and-lab.md) | Trace a tenant prefix from origination through route import to forwarding and return traffic. |
 
 ## 1. Datacom Certification Scope Map
 
@@ -14,7 +20,7 @@ Reference map for HCIA/HCIP/HCIE-Datacom scope, high-frequency interview questio
 
 ### HCIP-Datacom (Professional)
 
-- **Core**: Multi-area OSPF (LSA 1/2/3/4/5/7, Stub/Totally Stub/NSSA, route aggregation, authentication), IS-IS (Level-1/Level-2, DIS vs. DR), BGP (4 packet types, 6 states, 13-step Huawei path selection, RR, Confederation), Route-Policy, IP-Prefix, Policy-Based Routing (PBR).
+- **Core**. Multi-area OSPF, IS-IS Level 1 and Level 2, BGP states and route selection, route reflection, Confederation, Route-Policy, IP-Prefix, and PBR.
 - **High Availability**: MSTP + VRRP load balancing, BFD linkage, Eth-Trunk LACP, iStack/CSS.
 - **Enterprise/Campus/WAN Subtracks**: MPLS LDP and MPLS BGP VPN, VXLAN/EVPN basics, IPsec/GRE/DSVPN, USG security policies and HRP dual-system hot standby, QoS (classification, marking, congestion management/avoidance).
 
@@ -32,9 +38,9 @@ Use the 3-step answer format: **Core Principle** -> **Huawei VRP / Protocol Deta
 1. **OSPF neighbor stuck in Init / 2-Way / ExStart / Exchange?**
    - `Init`: One-way reachability (ACL/firewall blocking multicast 224.0.0.5 or unidirectional fiber).
    - `2-Way`: Normal between DROther routers on a broadcast network; if stuck unexpectedly, check `priority 0` on all peers.
-   - `ExStart/Exchange`: Most commonly **MTU mismatch** (when `ospf mtu-enable` is set) or duplicate Router ID. Verify with `display ospf error`.
+   - `ExStart/Exchange`. Check DD negotiation, interface MTU and the release's MTU check behavior, duplicate Router IDs, and packet loss. Start with `display ospf peer`, `display ospf interface`, and `display ospf error`.
 2. **Huawei BGP path selection order (top attributes)?**
-   - Valid next-hop required first. Then: `PrefVal` (Huawei-proprietary, local to router, highest wins) -> `Local_Pref` (AS-wide, highest wins) -> Locally originated (manual summary > auto summary > network > import-route) -> Shortest `AS_Path` -> `Origin` (IGP > EGP > Incomplete) -> Lowest `MED` -> eBGP over iBGP -> Lowest IGP cost to Next_Hop.
+   - Start with a valid and reachable next hop. Typical comparisons include higher PrefVal, higher Local_Pref, locally originated paths, shorter AS_Path, Origin, lower MED when eligible for comparison, eBGP over iBGP, and lower IGP cost to the next hop. Explain which attribute changed in the scenario and compare the actual paths for one prefix.
 3. **Why combine MSTP with VRRP in a dual-core campus network?**
    - Align the MSTP root bridge for Instance X with the VRRP Master for the corresponding VLANs. Otherwise, traffic takes a suboptimal path across the inter-core trunk (layer-2 detour) before reaching the VRRP Master.
 4. **Difference between Route-Policy and PBR (Policy-Based Routing)?**
@@ -42,9 +48,11 @@ Use the 3-step answer format: **Core Principle** -> **Huawei VRP / Protocol Deta
 5. **Why does ping fail through a Huawei USG firewall even when routes are correct?**
    - Check in order: interface added to security zone -> `security-policy` permits source-zone to destination-zone -> `service-manage ping permit` on interface (if pinging firewall itself) -> NAT policy / reverse route check -> `display firewall session table` and `display firewall statistic system discard`.
 6. **What happens during a TCP 3-way handshake and how do firewalls track it?**
-   - SYN -> SYN-ACK -> ACK. Stateful firewalls (USG) create a session entry on the initial SYN (`display firewall session table`). Asymmetric routing where SYN goes through FW-A and SYN-ACK returns through FW-B causes session drops unless HRP state sync is enabled.
+   - SYN → SYN-ACK → ACK. A stateful USG can create a session on the allowed initial SYN (`display firewall session table`). With asymmetric routing, the returning packet may reach a firewall without the matching session. Check both paths, session ownership and synchronization, NAT state, and the deployed HA forwarding mode.
 7. **VLAN Trunk vs. Hybrid port on Huawei switches?**
    - Trunk only strips the tag of the PVID VLAN; Hybrid can strip tags (untagged) for multiple VLANs on egress, useful for voice/data or isolated-VLAN scenarios.
+8. **Why is a VPNv4 route visible on a PE while the tenant still cannot reach it?**
+   - Check whether the remote route's export RT matches the local VRF's import RT. Then check whether the VPN route is installed, the next hop resolves over the transport tunnel, the outgoing label is present, and the remote CE has a return route. Each check identifies a different stage.
 
 ## 3. Resume Bullet Optimization Formula
 

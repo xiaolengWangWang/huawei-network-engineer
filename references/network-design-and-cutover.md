@@ -7,7 +7,7 @@ Reference templates for Huawei campus/enterprise architecture planning, IP/VLAN 
 Choose the pattern based on endpoint scale and budget:
 
 - **Small Office (< 200 endpoints)**: Two-tier (Core/Aggregation switch + Access switches + single/dual USG firewall or AR router).
-- **Medium/Large Campus (200 to 5,000 endpoints)**: Three-tier (Core CSS/iStack + Aggregation iStack + Access switches + USG HRP egress cluster). Prefer **CSS/iStack + Eth-Trunk** over pure MSTP+VRRP to eliminate blocked links and simplify L2 topology.
+- **Medium or large campus**. Evaluate a three-tier design when building or distribution boundaries justify it. Compare CSS/iStack with a dual-core design using MSTP and VRRP based on uplink capacity, failure domains, software upgrade behavior, and supported cross-device aggregation.
 - **Large Campus / Multi-Service / Cloud-Ready**: Underlay (OSPF/IS-IS) + Overlay (VXLAN + BGP EVPN) managed by iMaster NCE-Campus for unified wired/wireless policy and micro-segmentation.
 
 ## 2. IP and VLAN Allocation Table Standard
@@ -35,14 +35,20 @@ Every cutover plan must contain these five sections:
 
 ### Phase 1: Pre-Cutover Preparation (T-24h to T-1h)
 
-- Export full configs (`display current-configuration`) and save (`save`) on all affected devices.
+- Export the running configuration and record the startup configuration and file shown by `display startup`. Agree which configuration is the rollback baseline before overwriting a startup file. Check access to the backup and out-of-band management path.
 - Record baseline metrics: interface UP counts, ARP entry counts, routing table counts, OSPF/BGP peer states, and key business ping/application checks.
 - Pre-stage new devices, burn-in power/optics, verify optical power (`display transceiver verbose`), and pre-load non-disruptive configs offline.
 - Label all patch cables at both ends before touching the rack.
 
 ### Phase 2: Cutover Execution (Maintenance Window)
 
-Present as an ordered table with **Step, Target Device, Action/Command, Owner, Est. Duration, and Check**.
+Record each action with its owner, expected duration, acceptance evidence, and how to reverse it.
+
+| Step | Device and action | Owner | Acceptance evidence | Reversal |
+| --- | --- | --- | --- | --- |
+| 1 | Connect one preconfigured access uplink | Onsite engineer | Expected LLDP neighbor and trunk VLANs | Reconnect original uplink |
+| 2 | Validate a pilot client on each affected VLAN | Network and application owners | Address, gateway, DNS, and login match baseline | Move pilot clients back |
+| 3 | Move the remaining uplinks in agreed batches | Onsite engineer | Key business probes pass after each batch | Reverse the affected batch |
 
 ### Phase 3: Verification Checklist
 
@@ -52,8 +58,8 @@ Present as an ordered table with **Step, Target Device, Action/Command, Owner, E
 
 ### Phase 4: Rollback Trigger Criteria
 
-Define objective stop-loss conditions before starting (for example: core business unreachable for > 15 minutes past scheduled cutover milestone, or unresolved routing loop/packet loss > 5% with < 30 minutes left in the maintenance window).
+Agree on measurable rollback conditions and their owner before the change. Work back from the window end to set the latest rollback start. For a 23:00 window end, a 20-minute rollback and 10 minutes for verification give a 22:30 decision deadline. Record shorter service-specific thresholds where required.
 
 ### Phase 5: Concrete Rollback Procedure
 
-List exact physical and CLI reversal steps (reconnect original fiber uplinks, `undo` new route/policy or restore saved `.cfg` via `startup saved-configuration <backup.cfg>` and reboot if required), followed by re-running the Phase 3 verification checklist against Phase 1 baselines.
+Reverse the affected physical and configuration steps in the documented order. If the plan uses a saved startup file, verify the exact release's selection command, file path, reboot effect, and console access beforehand. Re-run the verification checklist against the recorded baseline, including an application test and management access. Save the accepted final configuration once verification passes.
