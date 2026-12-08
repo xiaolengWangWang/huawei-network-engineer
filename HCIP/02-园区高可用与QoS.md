@@ -1,6 +1,6 @@
 # 02 园区高可用与 QoS
 
-### 5. 园区高可用（MSTP + VRRP + BFD + Eth-Trunk / iStack）
+## 5. 园区高可用（MSTP + VRRP + BFD + Eth-Trunk / iStack）
 
 * **MSTP + VRRP 黄金法则**：某 VLAN 对应的 **MSTP 实例主根桥**必须与该 VLAN 的 **VRRP Master** 落在**同一台核心交换机**上，否则二层流量绕行核心间互联链路形成次优路径。
 
@@ -10,7 +10,7 @@
 
 * **iStack / CSS 堆叠**：将多台核心/汇聚物理交换机虚拟为一台逻辑设备，配合跨框 Eth-Trunk（LACP）天然消除二层环路，替代传统 MSTP+VRRP 成为现代园区网主流方案。
 
-### 6. QoS 与链路拥塞
+## 6. QoS 与链路拥塞
 
 | 阶段 | 查看什么 | 如何验证 |
 | --- | --- | --- |
