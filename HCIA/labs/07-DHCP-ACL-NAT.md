@@ -16,7 +16,15 @@ PC1 VLAN10 ---- SW-ACC ---- SW-CORE ---- R-EGRESS ---- R-ISP
 PC2 VLAN20 ----/            DHCP/OSPF     ACL/NAT       Loopback
 ~~~
 
-## 3. 地址规划
+## 3. 接口映射与地址规划
+
+| 链路 | 本端 | 对端 |
+| --- | --- | --- |
+| PC1 接入 | SW-ACC Ethernet 0/0/1 | PC1 Eth0 |
+| PC2 接入 | SW-ACC Ethernet 0/0/2 | PC2 Eth0 |
+| 接入上联 | SW-ACC GE0/0/1 | SW-CORE GE0/0/1 |
+| 核心至出口 | SW-CORE GE0/0/2（Access VLAN 100） | R-EGRESS GE0/0/0 |
+| 出口至 ISP | R-EGRESS GE0/0/1 | R-ISP GE0/0/0 |
 
 | 节点 | 地址 |
 | --- | --- |
