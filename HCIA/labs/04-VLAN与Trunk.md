@@ -9,7 +9,7 @@
 
 ## 2. 拓扑与接口
 
-使用两台二层交换机 SW1、SW2。
+使用两台二层交换机 SW1、SW2，接入口示例按 S3700 的 Ethernet 0/0/x 命名；若使用 S5700，应替换为实际 GE 接口名。
 
 ~~~text
 PC1 -- SW1 Ethernet0/0/1      SW2 Ethernet0/0/1 -- PC3
