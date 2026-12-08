@@ -113,10 +113,12 @@ acl number 3000
 quit
 interface GigabitEthernet 0/0/0
  ip address 172.16.100.1 255.255.255.252
+ undo shutdown
  traffic-filter inbound acl 3000
 quit
 interface GigabitEthernet 0/0/1
  ip address 203.0.113.2 255.255.255.252
+ undo shutdown
  nat outbound 2000
 quit
 ip route-static 0.0.0.0 0.0.0.0 203.0.113.1
@@ -136,6 +138,7 @@ system-view
 sysname R-ISP
 interface GigabitEthernet 0/0/0
  ip address 203.0.113.1 255.255.255.252
+ undo shutdown
 quit
 interface LoopBack 0
  ip address 192.0.2.8 255.255.255.255
