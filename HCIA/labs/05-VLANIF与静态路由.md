@@ -88,9 +88,11 @@ system-view
 sysname R1
 interface GigabitEthernet 0/0/0
  ip address 172.16.100.1 255.255.255.252
+ undo shutdown
 quit
 interface GigabitEthernet 0/0/1
  ip address 10.0.12.1 255.255.255.252
+ undo shutdown
 quit
 ip route-static 192.168.10.0 255.255.255.0 172.16.100.2
 ip route-static 192.168.20.0 255.255.255.0 172.16.100.2
@@ -106,9 +108,11 @@ system-view
 sysname R2
 interface GigabitEthernet 0/0/0
  ip address 10.0.12.2 255.255.255.252
+ undo shutdown
 quit
 interface GigabitEthernet 0/0/1
  ip address 192.168.30.254 255.255.255.0
+ undo shutdown
 quit
 ip route-static 192.168.10.0 255.255.255.0 10.0.12.1
 ip route-static 192.168.20.0 255.255.255.0 10.0.12.1
