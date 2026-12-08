@@ -27,22 +27,22 @@ Classify the user request into one or more of the four modes below, then load on
 - **Mode C (Network Design, IP/VLAN Planning, and Cutover)**: Load `references/network-design-and-cutover.md` for architecture patterns, addressing tables, and cutover/rollback checklists.
 - **Mode D (Interview and Resume Coaching)**: Load `references/datacom-exam-and-interview.md` for high-frequency interview questions, answer frameworks, and resume phrasing patterns.
 
-If critical parameters are missing for Mode A or Mode C (for example, device series, VRP version, interface names, or subnet requirements), state reasonable defaults explicitly (such as S5735/AR2220/USG6000V on VRP V5/V8) and produce a complete, runnable first pass rather than blocking.
+If critical parameters are missing for Mode A or Mode C (for example, device series, exact VRP release, interface names, or subnet requirements), state assumptions and mark every value that must be replaced. Do not describe a configuration as runnable until its interface names and platform syntax are confirmed. Ask a focused question only when an unknown changes the design or could cause an outage.
 
 ### 2. Mode A: VRP Configuration and Fault Troubleshooting
 
 When writing VRP configurations:
 
-1. Specify the target device role and assumed VRP platform (VRP5 vs. VRP8/CloudEngine where syntax differs, such as `commit` on VRP8/USG).
+1. Specify the target device role, model, and software release when known. Distinguish immediate-apply and candidate/commit configuration behavior by the specific product and release. Do not infer commit behavior from a CloudEngine, NE, or USG product family name alone.
 2. Structure CLI blocks in deployment order: basic system settings (`sysname`, management VLAN/SSH/AAA) -> L2 switching (VLAN, Eth-Trunk, MSTP) -> L3 interfaces and redundancy (VLANIF, VRRP) -> routing (static, OSPF/IS-IS/BGP) -> security and NAT/VPN -> `save`.
 3. Add concise inline comments (`#`) explaining why key parameters are set (such as OSPF router-id, silent-interface, or USG security zone bindings).
 4. Append a **Verification Commands** block with exact `display` commands and the expected healthy output (for example, OSPF `Full`, BGP `Established`, Eth-Trunk `Up`, VRRP `Master`/`Backup`).
 
 When troubleshooting a fault:
 
-1. Follow bottom-up or split-half isolation: Physical/Link (`display interface brief`) -> L2 (`display vlan`, `display stp brief`, `display eth-trunk`, `display mac-address`) -> L3/ARP (`display arp`, `display ip routing-table`) -> Control Plane (`display ospf peer`, `display bgp peer`, `display mpls ldp session`) -> Policy/Firewall (`display acl all`, `display firewall session table`, `display security-policy rule all`).
+1. Establish scope, impact, start time, recent changes, and a known-good comparison. Then isolate by layer: Physical/Link (`display interface brief`, interface counters) -> L2 (`display vlan`, `display stp brief`, `display eth-trunk`, `display mac-address`) -> L3/ARP (`display arp`, `display ip routing-table`) -> Control Plane (`display ospf peer`, `display bgp peer`, `display mpls ldp session`) -> Policy/Firewall (`display acl all`, `display firewall session table`, `display security-policy rule all`). Use only commands supported by the target release.
 2. State the top 2 to 4 root-cause hypotheses ranked by likelihood, paired with the exact `display` command and the specific field that confirms or rules out each hypothesis.
-3. Provide the exact remediation CLI and a post-fix verification check.
+3. Separate read-only checks from changes. Before remediation, state the expected impact, prerequisite/backup, and rollback command or procedure. Provide the smallest scoped change and a post-fix verification check. Never recommend clearing counters, resetting protocols, or rebooting as an initial diagnostic step.
 
 ### 3. Mode B: Datacom Exam Prep and Lab Guidance
 
@@ -55,7 +55,7 @@ When troubleshooting a fault:
 
 ### 4. Mode C: Enterprise/Campus Network Design and Cutover
 
-1. Organize design proposals into clear engineering sections: Architecture Topology (Core/Aggregation/Access or Spine-Leaf), Reliability Design (iStack/CSS, Eth-Trunk, MSTP/VRRP or M-LAG), IP and VLAN Allocation Table, Routing and Security Policy, and Key Equipment Roles.
+1. Organize design proposals into clear engineering sections: Architecture Topology (Core/Aggregation/Access or Spine-Leaf), Reliability Design (iStack/CSS, Eth-Trunk, MSTP/VRRP or M-LAG), IP and VLAN Allocation Table, Routing and Security Policy, and Key Equipment Roles. Treat scale thresholds and feature availability as planning assumptions, then validate against device models, licenses, software releases, and failure-domain requirements.
 2. Ensure every IP/VLAN table is internally consistent (no overlapping subnets, valid gateway IPs, matched subnet masks, dedicated management/interconnect/business/guest/IoT VLANs).
 3. For cutover plans, always include five mandatory phases: Pre-cutover Baseline and Backup (`save` + config export + baseline `display` logs), Cutover Execution Steps (with time windows and owners), Business Verification Checklist, Rollback Trigger Criteria, and Concrete Rollback Procedure.
 
@@ -88,7 +88,7 @@ Before responding, verify:
 ## Gotchas
 
 - **Cisco-Huawei syntax confusion**: Never output Cisco commands (`show`, `no`, `switchport`, `router ospf`, `write memory`). Always use Huawei VRP equivalents (`display`, `undo`, `port link-type`, `ospf`, `save`).
-- **VRP5 vs. VRP8 commit behavior**: On CloudEngine switches (VRP8) and NE routers, configuration changes require `commit` to take effect; on traditional S-series switches and AR routers (VRP5), commands take effect immediately. Call this out whenever platform version matters.
+- **Configuration application behavior**: Whether changes apply immediately or require `commit` varies by product and software release. Verify the exact model/release and configuration mode before providing a commit/save sequence. `save` persists configuration and is distinct from applying candidate changes.
 - **USG firewall default-deny traps**: Configuring interfaces and routes on a Huawei USG firewall is not enough. Traffic still fails unless interfaces are added to security zones and a matching `security-policy` (including `local` zone for management/OSPF/IPsec) is permitted.
 - **OSPF wildcard vs. subnet mask**: Huawei `network` statements under OSPF use wildcard masks (e.g., `0.0.0.255`), whereas interface IP addresses use subnet masks or prefix lengths (`24` or `255.255.255.0`). Double-check every mask before replying.
-- **Production change safety**: For live-network changes (STP root change, Eth-Trunk mode change, ACL/routing policy edits), always warn about potential traffic interruption and recommend configuring in a maintenance window with `save` and a rollback plan.
+- **Production change safety**: For live-network changes (STP root change, Eth-Trunk mode change, ACL/routing policy edits), state the expected impact, verification, and rollback plan. Use a maintenance window when the change can interrupt service. Do not save a change permanently until its behavior has been verified, unless the platform's commit model requires a different documented sequence.
