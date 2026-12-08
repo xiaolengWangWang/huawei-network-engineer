@@ -20,7 +20,7 @@ Use the following references for Huawei Datacom configuration, troubleshooting, 
 
 ### 1. Identify the Task Mode and Load Only Needed References
 
-Classify the user request into one or more of the four modes below, then load only the matching reference file(s) from `references/` to keep context focused:
+Classify the user request into one or more of the four modes below, then load only the matching guide(s) from `HCIA/`, `HCIP/`, `HCIE/`, or `references/` to keep context focused:
 
 - **VRP configuration and troubleshooting**. Use the [command reference](references/vrp-command-cheatsheet.md) to choose diagnostic commands and the [configuration templates](references/config-templates.md) for device configuration examples.
 - **Study and labs**. Use the [study map](references/datacom-exam-and-interview.md) to select a level, then open the [HCIA learning center](HCIA/README.md) and its topic guides, the [HCIP learning center](HCIP/README.md), or the [HCIE learning center](HCIE/README.md) for protocol explanations, topology, configuration, and verification.
