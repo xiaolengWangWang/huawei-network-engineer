@@ -24,6 +24,7 @@ Classify the user request into one or more of the four modes below, then load on
 
 - **VRP configuration and troubleshooting**. Use the [command reference](references/vrp-command-cheatsheet.md) to choose diagnostic commands and the [configuration templates](references/config-templates.md) for device configuration examples.
 - **Study and labs**. Use the [study map](references/datacom-exam-and-interview.md) to select a level, then open the [HCIA learning center](HCIA/README.md) and its topic guides, the [HCIP learning center](HCIP/README.md), or the [HCIE learning center](HCIE/README.md) for protocol explanations, topology, configuration, and verification.
+  - For HCIA, also use the [six-week plan](HCIA/11-六周学习计划.md), [original question bank](HCIA/08-练习题库与答案解析.md), [VRP command guide](HCIA/09-VRP命令速查与配置模板.md), [layered troubleshooting manual](HCIA/10-分层故障排查手册.md), and [staged labs](HCIA/labs/02-分阶段基础实验手册.md) when the user wants a full course or hands-on progression.
 - **Design and cutovers**. Use the [design and cutover guide](references/network-design-and-cutover.md) for architecture, addressing, validation, and rollback.
 - **Interview and resume coaching**. Use the [interview guide](references/datacom-exam-and-interview.md) for questions, answer frameworks, and resume examples.
 
