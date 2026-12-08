@@ -40,10 +40,12 @@ ipv6
 interface GigabitEthernet 0/0/0
  ipv6 enable
  ipv6 address 2001:db8:12::1 64
+ undo shutdown
 quit
 interface GigabitEthernet 0/0/1
  ipv6 enable
  ipv6 address 2001:db8:10::1 64
+ undo shutdown
 quit
 ipv6 route-static 2001:db8:20:: 64 2001:db8:12::2
 return
@@ -59,10 +61,12 @@ ipv6
 interface GigabitEthernet 0/0/0
  ipv6 enable
  ipv6 address 2001:db8:12::2 64
+ undo shutdown
 quit
 interface GigabitEthernet 0/0/1
  ipv6 enable
  ipv6 address 2001:db8:20::1 64
+ undo shutdown
 quit
 ipv6 route-static 2001:db8:10:: 64 2001:db8:12::1
 return
