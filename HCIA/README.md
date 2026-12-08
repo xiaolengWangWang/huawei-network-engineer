@@ -25,6 +25,16 @@
 
 完成课程后，应能独立完成小型企业网地址规划、VLAN/Trunk、三层网关、静态路由、单区域 OSPF、DHCP、ACL、NAT 和基础运维，并能按分层方法定位常见故障。课程同时保留 WLAN、WAN、IPv6、SDN 和自动化入门内容。
 
+## 逐设备配置实验
+
+- [实验 03：基础接入与 VRP 命令](labs/03-基础接入与VRP命令.md)
+- [实验 04：VLAN 与 Trunk](labs/04-VLAN与Trunk.md)
+- [实验 05：VLANIF 与静态路由](labs/05-VLANIF与静态路由.md)
+- [实验 06：单区域 OSPF](labs/06-单区域OSPF.md)
+- [实验 07：DHCP、ACL 与 Easy-IP NAT](labs/07-DHCP-ACL-NAT.md)
+- [实验 08：STP/RSTP 与 Eth-Trunk](labs/08-STP与Eth-Trunk.md)
+- [实验 09：IPv6 与 WLAN 验证](labs/09-IPv6与WLAN验证.md)
+
 ## 推荐学习方法
 
 每一阶段按以下顺序完成：
