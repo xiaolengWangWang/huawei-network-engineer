@@ -114,10 +114,23 @@ display mac-address
 两台交换机之间建立两条物理成员链路，并聚合为 Eth-Trunk 1。
 
 ~~~text
+PC1 -- SW1 E0/0/1 (VLAN10)     SW2 E0/0/1 -- PC3
+PC2 -- SW1 E0/0/2 (VLAN20)     SW2 E0/0/2 -- PC4
 SW1 GE0/0/1 ===== GE0/0/1 SW2
 SW1 GE0/0/2 ===== GE0/0/2 SW2
           Eth-Trunk 1
 ~~~
+
+### 1.1 VLAN 与终端地址规划
+
+| 终端 | 接入端口 | VLAN | IPv4 地址 | 掩码 |
+| --- | --- | ---: | --- | --- |
+| PC1 | SW1 E0/0/1 | 10 | 192.168.10.10 | /24 |
+| PC2 | SW1 E0/0/2 | 20 | 192.168.20.10 | /24 |
+| PC3 | SW2 E0/0/1 | 10 | 192.168.10.11 | /24 |
+| PC4 | SW2 E0/0/2 | 20 | 192.168.20.11 | /24 |
+
+本子实验不配置 VLANIF，因此 VLAN 10 和 VLAN 20 之间不进行三层转发。
 
 ### 2. SW1 配置
 
@@ -125,6 +138,14 @@ SW1 GE0/0/2 ===== GE0/0/2 SW2
 system-view
 sysname SW1
 vlan batch 10 20
+interface Ethernet 0/0/1
+ port link-type access
+ port default vlan 10
+quit
+interface Ethernet 0/0/2
+ port link-type access
+ port default vlan 20
+quit
 interface Eth-Trunk 1
  mode lacp-static
  port link-type trunk
@@ -146,6 +167,14 @@ save
 system-view
 sysname SW2
 vlan batch 10 20
+interface Ethernet 0/0/1
+ port link-type access
+ port default vlan 10
+quit
+interface Ethernet 0/0/2
+ port link-type access
+ port default vlan 20
+quit
 interface Eth-Trunk 1
  mode lacp-static
  port link-type trunk
@@ -174,7 +203,14 @@ display vlan
 
 预期：Eth-Trunk 1 为 Up，成员端口处于 Selected/正常参与聚合状态；实际字段名称依 VRP 版本而异。通过不同源/目的流量观察负载分担，不要求单条 TCP 流同时使用所有物理成员的总带宽。
 
-### 5. 故障注入与恢复
+### 5. 终端验证与预期结果
+
+- PC1 Ping PC3 成功，验证 VLAN 10 经 Eth-Trunk 跨交换机转发。
+- PC2 Ping PC4 成功，验证 VLAN 20 经 Eth-Trunk 跨交换机转发。
+- PC1 Ping PC2 失败，因为两个终端位于不同 VLAN，且本实验没有配置三层网关。
+- display eth-trunk 1 显示聚合逻辑接口 Up，成员状态正常。
+
+### 6. 故障注入与恢复
 
 断开一条成员链路，检查 Eth-Trunk 是否仍保持 Up、剩余成员是否继续转发。恢复物理链路后检查成员是否重新加入。
 
