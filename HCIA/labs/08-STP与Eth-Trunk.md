@@ -22,7 +22,15 @@
 | SW2-SW3 | SW2 GE0/0/2 | SW3 GE0/0/1 |
 | SW3-SW1 | SW3 GE0/0/2 | SW1 GE0/0/2 |
 
-所有互联链路承载 VLAN 10。可在每台交换机另接一台 PC 到 VLAN 10 做连通测试。
+所有互联链路承载 VLAN 10。每台交换机的 Ethernet 0/0/1 可连接一台测试 PC。
+
+| 终端 | 交换机端口 | VLAN | IPv4 地址 | 掩码 |
+| --- | --- | ---: | --- | --- |
+| PC1 | SW1 E0/0/1 | 10 | 192.168.10.10 | /24 |
+| PC2 | SW2 E0/0/1 | 10 | 192.168.10.20 | /24 |
+| PC3 | SW3 E0/0/1 | 10 | 192.168.10.30 | /24 |
+
+本实验为同一 VLAN 的二层连通测试，不需要默认网关。
 
 ### 2. 配置
 
@@ -32,6 +40,10 @@ SW1：
 system-view
 sysname SW1
 vlan batch 10
+interface Ethernet 0/0/1
+ port link-type access
+ port default vlan 10
+quit
 stp mode rstp
 stp priority 4096
 interface GigabitEthernet 0/0/1
@@ -52,6 +64,10 @@ SW2：
 system-view
 sysname SW2
 vlan batch 10
+interface Ethernet 0/0/1
+ port link-type access
+ port default vlan 10
+quit
 stp mode rstp
 stp priority 8192
 interface GigabitEthernet 0/0/1
@@ -72,6 +88,10 @@ SW3：
 system-view
 sysname SW3
 vlan batch 10
+interface Ethernet 0/0/1
+ port link-type access
+ port default vlan 10
+quit
 stp mode rstp
 interface GigabitEthernet 0/0/1
  port link-type trunk
