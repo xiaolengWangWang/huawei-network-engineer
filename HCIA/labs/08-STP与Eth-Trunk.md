@@ -26,9 +26,9 @@
 
 | 终端 | 交换机端口 | VLAN | IPv4 地址 | 掩码 |
 | --- | --- | ---: | --- | --- |
-| PC1 | SW1 E0/0/1 | 10 | 192.168.10.10 | /24 |
-| PC2 | SW2 E0/0/1 | 10 | 192.168.10.20 | /24 |
-| PC3 | SW3 E0/0/1 | 10 | 192.168.10.30 | /24 |
+| PC1 | SW1 GE0/0/3 | 10 | 192.168.10.10 | /24 |
+| PC2 | SW2 GE0/0/3 | 10 | 192.168.10.20 | /24 |
+| PC3 | SW3 GE0/0/3 | 10 | 192.168.10.30 | /24 |
 
 本实验为同一 VLAN 的二层连通测试，不需要默认网关。
 
@@ -40,7 +40,7 @@ SW1：
 system-view
 sysname SW1
 vlan batch 10
-interface Ethernet 0/0/1
+interface GigabitEthernet 0/0/3
  port link-type access
  port default vlan 10
 quit
@@ -64,7 +64,7 @@ SW2：
 system-view
 sysname SW2
 vlan batch 10
-interface Ethernet 0/0/1
+interface GigabitEthernet 0/0/3
  port link-type access
  port default vlan 10
 quit
@@ -88,7 +88,7 @@ SW3：
 system-view
 sysname SW3
 vlan batch 10
-interface Ethernet 0/0/1
+interface GigabitEthernet 0/0/3
  port link-type access
  port default vlan 10
 quit
@@ -134,7 +134,7 @@ display mac-address
 两台交换机之间建立两条物理成员链路，并聚合为 Eth-Trunk 1。
 
 ~~~text
-PC1 -- SW1 E0/0/1 (VLAN10)     SW2 E0/0/1 -- PC3
+PC1 -- SW1 GE0/0/3 (VLAN10)     SW2 GE0/0/3 -- PC3
 PC2 -- SW1 E0/0/2 (VLAN20)     SW2 E0/0/2 -- PC4
 SW1 GE0/0/1 ===== GE0/0/1 SW2
 SW1 GE0/0/2 ===== GE0/0/2 SW2
@@ -145,10 +145,10 @@ SW1 GE0/0/2 ===== GE0/0/2 SW2
 
 | 终端 | 接入端口 | VLAN | IPv4 地址 | 掩码 |
 | --- | --- | ---: | --- | --- |
-| PC1 | SW1 E0/0/1 | 10 | 192.168.10.10 | /24 |
-| PC2 | SW1 E0/0/2 | 20 | 192.168.20.10 | /24 |
-| PC3 | SW2 E0/0/1 | 10 | 192.168.10.11 | /24 |
-| PC4 | SW2 E0/0/2 | 20 | 192.168.20.11 | /24 |
+| PC1 | SW1 GE0/0/3 | 10 | 192.168.10.10 | /24 |
+| PC2 | SW1 GE0/0/4 | 20 | 192.168.20.10 | /24 |
+| PC3 | SW2 GE0/0/3 | 10 | 192.168.10.11 | /24 |
+| PC4 | SW2 GE0/0/4 | 20 | 192.168.20.11 | /24 |
 
 本子实验不配置 VLANIF，因此 VLAN 10 和 VLAN 20 之间不进行三层转发。
 
