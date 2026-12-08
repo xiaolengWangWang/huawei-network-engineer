@@ -22,7 +22,7 @@
 | SW2-SW3 | SW2 GE0/0/2 | SW3 GE0/0/1 |
 | SW3-SW1 | SW3 GE0/0/2 | SW1 GE0/0/2 |
 
-所有互联链路承载 VLAN 10。每台交换机的 Ethernet 0/0/1 可连接一台测试 PC。
+所有互联链路承载 VLAN 10。每台交换机的 GigabitEthernet 0/0/3 可连接一台测试 PC。
 
 | 终端 | 交换机端口 | VLAN | IPv4 地址 | 掩码 |
 | --- | --- | ---: | --- | --- |
@@ -135,7 +135,7 @@ display mac-address
 
 ~~~text
 PC1 -- SW1 GE0/0/3 (VLAN10)     SW2 GE0/0/3 -- PC3
-PC2 -- SW1 E0/0/2 (VLAN20)     SW2 E0/0/2 -- PC4
+PC2 -- SW1 GE0/0/4 (VLAN20)     SW2 GE0/0/4 -- PC4
 SW1 GE0/0/1 ===== GE0/0/1 SW2
 SW1 GE0/0/2 ===== GE0/0/2 SW2
           Eth-Trunk 1
@@ -158,11 +158,11 @@ SW1 GE0/0/2 ===== GE0/0/2 SW2
 system-view
 sysname SW1
 vlan batch 10 20
-interface Ethernet 0/0/1
+interface GigabitEthernet 0/0/3
  port link-type access
  port default vlan 10
 quit
-interface Ethernet 0/0/2
+interface GigabitEthernet 0/0/4
  port link-type access
  port default vlan 20
 quit
@@ -187,11 +187,11 @@ save
 system-view
 sysname SW2
 vlan batch 10 20
-interface Ethernet 0/0/1
+interface GigabitEthernet 0/0/3
  port link-type access
  port default vlan 10
 quit
-interface Ethernet 0/0/2
+interface GigabitEthernet 0/0/4
  port link-type access
  port default vlan 20
 quit
