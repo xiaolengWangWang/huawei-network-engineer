@@ -95,7 +95,7 @@ display ip pool
 ~~~text
 system-view
 acl number 3000
- rule 5 deny ip source 192.168.20.0 0.0.0.255 destination 192.0.2.8 0
+ rule 5 deny ip source 192.168.20.0 0.0.0.255 destination 192.0.2.8 0.0.0.0
  rule 10 permit ip
 quit
 interface GigabitEthernet 0/0/0
