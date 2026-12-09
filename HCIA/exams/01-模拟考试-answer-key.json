@@ -1,0 +1,223 @@
+{
+  "exam_id": "hcia-datacom-mock-01",
+  "answers": {
+    "S01": {
+      "answer": "B",
+      "explanation": "/26 的掩码为 255.255.255.192，块大小 64；70 落在 64～127，因此网络地址为 192.168.10.64。"
+    },
+    "S02": {
+      "answer": "C",
+      "explanation": "跨网段通信时，主机把帧交给本地默认网关，因此先解析网关接口的 MAC，而不是远端主机 MAC。"
+    },
+    "S03": {
+      "answer": "C",
+      "explanation": "UDP 提供无连接数据报服务，不保证送达和顺序；TCP 提供可靠、有序的字节流。"
+    },
+    "S04": {
+      "answer": "B",
+      "explanation": "每个 VLAN 是独立的二层广播域；不同 VLAN 之间需要三层设备转发。"
+    },
+    "S05": {
+      "answer": "B",
+      "explanation": "VLAN 必须在路径涉及的交换机上存在并通过所有 Trunk 允许列表，且接入端口归属正确。"
+    },
+    "S06": {
+      "answer": "C",
+      "explanation": "交换机依据入方向帧的源 MAC 和入端口学习动态 MAC 表项，再查询目的 MAC 决定转发。"
+    },
+    "S07": {
+      "answer": "D",
+      "explanation": "STP 根桥由最低 Bridge ID 决定，Bridge ID 的比较包含桥优先级和 MAC 等字段。"
+    },
+    "S08": {
+      "answer": "B",
+      "explanation": "常见 Eth-Trunk 按流哈希分担，单条流通常固定使用一个成员，避免同流报文乱序。"
+    },
+    "S09": {
+      "answer": "C",
+      "explanation": "路由选择遵循最长前缀匹配，/16 比 /8 更具体，因此选择 10.1.0.0/16。"
+    },
+    "S10": {
+      "answer": "A",
+      "explanation": "下一跳必须能由本机路由表递归解析到达，否则静态路由可能无法有效安装或转发。"
+    },
+    "S11": {
+      "answer": "C",
+      "explanation": "OSPF 五种报文是 Hello、Database Description、Link State Request、Link State Update、Link State Acknowledgment。"
+    },
+    "S12": {
+      "answer": "D",
+      "explanation": "/30 的普通子网掩码是 255.255.255.252，对应反掩码 0.0.0.3。"
+    },
+    "S13": {
+      "answer": "B",
+      "explanation": "广播网络中 DROther 通常只与 DR/BDR 建立 Full 邻接，两个 DROther 之间保持 2-Way 可以是正常状态。"
+    },
+    "S14": {
+      "answer": "C",
+      "explanation": "Full 只说明邻接数据库同步完成；还需检查目标路由发布、LSDB、路由安装、下一跳、策略和回程。"
+    },
+    "S15": {
+      "answer": "A",
+      "explanation": "DHCP DORA 顺序为 Discover、Offer、Request、ACK。"
+    },
+    "S16": {
+      "answer": "B",
+      "explanation": "DHCP Relay 将客户端广播请求中继到不同网段的 DHCP 服务器，并依赖正确的回程路由。"
+    },
+    "S17": {
+      "answer": "A",
+      "explanation": "IP 可达但域名失败时，优先检查客户端 DNS 配置、解析记录、递归服务和 DNS 访问路径。"
+    },
+    "S18": {
+      "answer": "D",
+      "explanation": "高级 ACL 通常可按协议、源/目的地址和 TCP/UDP 端口等字段匹配，具体支持依平台版本。"
+    },
+    "S19": {
+      "answer": "B",
+      "explanation": "NAT ACL 的 permit 表示流量匹配地址转换规则，不代表它已被接口安全策略授权。"
+    },
+    "S20": {
+      "answer": "C",
+      "explanation": "Easy-IP 通常使用出口接口自身地址作为转换后的公网源地址。"
+    },
+    "M01": {
+      "answer": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "explanation": "OSPF 邻接要求区域、定时器、认证、网络类型等关键参数兼容；Router ID 应唯一，不能要求相同。"
+    },
+    "M02": {
+      "answer": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "explanation": "单 VLAN 故障应沿接入端口、VLAN 存在、每段 Trunk 允许列表和链路状态逐项检查。"
+    },
+    "M03": {
+      "answer": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "explanation": "DHCP 故障需检查客户端 VLAN、二层承载、网关 DHCP 服务/地址池以及跨网段 Relay 和回程。"
+    },
+    "M04": {
+      "answer": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "explanation": "NAT 会话生成前需确认流量到达设备、路由选路、NAT ACL 匹配和接口绑定。"
+    },
+    "M05": {
+      "answer": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "explanation": "安全变更需要基线、审批/窗口、灰度验证和回退；未经验证同时修改所有核心设备风险极高。"
+    },
+    "M06": {
+      "answer": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "explanation": "Fit AP 上线依赖管理网络、AC 发现与 CAPWAP、AP 认证授权以及 AC/AP 兼容性。"
+    },
+    "M07": {
+      "answer": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "explanation": "NDP 基于 ICMPv6，承担邻居解析、路由器发现、DAD 和邻居可达性检测等功能。"
+    },
+    "M08": {
+      "answer": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "explanation": "Full 不会自动发布所有网段；需检查接口匹配、LSDB、路由策略和全局路由安装条件。"
+    },
+    "M09": {
+      "answer": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "explanation": "自动化变更要采集基线、审查差异、分批限流、验证并保留回退，不可忽略设备实际返回。"
+    },
+    "M10": {
+      "answer": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "explanation": "STP 防环；Eth-Trunk 聚合多条物理链路，常按流哈希分担并在成员故障时降容运行。"
+    },
+    "T01": {
+      "answer": false,
+      "explanation": "ICMP Ping 不能验证 TCP/UDP 端口、应用监听、认证、DNS 和应用层策略。"
+    },
+    "T02": {
+      "answer": true,
+      "explanation": "OSPF network 命令使用 wildcard mask，即反掩码。"
+    },
+    "T03": {
+      "answer": false,
+      "explanation": "Trunk 的允许 VLAN 列表需按设计配置，不能假设所有 VLAN 自动通过。"
+    },
+    "T04": {
+      "answer": false,
+      "explanation": "NAT ACL 用于选择转换流量，不等同于接口流量过滤或防火墙安全授权。"
+    },
+    "T05": {
+      "answer": true,
+      "explanation": "跨网段 DHCP 通常需要 Relay 或等效中继机制，并确保服务器存在回程路由。"
+    },
+    "T06": {
+      "answer": false,
+      "explanation": "IPv6 使用 ICMPv6 NDP，不使用 IPv4 ARP。"
+    },
+    "T07": {
+      "answer": true,
+      "explanation": "常见流哈希将同一流映射到一个成员，单流吞吐通常受该成员链路能力约束。"
+    },
+    "T08": {
+      "answer": false,
+      "explanation": "STP 阻塞可能是防环所需状态，应先判断根桥、路径和拓扑，不应直接关闭 STP。"
+    },
+    "T09": {
+      "answer": true,
+      "explanation": "默认路由是 0.0.0.0/0，只有在没有更具体匹配路由时才作为兜底选择。"
+    },
+    "T10": {
+      "answer": false,
+      "explanation": "Full 仅表示 OSPF 邻接数据库同步完成，不保证业务路由、策略和应用端到端正常。"
+    },
+    "N01": {
+      "answer": 30,
+      "explanation": "/27 有 32 个地址，扣除网络地址和广播地址后，普通 IPv4 可用主机地址为 30 个。"
+    },
+    "N02": {
+      "answer": 64,
+      "explanation": "/26 掩码最后一个八位组为 192，块大小为 256-192=64。"
+    }
+  }
+}
