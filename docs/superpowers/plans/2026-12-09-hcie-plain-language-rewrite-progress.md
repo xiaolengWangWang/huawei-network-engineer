@@ -45,16 +45,16 @@ Existing diagram assets to inspect and preserve:
 ## Task 0: Baseline and source inventory — complete
 
 - HCIE baseline file SHAs:
-  - \`HCIE/README.md\`: \`16596aca3afa05202ea0903d562e042bc8e41bd0\`
-  - \`HCIE/01-高级协议与网络架构.md\`: \`f445033d40bab3d0829c47ebf2d4360a8ea12899\`
-  - \`HCIE/02-专项配置模板.md\`: \`40b5dc679f5e354d69b0068c74ac96a64e08b228\`
-  - \`HCIE/03-故障排错与割接.md\`: \`966335fa5e9700d01ed5f770f0512d31d919822c\`
-  - \`HCIE/labs/01-MPLS-BGP-VPN综合实验.md\`: \`7c1fe08d5497b54d3aa76a6d8b5d4fe0e3c123bf\`
+  - `HCIE/README.md`: `16596aca3afa05202ea0903d562e042bc8e41bd0`
+  - `HCIE/01-高级协议与网络架构.md`: `f445033d40bab3d0829c47ebf2d4360a8ea12899`
+  - `HCIE/02-专项配置模板.md`: `40b5dc679f5e354d69b0068c74ac96a64e08b228`
+  - `HCIE/03-故障排错与割接.md`: `966335fa5e9700d01ed5f770f0512d31d919822c`
+  - `HCIE/labs/01-MPLS-BGP-VPN综合实验.md`: `7c1fe08d5497b54d3aa76a6d8b5d4fe0e3c123bf`
 - Existing image SHAs:
-  - \`hcie-mpls-topology.png\`: \`3484c0d993a15a07174ae71e963329482bbff85e\`
-  - \`hcie-mpls-labels.png\`: \`d8fc062ae7a652341adb56d688e551832d336c3d\`
-  - \`hcie-vxlan-evpn.png\`: \`dbbd043c8208473f228e9079c595074405274931\`
-  - \`hcie-redistribution.png\`: \`38a5f03caf06ab207648b253bdcb1a3ac003a53a\`
+  - `hcie-mpls-topology.png`: `3484c0d993a15a07174ae71e963329482bbff85e`
+  - `hcie-mpls-labels.png`: `d8fc062ae7a652341adb56d688e551832d336c3d`
+  - `hcie-vxlan-evpn.png`: `dbbd043c8208473f228e9079c595074405274931`
+  - `hcie-redistribution.png`: `38a5f03caf06ab207648b253bdcb1a3ac003a53a`
 - Visual image review:
   - MPLS topology image matches the five-device CE1–PE1–P–PE2–CE2 topology and the written interface/address plan.
   - MPLS label image correctly depicts outer transport label, inner VPN label, PHP at P, and VPN forwarding at PE2.
@@ -80,19 +80,19 @@ Existing diagram assets to inspect and preserve:
 
 ## Planning validation
 
-- Plan creation commit: \`ef5eacc93acdd8e9224705f0a4d7df8a81a8bf2f\`.
-- Progress ledger creation commit: \`de9dc1c36de714f528d40a1516ac31407b7af7a9\`.
-- Formatting/terminology correction commits: \`757460d1c57d7193b8874a0fb7193aa8d079c61b\`, \`29d59da98b3b0701af7c0afcf779475f3043d89d\`.
+- Plan creation commit: `ef5eacc93acdd8e9224705f0a4d7df8a81a8bf2f`.
+- Progress ledger creation commit: `de9dc1c36de714f528d40a1516ac31407b7af7a9`.
+- Formatting/terminology correction commits: `757460d1c57d7193b8874a0fb7193aa8d079c61b`, `29d59da98b3b0701af7c0afcf779475f3043d89d`.
 - Planning acceptance checks: 10/10 passed.
 - HCIE source documents remain byte-identical to the planning baseline. No HCIA file changed. The branch received separate HCIP terminology/glossary follow-up commits after the planning base; those are outside this HCIE plan.
-- Main remains \`fea5b7a1428613fce4bfca921a14a6bc2a9702a6\`; no HCIE PR, merge, tag, or release.
+- Main remains `fea5b7a1428613fce4bfca921a14a6bc2a9702a6`; no HCIE PR, merge, tag, or release.
 
 ## Task 1: HCIE learning entry and advanced protocol architecture — complete
 
 - Commits:
-  - \`3cc021bf62934a86e4550406eadb84bcc26a58d6\` — rewrite HCIE learning center, prerequisites, study sequence, and conceptual distinctions.
-  - \`35401eda099ef37d8a521f529608080731b6e4b0\` — rewrite the advanced protocol architecture chapter.
-  - \`f8d06aeeee56586139c6dd450e32444a5677688e\` — clarify the redistribution route-feedback and deny-on-return diagram.
+  - `3cc021bf62934a86e4550406eadb84bcc26a58d6` — rewrite HCIE learning center, prerequisites, study sequence, and conceptual distinctions.
+  - `35401eda099ef37d8a521f529608080731b6e4b0` — rewrite the advanced protocol architecture chapter.
+  - `f8d06aeeee56586139c6dd450e32444a5677688e` — clarify the redistribution route-feedback and deny-on-return diagram.
 - Final static acceptance: 17/17 checks passed.
 - Files: README 77 lines; advanced architecture 549 lines; 7 Mermaid diagrams. All Markdown/Mermaid fences balanced.
 - Link review: all 22 local Markdown/image links across the current HCIE document set resolve; 0 broken links.
@@ -107,9 +107,9 @@ Existing diagram assets to inspect and preserve:
 
 ## Task 2: HCIE configuration templates — complete
 
-- Commit: \`a60ba32606067ded83b2418d91c3b1a04ff0f0bb\` — expand configuration templates, prerequisites, verification and rollback.
+- Commit: `a60ba32606067ded83b2418d91c3b1a04ff0f0bb` — expand configuration templates, prerequisites, verification and rollback.
 - Final focused static acceptance: 18/18 checks passed.
-- File: \`HCIE/02-专项配置模板.md\`, 404 lines; all 12 tilde-fence markers are balanced.
+- File: `HCIE/02-专项配置模板.md`, 404 lines; all 12 tilde-fence markers are balanced.
 - Redistribution template: verified OSPF_ORIGIN / ISIS_ORIGIN allowlists, reciprocal Tag 100/200 handling, deny-before-permit order, two-ASBR consistency, Tag capability preconditions, verification and rollback.
 - VXLAN EVPN template: explicitly marked the existing CloudEngine fragment as incomplete; documented Underlay, VTEP, BGP EVPN, RT, L2/L3 VNI, BD, VRF, VBDIF, NVE, access-port binding and MTU prerequisites; added staged verification and dependency-aware rollback. No unsupported complete-fabric BGP peer CLI was invented.
 - MPLS VPN template: added RD/RT and VPNv4 verification structure; explicitly distinguishes MP-BGP-distributed VPN service label from LDP transport label; terminology agrees with the five-device lab.
@@ -120,7 +120,7 @@ Existing diagram assets to inspect and preserve:
 
 ## Task 3: HCIE troubleshooting and cutover runbooks — complete
 
-- Commit: \`27b420540486f6bd806f1e8649eb209df3f3101e\` — build the 543-line fault-isolation and change/rollback runbook.
+- Commit: `27b420540486f6bd806f1e8649eb209df3f3101e` — build the 543-line fault-isolation and change/rollback runbook.
 - Final focused static acceptance: 16/16 checks passed.
 - Added three Mermaid flows for layered fault isolation, MPLS VPN route/label path, and VXLAN EVPN troubleshooting.
 - Fault tree: physical/interface → Underlay/IGP → BGP/EVPN → RT/VRF import → RIB/FIB and label/tunnel → encapsulation/MTU → return path/application.
@@ -136,9 +136,9 @@ Existing diagram assets to inspect and preserve:
 
 ## Task 4: Five-device MPLS BGP VPN integrated lab — complete
 
-- Lab rewrite commit: \`a6a2a176dc8d0cd8185459eda4f60d891e10acdc\`; follow-up checkpoints/fault drills: \`94af8527fa04b544c6d8512ee320366d5bd7d752\`; fault numbering correction: \`8e552d020dae71693d848cc1de748e21350db4cb\`.
+- Lab rewrite commit: `a6a2a176dc8d0cd8185459eda4f60d891e10acdc`; follow-up checkpoints/fault drills: `94af8527fa04b544c6d8512ee320366d5bd7d752`; fault numbering correction: `8e552d020dae71693d848cc1de748e21350db4cb`.
 - Final focused static acceptance: 13/13 checks passed.
-- File: \`HCIE/labs/01-MPLS-BGP-VPN综合实验.md\`, 901 lines.
+- File: `HCIE/labs/01-MPLS-BGP-VPN综合实验.md`, 901 lines.
 - Audited CE1–PE1–P–PE2–CE2 links, all /30 transit addresses, Loopbacks, OSPF process/area, LDP interfaces, VPN_A, RD/RT, AS 65000 and MP-iBGP peers.
 - Preserved and checked the two existing topology/label diagrams; added three Mermaid diagrams for topology, route control plane and packet forwarding.
 - Corrected nested VRP view exits: VPN IPv4-family and VPN-instance views now each have explicit exits; OSPF area and process views each have explicit exits.
