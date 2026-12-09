@@ -261,7 +261,7 @@
 - [x] MPLS VPN lab is internally consistent and includes staged checks, fault injection, and rollback.
 - [x] All local links/images resolve; Markdown, Mermaid, and code fences are balanced.
 - [x] HCIA, question banks, grading tools, and generic references remain unchanged; HCIP documentation is handled by its separate learning-center workstream and was not modified during this HCIE review.
-- [ ] No unexecuted lab is described as tested; no release tag or publication occurs. After this review, merge the documentation branch into main as previously requested.
+- [x] No unexecuted lab is described as tested; no release tag or publication was created. Documentation branch merged into main as previously requested.
 
 ## Execution rules
 
