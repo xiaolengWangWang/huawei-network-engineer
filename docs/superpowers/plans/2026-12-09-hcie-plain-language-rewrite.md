@@ -151,26 +151,26 @@
 - Consumes: the expected states and failure modes from Tasks 1–2.
 - Produces: repeatable control-plane/data-plane fault isolation and a safe change/rollback workflow.
 
-- [ ] **Step 1: Build a layered fault-isolation model**
+- [x] **Step 1: Build a layered fault-isolation model**
   - Physical/interface → IGP reachability → BGP/EVPN control plane → RT/VRF route import → label/tunnel forwarding → MTU/encapsulation → return path → application.
   - For each layer give symptom, hypothesis, exact verification command family, expected state, and next branch.
-- [ ] **Step 2: Expand MPLS VPN cases**
+- [x] **Step 2: Expand MPLS VPN cases**
   - VPNv4 route exists but VRF route absent.
   - MP-iBGP Established but CE-to-CE traffic fails.
   - LDP session or transport LSP missing.
   - VPN label/outer label or next-hop recursion incorrect.
   - PE-CE route exchange or return path missing.
-- [ ] **Step 3: Add redistribution and VXLAN EVPN cases**
+- [x] **Step 3: Add redistribution and VXLAN EVPN cases**
   - Route feedback, missing/incorrect tag, allowlist mismatch, and suboptimal route.
   - Underlay reachable but EVPN route absent; Type 2/3/5 mismatch; RT mismatch; VNI/BD/VRF mismatch; ARP/ND suppression issue; BUM replication issue; MTU blackhole.
-- [ ] **Step 4: Add SRv6 fault cases**
+- [x] **Step 4: Add SRv6 fault cases**
   - Locator unreachable, SID behavior mismatch, TE Policy down/no candidate path, SRH/MTU issue, and missing return route.
-- [ ] **Step 5: Write a change and cutover runbook**
+- [x] **Step 5: Write a change and cutover runbook**
   - Pre-change topology/config/route/label/session/traffic baseline.
   - Scope, risk, dependencies, maintenance window, communication, and go/no-go criteria.
   - Staged or canary traffic shift, per-service probes, monitoring, stop-loss thresholds, rollback trigger, rollback sequence, and post-change evidence.
   - Prefer reversible route-policy/cost/preference changes where suitable; do not prescribe indiscriminate shutdown as the default cutover method.
-- [ ] **Step 6: Add evidence templates**
+- [x] **Step 6: Add evidence templates**
   - Before/after command outputs, timestamps, packet/traffic observations, affected prefixes/VPNs/VNIs, impact, recovery duration, and sign-off fields.
 
 **Expected:** a technician can follow the runbook from symptom to evidence-backed fault boundary and safe rollback without guessing the next step.
