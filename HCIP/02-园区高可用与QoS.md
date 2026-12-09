@@ -44,11 +44,9 @@ flowchart TB
     ISP1["出口 ISP-A"] --- CORE_A["核心 Core-A"]
     ISP2["出口 ISP-B"] --- CORE_B["核心 Core-B"]
     CORE_A <-->|"核心互联<br/>Eth-Trunk（按设计启用）"| CORE_B
-    CORE_A ---|"上联链路 A"| ACCESS["接入交换机"]
-    CORE_B ---|"上联链路 B"| ACCESS
+    CORE_A ---|"上联链路 A<br/>MSTP MSTI 1 / VLAN 10<br/>VRRP Master"| ACCESS["接入交换机"]
+    CORE_B ---|"上联链路 B<br/>MSTP MSTI 2 / VLAN 20<br/>VRRP Master"| ACCESS
     ACCESS --- USERS["办公终端 / 摄像头 / 生产设备"]
-    CORE_A -. "MSTI 1 根桥<br/>VLAN 10 的 VRRP Master" .- ACCESS
-    CORE_B -. "MSTI 2 根桥<br/>VLAN 20 的 VRRP Master" .- ACCESS
 ~~~
 
 这是传统双核心、双上联的逻辑示意图，不是要求把所有场景都按同一种方式布线。接入到两台独立核心的两条链路通常由 MSTP 控制转发；如果两台核心已经组成支持跨设备聚合的堆叠或集群，则可以采用跨设备 Eth-Trunk，设计和转发机制会不同。
@@ -238,7 +236,7 @@ flowchart TD
 5. 新路径下发到 FIB。
 6. 必要时更新 ARP、MAC 表项，业务流量恢复。
 
-因此：
+因此，**BFD 故障检测时间只是业务恢复过程的一部分**，不是端到端业务恢复时间。
 
 **端到端业务恢复时间 = 故障检测 + 协议处理 + 路径计算 + FIB 更新 + 必要的二层邻居更新。**
 
@@ -373,6 +371,18 @@ Eth-Trunk 只解决相邻设备之间的链路聚合，不会自动解决整个�
 | iStack / CSS | 多设备逻辑虚拟化和成员冗余 | 不代表外部网络所有环路自动消失 | 成员、主备、链路、DAD |
 
 ---
+
+### 8. 高可用常见故障：从现象定位到具体技术
+
+| 技术 | 常见现象 | 先检查 | 常见原因 |
+|---|---|---|---|
+| MSTP | 某个 VLAN 走错核心，或备用链路一直不转发 | display stp brief、display stp region-configuration、对应 MSTI 的端口角色 | 区域名 / 修订级别 / VLAN 映射不一致，根桥规划错误，链路代价不符合预期 |
+| VRRP | Master 上联断开，但 Backup 没有接管 | display vrrp brief、接口跟踪配置、优先级和抢占模式 | 没有跟踪上联，reduced 不足以低于 Backup，抢占模式或延迟与预期不同 |
+| BFD | 会话频繁 Up / Down，或 Down 后路由没有变化 | display ospf bfd session all、关联的 OSPF / BGP / 静态路由状态 | 检测间隔过于激进、链路丢包、BFD 没有关联到需要响应的上层协议 |
+| Eth-Trunk / LACP | 聚合接口 Up，但某个成员没有参与转发 | display eth-trunk 1、成员接口配置和两端 LACP 状态 | 两端聚合模式 / Key / VLAN / 速率配置不一致，成员错接或被选为非活动 |
+| iStack / CSS | 成员未加入、主备角色异常或出现双主风险 | 对应产品的 Stack / CSS 状态、堆叠链路和 DAD 状态 | 成员 ID 冲突、版本不兼容、堆叠链路故障、双主检测缺失或不通 |
+
+排查时先确认控制协议状态，再检查实际转发路径和业务丢包。仅看到 VRRP Master、BFD Up 或 Eth-Trunk Up，不能单独证明端到端业务已经恢复。
 
 ## 三、QoS：带宽不够时，怎样让重要业务先走？
 
@@ -623,7 +633,7 @@ flowchart TD
 - [华为：什么是 CSS？](https://info.support.huawei.com/info-finder/encyclopedia/zh/CSS.html)
 - [华为：什么是 QoS？](https://info.support.huawei.com/info-finder/encyclopedia/zh/QoS.html)
 - [华为：什么是流策略？](https://info.support.huawei.com/info-finder/encyclopedia/zh/%E6%B5%81%E7%AD%96%E7%95%A5.html)
-- [华为：检查 BFD 会话是否震荡](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_s/cn/content/s/52_edesk_ospf_neighbors/edesk_neighbors_edesk003.html)
+- [华为：检查 BFD 会话是否震荡](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_s/cn/content/s/52_edesk_ospf_neighbors/edesk_ospf_neighbors_edesk003.html)
 - [华为：检查流量监管配置](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_ar/cn/content/ar/18_edesk_regulating_does_not_effective/edesk_regulating_does_not_effective_edesk001.html)
 
 **版本提醒：** 本章配置是常见华为 VRP 配置结构示例，不代表所有 S 系列、CloudEngine、AR 或框式交换机都支持完全相同的命令和功能。堆叠、CSS、跨设备聚合、BFD 联动和 QoS 队列能力尤其需要核对目标型号、软件版本、板卡和许可证。没有设备或模拟器运行记录的配置，不标记为实测通过。
