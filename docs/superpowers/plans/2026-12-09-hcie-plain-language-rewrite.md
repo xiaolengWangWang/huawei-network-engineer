@@ -119,22 +119,22 @@
 - Consumes: the architecture chapter's terminology and protocol behavior.
 - Produces: configuration templates with preconditions, direction, expected effects, verification, and rollback notes.
 
-- [ ] **Step 1: Audit the redistribution template**
+- [x] **Step 1: Audit the redistribution template**
   - Verify prefix-list order, route-policy permit/deny behavior, tag values, tag propagation, and both import directions.
   - Explain why both ASBRs need consistent policy and how to test route feedback.
   - Separate loop prevention from preference/metric tuning.
-- [ ] **Step 2: Audit the VXLAN EVPN template**
+- [x] **Step 2: Audit the VXLAN EVPN template**
   - Separate tenant VRF, L3 VNI, bridge-domain, L2 VNI, VBDIF, NVE, VTEP source, EVPN instance, and BGP EVPN peer configuration.
   - Identify missing prerequisites in the existing single-Leaf fragment.
   - Explain which commands are global, per-VRF, per-BD, per-interface, and platform-specific.
   - Do not present an incomplete single-Leaf fragment as a complete deployable fabric.
-- [ ] **Step 3: Add or refine MPLS VPN and SRv6 examples only when source-backed**
+- [x] **Step 3: Add or refine MPLS VPN and SRv6 examples only when source-backed**
   - Add focused examples for RD/RT and VPN route verification, and SRv6 SID/Policy only where the exact command family is documented.
   - If syntax varies by platform/version, provide a conceptual template and mark the exact command syntax pending verification rather than inventing it.
-- [ ] **Step 4: Add verification and rollback for every template**
+- [x] **Step 4: Add verification and rollback for every template**
   - Include expected route/table/label/tunnel state and the next command when a check fails.
   - Include safe undo/rollback steps and explain their scope.
-- [ ] **Step 5: Run template consistency checks**
+- [x] **Step 5: Run template consistency checks**
   - Ensure all object names, ASNs, route targets, VNIs, SIDs, interfaces, and policy directions match the architecture chapter and lab.
 
 **Expected:** no template is presented without its prerequisites, intended direction, verification, and platform caveat.
