@@ -2,12 +2,14 @@ import json
 import unittest
 from collections import Counter
 from pathlib import Path
-
-from grade_exam import grade
+import sys
 
 
 HCIA_ROOT = Path(__file__).resolve().parents[1]
 EXAMS_ROOT = HCIA_ROOT / "exams"
+sys.path.insert(0, str(HCIA_ROOT / "tools"))
+
+from grade_exam import grade
 
 
 def load_json(path):
