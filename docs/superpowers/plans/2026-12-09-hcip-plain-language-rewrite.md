@@ -68,30 +68,30 @@
 - Consumes: the learning sequence established in Task 1.
 - Produces: plain-language lessons on multi-area OSPF, IS-IS, BGP, route filtering/policy, and PBR.
 
-- [ ] **Step 1: Reorganize the OSPF section**
+- [x] **Step 1: Reorganize the OSPF section**
   - Start with why an enterprise network uses areas.
   - Explain Router, Network, Summary, ASBR-Summary, AS-External, and NSSA External LSAs by who creates them, what they describe, and where they travel.
   - Compare Stub, Totally Stub, NSSA, and Totally NSSA in a precise table.
   - Add a Mermaid flowchart for how a route travels from an area through an ABR/ASBR and becomes usable.
   - Explain route aggregation and the purpose of discard routes without claiming identical behavior across all releases.
-- [ ] **Step 2: Reorganize the IS-IS section**
+- [x] **Step 2: Reorganize the IS-IS section**
   - Explain Level-1, Level-2, Level-1-2, NET, adjacency, and DIS using a small network example.
   - Add a Mermaid neighbor/route-flow diagram and a short OSPF comparison.
-- [ ] **Step 3: Reorganize the BGP section**
+- [x] **Step 3: Reorganize the BGP section**
   - Explain why BGP uses TCP, how a neighbor reaches Established, and why Established does not guarantee that a business prefix is usable.
   - Show the route lifecycle: receive → policy → validity/next-hop recursion → best-path selection → advertise/install → data forwarding.
   - Explain each path attribute in the Huawei-specific order represented by the source document, clearly label defaults and comparison conditions, and avoid presenting a partial list as every possible tie-breaker.
   - Add a Mermaid best-path decision flow.
-- [ ] **Step 4: Explain IP-Prefix, Route-Policy, and PBR**
+- [x] **Step 4: Explain IP-Prefix, Route-Policy, and PBR**
   - Explicitly distinguish routing-control policy from packet-forwarding policy.
   - Explain permit/deny node order, implicit unmatched behavior, and policy direction with a simple example.
   - Add a small flowchart showing which decision happens to a route and which happens to a packet.
-- [ ] **Step 5: Validate protocol coverage and technical precision**
+- [x] **Step 5: Validate protocol coverage and technical precision**
   - Check that all original key topics remain represented.
   - Check each major topic has a Mermaid diagram and a configuration/verification/troubleshooting section where relevant.
   - Review OSPF special-area defaults, LSA scope, BGP attribute comparison conditions, and policy direction against the approved spec and official references.
   - Expected: no unsupported universal claim, no missing core topic, and no broken relative link.
-- [ ] **Step 6: Commit the protocol lesson**
+- [x] **Step 6: Commit the protocol lesson**
   - Commit message: `docs(hcip): explain routing protocols and policy flows`.
 
 ### Task 3: Campus High Availability and QoS
