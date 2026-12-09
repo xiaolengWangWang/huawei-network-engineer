@@ -45,6 +45,15 @@ class MockExamDataTests(unittest.TestCase):
             self.assertIn("answer", entry)
             self.assertTrue(entry.get("explanation", "").strip())
 
+    def test_answer_key_choices_exist_in_each_question_option_set(self):
+        for question in self.exam["questions"]:
+            answer = self.answer_key["answers"][question["id"]]["answer"]
+            options = set(question.get("options", {}))
+            if question["type"] == "single":
+                self.assertIn(answer, options)
+            elif question["type"] == "multi":
+                self.assertTrue(set(answer).issubset(options))
+
     def test_full_answer_key_scores_100_and_empty_submission_scores_zero(self):
         answers = {
             question_id: entry["answer"]
