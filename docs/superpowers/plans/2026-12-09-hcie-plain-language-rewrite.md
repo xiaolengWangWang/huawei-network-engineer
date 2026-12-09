@@ -252,15 +252,15 @@
 
 ## Acceptance checklist
 
-- [ ] HCIE README explains prerequisites, study order, and each document's purpose.
-- [ ] Redistribution, MPLS VPN, VXLAN EVPN, SRv6, troubleshooting/cutover, and the MPLS VPN lab are explained in plain Chinese.
-- [ ] RD vs RT, transport vs VPN label, control vs data plane, EVPN control plane vs VXLAN data plane, and route-loop prevention vs route preference are not conflated.
-- [ ] All major topics have maintainable Mermaid source diagrams with clear roles and directions.
-- [ ] Existing useful knowledge, configuration examples, and diagram assets are retained or their correction is recorded.
-- [ ] Configuration templates state prerequisites, scope, direction, verification, and platform/version caveats.
-- [ ] MPLS VPN lab is internally consistent and includes staged checks, fault injection, and rollback.
-- [ ] All local links/images resolve; Markdown, Mermaid, and code fences are balanced.
-- [ ] HCIA, question banks, grading tools, and generic references remain unchanged; HCIP documentation is handled by its separate learning-center workstream and was not modified during this HCIE review.
+- [x] HCIE README explains prerequisites, study order, and each document's purpose.
+- [x] Redistribution, MPLS VPN, VXLAN EVPN, SRv6, troubleshooting/cutover, and the MPLS VPN lab are explained in plain Chinese.
+- [x] RD vs RT, transport vs VPN label, control vs data plane, EVPN control plane vs VXLAN data plane, and route-loop prevention vs route preference are not conflated.
+- [x] All major topics have maintainable Mermaid source diagrams with clear roles and directions.
+- [x] Existing useful knowledge, configuration examples, and diagram assets are retained or their correction is recorded.
+- [x] Configuration templates state prerequisites, scope, direction, verification, and platform/version caveats.
+- [x] MPLS VPN lab is internally consistent and includes staged checks, fault injection, and rollback.
+- [x] All local links/images resolve; Markdown, Mermaid, and code fences are balanced.
+- [x] HCIA, question banks, grading tools, and generic references remain unchanged; HCIP documentation is handled by its separate learning-center workstream and was not modified during this HCIE review.
 - [ ] No unexecuted lab is described as tested; no release tag or publication occurs. After this review, merge the documentation branch into main as previously requested.
 
 ## Execution rules
