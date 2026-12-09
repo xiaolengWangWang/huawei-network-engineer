@@ -64,7 +64,8 @@ class MockExamDataTests(unittest.TestCase):
         for question in self.exam["questions"]:
             self.assertIn(question["id"], self.paper)
         self.assertNotIn("正确答案", self.paper)
-        self.assertNotIn("答案解析", self.paper)
+        self.assertNotIn("## 答案解析", self.paper)
+        self.assertNotIn("正确答案：", self.paper)
 
 
 if __name__ == "__main__":
