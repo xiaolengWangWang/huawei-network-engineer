@@ -69,11 +69,11 @@ flowchart TB
 
 ### 1. 先看问题：为什么不能把所有交换机链路都放开？
 
-以太网二层帧没有像 IP 数据包那样的 TTL 字段。若二层链路形成闭环，广播帧和未知单播帧可能不断被重复转发，造成广播风暴、MAC 地址表震荡，最终让网络无法正常工作。
+以太网二层帧没有像 IP 数据包那样的 TTL 字段。若二层链路形成闭环，广播帧和未知单播帧可能不断被重复转发，造成广播风暴、MAC（Media Access Control，介质访问控制）地址表震荡，最终让网络无法正常工作。
 
 STP（Spanning Tree Protocol，生成树协议）通过阻塞部分冗余端口，把二层网络整理成一棵无环路的树。链路故障后，再重新计算并启用备用路径。
 
-MSTP（Multiple Spanning Tree Protocol，多生成树协议）进一步允许把不同 VLAN 映射到不同生成树实例。这样，VLAN 10 和 VLAN 20 可以选择不同的正常转发路径。
+MSTP（Multiple Spanning Tree Protocol，多生成树协议）进一步允许把不同 VLAN 映射到不同生成树实例。MSTI（Multiple Spanning Tree Instance，多生成树实例）是其中一个独立计算拓扑的逻辑实例。这样，VLAN 10 和 VLAN 20 可以选择不同的正常转发路径。
 
 ### 2. MSTP 的几个角色
 
@@ -81,7 +81,7 @@ MSTP（Multiple Spanning Tree Protocol，多生成树协议）进一步允许把
 |---|---|---|
 | 根桥 Root Bridge | 一个生成树实例的逻辑中心 | 其他交换机计算到它的最优路径 |
 | 根端口 Root Port | 非根桥通往根桥的最优端口 | 本交换机朝根桥走的方向 |
-| 指定端口 Designated Port | 负责向所在网段转发 BPDU 的端口 | 该网段被选中的转发出口 |
+| 指定端口 Designated Port | 负责向所在网段转发 BPDU（Bridge Protocol Data Unit，桥接协议数据单元）的端口 | 该网段被选中的转发出口 |
 | Alternate / 阻塞端口 | 保留备用路径，但正常状态不转发用户帧 | 防止环路的备用通道 |
 
 根桥通常根据桥 ID 比较结果选举，桥 ID 由桥优先级和 MAC 地址等组成。规划时应主动指定核心交换机承担根桥，而不是依赖设备启动顺序或默认优先级。
@@ -351,7 +351,7 @@ Eth-Trunk 的作用范围是相邻设备之间，不是整个园区网。普通 
 
 ### 2. LACP 做什么？
 
-LACP（Link Aggregation Control Protocol，链路聚合控制协议）通过双方交换 LACPDU 报文，协商哪些物理端口可以加入同一个聚合组。
+LACP（Link Aggregation Control Protocol，链路聚合控制协议）通过双方交换 LACPDU（LACP Data Unit，链路聚合控制协议数据单元）报文，协商哪些物理端口可以加入同一个聚合组。
 
 ~~~mermaid
 flowchart TD
@@ -404,7 +404,7 @@ interface GigabitEthernet 0/0/24
 quit
 ~~~
 
-两端设备都需要按各自型号和版本完成相应配置。成员端口的速率、双工、VLAN、链路类型、MTU 等属性应符合设备对聚合的要求。
+两端设备都需要按各自型号和版本完成相应配置。成员端口的速率、双工、VLAN、链路类型、MTU（Maximum Transmission Unit，最大传输单元）等属性应符合设备对聚合的要求。
 
 ### 5. 验证与排错
 
@@ -433,7 +433,7 @@ display current-configuration interface Eth-Trunk 1
 
 双核心方案通常把两台交换机作为独立设备，通过 MSTP、VRRP 和链路冗余配合工作。对于支持虚拟化的设备，可以把多台物理交换机组成一个逻辑设备，统一管理和转发，并通过跨设备链路聚合提高链路利用率。
 
-但 iStack、CSS 和 M-LAG 不是完全相同的技术，不能把它们当作一个通用命令集。
+但 iStack、CSS 和 M-LAG（Multi-chassis Link Aggregation Group，跨设备链路聚合组）不是完全相同的技术，不能把它们当作一个通用命令集。
 
 ### 2. 名称和适用设备要区分
 
@@ -458,7 +458,7 @@ display current-configuration interface Eth-Trunk 1
 |---|---|---|
 | 堆叠链路断开 | 成员间通信异常，可能影响堆叠状态 | 检查堆叠端口、线缆和链路拓扑 |
 | 主交换机故障 | 需要备交换机接管管理角色 | 检查 Master / Standby 角色和切换记录 |
-| 堆叠分裂或双主 | 两侧可能都认为自己是主系统 | 检查产品支持的 MAD / 双活检测或等效保护机制 |
+| 堆叠分裂或双主 | 两侧可能都认为自己是主系统 | 检查产品支持的 MAD（Multi-Active Detection，多主检测）/ 双活检测或等效保护机制 |
 | 成员版本不兼容 | 堆叠无法建立或成员反复退出 | 核对产品型号、软件版本和升级路径 |
 | 跨设备聚合成员不一致 | 聚合链路异常或部分成员不能转发 | 检查两端聚合组、成员口和对端状态 |
 
@@ -511,7 +511,7 @@ flowchart TD
 
 ### 4. DSCP、802.1p 和信任边界
 
-- DSCP：IP 报文中的差分服务标记，用来表示业务服务等级。
+- DSCP（Differentiated Services Code Point，差分服务代码点）：IP 报文中的差分服务标记，用来表示业务服务等级。
 - 802.1p：VLAN 标签中的优先级字段，常用于二层以太网业务区分。
 - 信任边界：决定从哪个网络位置开始相信报文已有的优先级标记。
 
