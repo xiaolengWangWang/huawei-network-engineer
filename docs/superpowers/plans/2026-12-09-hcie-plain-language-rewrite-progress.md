@@ -86,3 +86,21 @@ Existing diagram assets to inspect and preserve:
 - Planning acceptance checks: 10/10 passed.
 - HCIE source documents remain byte-identical to the planning baseline. No HCIA file changed. The branch received separate HCIP terminology/glossary follow-up commits after the planning base; those are outside this HCIE plan.
 - Main remains \`fea5b7a1428613fce4bfca921a14a6bc2a9702a6\`; no HCIE PR, merge, tag, or release.
+
+## Task 1: HCIE learning entry and advanced protocol architecture — complete
+
+- Commits:
+  - \`3cc021bf62934a86e4550406eadb84bcc26a58d6\` — rewrite HCIE learning center, prerequisites, study sequence, and conceptual distinctions.
+  - \`35401eda099ef37d8a521f529608080731b6e4b0\` — rewrite the advanced protocol architecture chapter.
+  - \`f8d06aeeee56586139c6dd450e32444a5677688e\` — clarify the redistribution route-feedback and deny-on-return diagram.
+- Final static acceptance: 17/17 checks passed.
+- Files: README 77 lines; advanced architecture 549 lines; 7 Mermaid diagrams. All Markdown/Mermaid fences balanced.
+- Link review: all 22 local Markdown/image links across the current HCIE document set resolve; 0 broken links.
+- Coverage: dual-point bidirectional OSPF/IS-IS redistribution; route Tag vs prefix allowlist vs Preference/Metric; MPLS LDP transport LSP; MP-BGP VPNv4 route and VPN service label; RD/RT; PHP; inter-AS Option A/B/C; VXLAN Underlay/Overlay, VTEP, L2/L3 VNI, EVPN Type 1–5, BUM, ARP/ND suppression, symmetric/asymmetric IRB and MTU; SRv6 SID/SRH, End/End.X/End.DT4, BE/TE Policy; control/data-plane fault isolation and cutover evidence.
+- Technical accuracy controls:
+  - The text explicitly distinguishes the MP-BGP-distributed VPN service label from the LDP transport label, grounded in RFC 4364 and RFC 5036.
+  - EVPN Type 5 is explicitly attributed to RFC 9136; RFC 7432 is treated as the base EVPN specification.
+  - Tag-based loop prevention, prefix filtering and route preference are explained as separate controls.
+- Source links added to the chapter: RFC 4364, 5036, 7432, 8365, 9135, 9136, 8402 and 8986; Huawei MPLS, OSPF, IS-IS, VXLAN/EVPN and SRv6 background pages.
+- No CLI configuration template or MPLS VPN lab file was changed in Task 1. Exact command support remains subject to target model/VRP confirmation; no eNSP, EVE-NG or physical-device test was performed.
+- Task 1: complete.
