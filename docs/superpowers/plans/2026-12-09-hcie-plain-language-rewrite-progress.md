@@ -149,3 +149,17 @@ Existing diagram assets to inspect and preserve:
 - Cross-document values RD 65000:1/65000:2 and RT 65000:100 agree with the architecture and configuration-template documents. All seven HCIE docs' local links resolve.
 - No eNSP/EVE-NG/physical-device execution is claimed. Exact CLI compatibility remains pending target device series and VRP release confirmation.
 - Task 4: complete.
+
+## Task 5: HCIE cross-document review — complete
+
+- Review scope: \`HCIE/README.md\`, \`HCIE/01-高级协议与网络架构.md\`, \`HCIE/02-专项配置模板.md\`, \`HCIE/03-故障排错与割接.md\`, \`HCIE/labs/01-MPLS-BGP-VPN综合实验.md\`, root \`README.md\`, and four retained HCIE PNG diagrams.
+- Final cross-document static acceptance: 23/23 checks passed.
+- Navigation review: root README already links HCIA, HCIP and HCIE learning centers; all local Markdown and image paths in the reviewed documents resolve (0 broken links).
+- Formatting: all Markdown/code fences are balanced; 13 maintainable Mermaid diagrams are present across the five HCIE documents.
+- Visual diagram review: MPLS topology, MPLS label stack/PHP, VXLAN EVPN overlay and redistribution Tag-flow images match the corresponding text and are retained.
+- Technical consistency review: RD vs RT; VPNv4; MP-BGP VPN service label vs LDP transport label; IGP/Loopback reachability; PHP; Option A/B/C; EVPN Type 2/3/5; L2/L3 VNI; symmetric/asymmetric IRB; SRv6 Locator/SID/End/End.X/End.DT4/TE Policy; Tag 100/200 direction and route-policy order.
+- Review fixes: added missing nested-view exits in the VXLAN VRF/BD and MPLS VPN snippets; coordinated Wide Cost migration warning; removed duplicate LDP fault-table row; clarified the CE1 prefix-withdrawal test as a missing return-route scenario.
+- Branch diff vs main contains HCIE docs and plan/ledger plus earlier HCIP learning-center work from the broader request. No HCIA, question-bank, grading-tool or generic-reference files are changed. HCIP content is retained as a separate completed workstream and was not edited in this HCIE review.
+- No eNSP/EVE-NG/physical-device runtime validation is claimed. Target device series and VRP release remain unspecified; exact CLI compatibility and actual five-device execution are deferred.
+- No release tag or publication was created.
+- Task 5: complete.
