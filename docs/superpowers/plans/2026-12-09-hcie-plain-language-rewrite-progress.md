@@ -104,3 +104,16 @@ Existing diagram assets to inspect and preserve:
 - Source links added to the chapter: RFC 4364, 5036, 7432, 8365, 9135, 9136, 8402 and 8986; Huawei MPLS, OSPF, IS-IS, VXLAN/EVPN and SRv6 background pages.
 - No CLI configuration template or MPLS VPN lab file was changed in Task 1. Exact command support remains subject to target model/VRP confirmation; no eNSP, EVE-NG or physical-device test was performed.
 - Task 1: complete.
+
+## Task 2: HCIE configuration templates — complete
+
+- Commit: \`a60ba32606067ded83b2418d91c3b1a04ff0f0bb\` — expand configuration templates, prerequisites, verification and rollback.
+- Final focused static acceptance: 18/18 checks passed.
+- File: \`HCIE/02-专项配置模板.md\`, 404 lines; all 12 tilde-fence markers are balanced.
+- Redistribution template: verified OSPF_ORIGIN / ISIS_ORIGIN allowlists, reciprocal Tag 100/200 handling, deny-before-permit order, two-ASBR consistency, Tag capability preconditions, verification and rollback.
+- VXLAN EVPN template: explicitly marked the existing CloudEngine fragment as incomplete; documented Underlay, VTEP, BGP EVPN, RT, L2/L3 VNI, BD, VRF, VBDIF, NVE, access-port binding and MTU prerequisites; added staged verification and dependency-aware rollback. No unsupported complete-fabric BGP peer CLI was invented.
+- MPLS VPN template: added RD/RT and VPNv4 verification structure; explicitly distinguishes MP-BGP-distributed VPN service label from LDP transport label; terminology agrees with the five-device lab.
+- SRv6 template: provides dependency-ordered implementation, verification and rollback structure, but no executable CLI because the target device series and VRP release have not been specified.
+- Option A/B/C design checklist included; no cross-document ASN, RD/RT or VPN object-name mismatch found in the checked material.
+- Runtime boundary: no device configuration was deployed; no eNSP/EVE-NG/physical-device validation is claimed. Exact VRP syntax remains pending target platform/version confirmation.
+- Task 2: complete.
