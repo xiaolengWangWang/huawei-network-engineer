@@ -43,7 +43,7 @@
 - [评分规则与错题复习](exams/03-评分规则与错题复习.md)
 - [题目 JSON 数据](exams/01-模拟考试-questions.json)
 - [Python 自动评分工具](tools/grade_exam.py)
-- [评分器单元测试](tests/)
+- [评分器单元测试](tests/test_grade_exam.py)
 
 从仓库根目录执行评分：
 
