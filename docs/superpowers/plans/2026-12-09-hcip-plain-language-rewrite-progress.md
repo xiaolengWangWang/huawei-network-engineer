@@ -29,3 +29,17 @@
 - Diagrams: 13 Mermaid blocks; Markdown/Mermaid fences balanced.
 - Technical source review: Huawei OSPF, IS-IS, BGP and PBR reference pages consulted; device/version-specific syntax is explicitly caveated.
 - Task 2: complete.
+
+
+## Task 3: Campus High Availability and QoS
+- Base: 99f792a636cf0d0cc5054056e5274e4c4a0c114e (Task 2 completion head).
+- Commits:
+  - c963f0285430fa84ccbf6f1bd079bc805dc444f6 — rewrite the campus high-availability and QoS lesson.
+  - f72c1591e4557e4f9220c6827bf3668dba87e800 — clarify BFD session setup, below/above-target QoS validation, end-to-end marking, and Markdown heading/formatting details.
+- RED evidence: the original 22-line outline failed all 17 initial acceptance checks.
+- GREEN evidence: final static acceptance checks passed 15/15; cross-document checks passed 4/4 against the dual-core lab and HCIP README.
+- Coverage: MSTP, VRRP, BFD, Eth-Trunk/LACP, iStack/CSS/M-LAG boundaries, QoS classification/marking/policing/shaping/queue scheduling/congestion avoidance, verification commands, and failure symptoms.
+- Diagrams: 6 Mermaid blocks; all 30 Markdown code-fence markers are balanced.
+- Technical source review: Huawei official MSTP, VRRP, BFD, Eth-Trunk, stack/CSS, and QoS references consulted; product/version-specific command support is caveated.
+- Safety of claims: no eNSP/EVE-NG or physical-device run was performed; examples are not described as tested. Main remains unchanged.
+- Task 3: complete.
