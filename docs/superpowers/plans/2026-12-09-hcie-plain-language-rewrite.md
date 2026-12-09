@@ -1,16 +1,16 @@
 # HCIE-Datacom 通俗化教材改造实施计划
 
-> 本计划承接 HCIP 文档改造完成后的 Scope Handoff。设计依据：\`docs/superpowers/specs/2026-12-09-hcip-hcie-plain-language-design.md\`。本计划只覆盖 HCIE，不修改 HCIA、HCIP、题库、评分工具或通用技能文件。
+> 本计划承接 HCIP 文档改造完成后的 Scope Handoff。设计依据：`docs/superpowers/specs/2026-12-09-hcip-hcie-plain-language-design.md`。本计划只覆盖 HCIE，不修改 HCIA、HCIP、题库、评分工具或通用技能文件。
 
 ## 基线与范围
 
-- Repository: \`xiaolengWangWang/huawei-network-engineer\`
-- Working branch: \`feature/hcia-datacom-knowledge-expansion\`
-- Planning base commit: \`436ac8f7c345978b244ad33d4f74a811cf23b000\`
-- Main at planning time: \`fea5b7a1428613fce4bfca921a14a6bc2a9702a6\`
-- Approved design: \`docs/superpowers/specs/2026-12-09-hcip-hcie-plain-language-design.md\`
+- Repository: `xiaolengWangWang/huawei-network-engineer`
+- Working branch: `feature/hcia-datacom-knowledge-expansion`
+- Planning base commit: `436ac8f7c345978b244ad33d4f74a811cf23b000`
+- Main at planning time: `fea5b7a1428613fce4bfca921a14a6bc2a9702a6`
+- Approved design: `docs/superpowers/specs/2026-12-09-hcip-hcie-plain-language-design.md`
 - HCIE source files are present but uneven in depth: README 30 lines, architecture 93 lines, configuration templates 82 lines, troubleshooting/cutover 10 lines, MPLS VPN lab 266 lines.
-- Existing diagrams to preserve and cross-check: \`assets/diagrams/hcie-mpls-topology.png\`, \`hcie-mpls-labels.png\`, \`hcie-vxlan-evpn.png\`, \`hcie-redistribution.png\`.
+- Existing diagrams to preserve and cross-check: `assets/diagrams/hcie-mpls-topology.png`, `hcie-mpls-labels.png`, `hcie-vxlan-evpn.png`, `hcie-redistribution.png`.
 - Planning only: do not edit HCIE source documents until the relevant task begins and its baseline has been re-read.
 
 ## Goals
@@ -28,19 +28,19 @@
 - No eNSP/EVE-NG project-file generation or automated device deployment.
 - No production network changes or live network scanning.
 - No fabricated command output or claim of simulator/device success.
-- No merge to \`main\`, PR merge, release tag, or publication under this plan.
+- No merge to `main`, PR merge, release tag, or publication under this plan.
 
 ---
 
 ## Task 0: Baseline and source inventory
 
 **Files:**
-- Read: \`HCIE/README.md\`
-- Read: \`HCIE/01-高级协议与网络架构.md\`
-- Read: \`HCIE/02-专项配置模板.md\`
-- Read: \`HCIE/03-故障排错与割接.md\`
-- Read: \`HCIE/labs/01-MPLS-BGP-VPN综合实验.md\`
-- Read: four existing \`assets/diagrams/hcie-*.png\` images and the approved design.
+- Read: `HCIE/README.md`
+- Read: `HCIE/01-高级协议与网络架构.md`
+- Read: `HCIE/02-专项配置模板.md`
+- Read: `HCIE/03-故障排错与割接.md`
+- Read: `HCIE/labs/01-MPLS-BGP-VPN综合实验.md`
+- Read: four existing `assets/diagrams/hcie-*.png` images and the approved design.
 
 - [ ] **Step 1: Record current document and asset inventory**
   - Record file paths, baseline blob SHAs, headings, code blocks, Mermaid diagrams, local links, and referenced image paths.
@@ -60,9 +60,9 @@
 ## Task 1: HCIE learning entry and advanced protocol architecture
 
 **Files:**
-- Modify: \`HCIE/README.md\`
-- Modify: \`HCIE/01-高级协议与网络架构.md\`
-- Reuse: \`assets/diagrams/hcie-redistribution.png\`, \`hcie-mpls-topology.png\`, \`hcie-mpls-labels.png\`, \`hcie-vxlan-evpn.png\`
+- Modify: `HCIE/README.md`
+- Modify: `HCIE/01-高级协议与网络架构.md`
+- Reuse: `assets/diagrams/hcie-redistribution.png`, `hcie-mpls-topology.png`, `hcie-mpls-labels.png`, `hcie-vxlan-evpn.png`
 
 **Interfaces:**
 - Consumes: HCIP route-policy, OSPF/IS-IS, BGP, and campus high-availability prerequisites.
@@ -72,7 +72,7 @@
   - State prerequisites: multi-area OSPF, IS-IS, BGP path selection, route-policy, VRF, and basic MPLS/VXLAN concepts.
   - Order the learning route from redistribution → MPLS VPN → VXLAN EVPN → SRv6 → troubleshooting/cutover → integrated lab.
   - Explain what each HCIE document and each diagram is for.
-- [ ] **Step 2: Rewrite dual-point bidirectional redistribution**
+- [ ] **Step 2: 重写双点双向重分发（dual-point bidirectional redistribution）**
   - Explain the two routing domains, two ASBRs, route feedback, tag propagation, prefix allowlists, and route preference as separate problems.
   - Add a message/route-flow diagram showing origin tag, deny-on-return, and permitted prefixes.
   - Explain OSPF external route types and IS-IS route attributes only as far as needed for the example.
@@ -107,8 +107,8 @@
 ## Task 2: Explain and validate HCIE configuration templates
 
 **Files:**
-- Modify: \`HCIE/02-专项配置模板.md\`
-- Cross-reference: \`HCIE/01-高级协议与网络架构.md\`
+- Modify: `HCIE/02-专项配置模板.md`
+- Cross-reference: `HCIE/01-高级协议与网络架构.md`
 
 **Interfaces:**
 - Consumes: the architecture chapter's terminology and protocol behavior.
@@ -139,7 +139,7 @@
 ## Task 3: Turn troubleshooting and cutover into executable runbooks
 
 **Files:**
-- Modify: \`HCIE/03-故障排错与割接.md\`
+- Modify: `HCIE/03-故障排错与割接.md`
 - Cross-reference: architecture, templates, and MPLS VPN lab.
 
 **Interfaces:**
@@ -175,8 +175,8 @@
 ## Task 4: Rewrite the five-device MPLS BGP VPN integrated lab
 
 **Files:**
-- Modify: \`HCIE/labs/01-MPLS-BGP-VPN综合实验.md\`
-- Reuse and verify: \`assets/diagrams/hcie-mpls-topology.png\`, \`hcie-mpls-labels.png\`
+- Modify: `HCIE/labs/01-MPLS-BGP-VPN综合实验.md`
+- Reuse and verify: `assets/diagrams/hcie-mpls-topology.png`, `hcie-mpls-labels.png`
 
 **Interfaces:**
 - Consumes: MPLS VPN concepts and configuration templates from Tasks 1–2.
@@ -221,8 +221,8 @@
 **Files:**
 - Review: all five HCIE documents.
 - Review: referenced HCIE diagram assets.
-- Modify: this plan and \`docs/superpowers/plans/2026-12-09-hcie-plain-language-rewrite-progress.md\`.
-- Optional: root \`README.md\` only if the actual HCIE navigation entry must change.
+- Modify: this plan and `docs/superpowers/plans/2026-12-09-hcie-plain-language-rewrite-progress.md`.
+- Optional: root `README.md` only if the actual HCIE navigation entry must change.
 
 - [ ] **Step 1: Check the HCIE navigation graph**
   - Verify every local Markdown link and image path resolves against the full repository tree.
@@ -238,7 +238,7 @@
   - Record deferred platform/device validation items without calling them passed.
 - [ ] **Step 6: Record completion**
   - Record exact branch head, changed files, acceptance results, deferred items, and unchanged main head.
-  - Commit message: \`docs(hcie): record plain-language rewrite validation\`.
+  - Commit message: `docs(hcie): record plain-language rewrite validation`.
 
 **Expected:** all HCIE documents form one coherent learning path; no Critical/Important findings remain; all deferred runtime checks are explicit.
 
