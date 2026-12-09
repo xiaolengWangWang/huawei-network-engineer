@@ -43,20 +43,20 @@
 - Consumes: existing HCIP topic and lab paths from the approved design.
 - Produces: a clear learning order and a consistent lesson-reading method used by Tasks 2–4.
 
-- [ ] **Step 1: Record the existing navigation targets**
+- [x] **Step 1: Record the existing navigation targets**
   - Confirm the three existing HCIP files and the dual-core dual-exit lab path.
   - Preserve all existing diagram links under `assets/diagrams/`.
-- [ ] **Step 2: Rewrite the learning-center introduction and learning route**
+- [x] **Step 2: Rewrite the learning-center introduction and learning route**
   - Explain HCIP prerequisites in plain Chinese.
   - Order the lessons as multi-area OSPF → IS-IS → BGP → route policy/PBR → campus high availability → QoS → integrated lab.
   - Explain what the learner should be able to do after each stage.
-- [ ] **Step 3: Add a simple course-flow diagram**
+- [x] **Step 3: Add a simple course-flow diagram**
   - Include a Mermaid flowchart from HCIA prerequisites through protocol lessons, campus resilience, and the integrated lab.
-- [ ] **Step 4: Validate navigation and document structure**
+- [x] **Step 4: Validate navigation and document structure**
   - Check every relative Markdown link against the repository tree.
   - Check Mermaid/code fences are balanced and the learning sequence links to all current HCIP files.
   - Expected: no broken relative links, no unclosed fences, and all current HCIP learning assets remain reachable.
-- [ ] **Step 5: Commit the HCIP README update**
+- [x] **Step 5: Commit the HCIP README update**
   - Commit message: `docs(hcip): clarify learning path and navigation`.
 
 ### Task 2: Core Routing Protocols and Policies
