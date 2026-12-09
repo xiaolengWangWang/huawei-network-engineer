@@ -94,6 +94,11 @@ class GradeExamTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             grade(EXAM, bad_key, {})
 
+    def test_duplicate_multi_select_options_are_not_accepted(self):
+        report = grade(EXAM, KEY, {"M1": ["A", "A", "C"]})
+        multi_result = next(x for x in report["question_results"] if x["id"] == "M1")
+        self.assertFalse(multi_result["correct"])
+
     def test_boolean_is_not_accepted_as_a_numeric_answer(self):
         answers = {"N1": True}
         report = grade(EXAM, KEY, answers)
