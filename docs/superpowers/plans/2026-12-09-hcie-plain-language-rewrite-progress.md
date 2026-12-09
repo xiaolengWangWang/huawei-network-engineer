@@ -152,7 +152,7 @@ Existing diagram assets to inspect and preserve:
 
 ## Task 5: HCIE cross-document review — complete
 
-- Review scope: \`HCIE/README.md\`, \`HCIE/01-高级协议与网络架构.md\`, \`HCIE/02-专项配置模板.md\`, \`HCIE/03-故障排错与割接.md\`, \`HCIE/labs/01-MPLS-BGP-VPN综合实验.md\`, root \`README.md\`, and four retained HCIE PNG diagrams.
+- Review scope: `HCIE/README.md`, `HCIE/01-高级协议与网络架构.md`, `HCIE/02-专项配置模板.md`, `HCIE/03-故障排错与割接.md`, `HCIE/labs/01-MPLS-BGP-VPN综合实验.md`, root `README.md`, and four retained HCIE PNG diagrams.
 - Final cross-document static acceptance: 23/23 checks passed.
 - Navigation review: root README already links HCIA, HCIP and HCIE learning centers; all local Markdown and image paths in the reviewed documents resolve (0 broken links).
 - Formatting: all Markdown/code fences are balanced; 13 maintainable Mermaid diagrams are present across the five HCIE documents.
@@ -167,9 +167,9 @@ Existing diagram assets to inspect and preserve:
 ## Main merge — complete
 
 - Pull request: [#2](https://github.com/xiaolengWangWang/huawei-network-engineer/pull/2)
-- PR head before merge: \`1d128d52cee14b9823a4f48d8e400349da4ca1c7\`
-- Main before merge: \`fea5b7a1428613fce4bfca921a14a6bc2a9702a6\`
-- Merge commit: \`0b7e879ff5b3d6e830517ef74e31f923588befe8\`
+- PR head before merge: `1d128d52cee14b9823a4f48d8e400349da4ca1c7`
+- Main before merge: `fea5b7a1428613fce4bfca921a14a6bc2a9702a6`
+- Merge commit: `0b7e879ff5b3d6e830517ef74e31f923588befe8`
 - GitHub confirmed PR #2 is closed and merged; main was verified at the merge commit and the MPLS lab (900 lines), corrected VXLAN configuration exits, plan and progress ledger were fetched successfully from main.
 - The push-triggered workflow query returned no workflow runs; no CI pass is claimed. Documentation acceptance remains the 23/23 static review above.
 - No release tag or publication was created. Simulator and physical-device execution remain pending target model and VRP version.
