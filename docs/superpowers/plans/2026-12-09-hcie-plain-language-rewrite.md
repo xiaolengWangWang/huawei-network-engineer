@@ -71,37 +71,37 @@
 - Consumes: HCIP route-policy, OSPF/IS-IS, BGP, and campus high-availability prerequisites.
 - Produces: an HCIE-first learning route and a coherent advanced-protocol theory chapter.
 
-- [ ] **Step 1: Rewrite the HCIE README**
+- [x] **Step 1: Rewrite the HCIE README**
   - State prerequisites: multi-area OSPF, IS-IS, BGP path selection, route-policy, VRF, and basic MPLS/VXLAN concepts.
   - Order the learning route from redistribution → MPLS VPN → VXLAN EVPN → SRv6 → troubleshooting/cutover → integrated lab.
   - Explain what each HCIE document and each diagram is for.
-- [ ] **Step 2: 重写双点双向重分发（dual-point bidirectional redistribution）**
+- [x] **Step 2: 重写双点双向重分发（dual-point bidirectional redistribution）**
   - Explain the two routing domains, two ASBRs, route feedback, tag propagation, prefix allowlists, and route preference as separate problems.
   - Add a message/route-flow diagram showing origin tag, deny-on-return, and permitted prefixes.
   - Explain OSPF external route types and IS-IS route attributes only as far as needed for the example.
   - Do not imply that a tag alone fixes suboptimal path selection; verify tag prevention and best-path selection independently.
-- [ ] **Step 3: Rewrite MPLS LDP and BGP VPN**
+- [x] **Step 3: Rewrite MPLS LDP and BGP VPN**
   - Separate the public transport LSP from the private VPN route.
   - Explain PE/P roles, LSR ID, LDP label distribution, VPNv4, RD, RT, VPN label, next-hop recursion, LFIB, and PHP.
   - Make clear: RD distinguishes VPNv4 routes; RT controls VPN route import/export.
   - Add a label-stack sequence diagram and explain label allocation granularity and egress behavior without assuming every platform uses per-VRF labels.
   - Critical control-plane distinction: the VPN service label is advertised with the VPN route through MP-BGP (RFC 4364); in this LDP-based lab, LDP supplies the transport label for PE reachability. Do not describe the inner VPN label as an LDP-distributed label.
-- [ ] **Step 4: Explain inter-AS MPLS VPN Option A/B/C**
+- [x] **Step 4: Explain inter-AS MPLS VPN Option A/B/C**
   - Use one comparison topology and a table for routing exchange, label handling, ASBR responsibility, scalability, and operational trade-offs.
   - Distinguish Option B VPNv4 exchange from Option C labeled PE reachability and multihop MP-eBGP.
   - State implementation dependencies and platform caveats.
-- [ ] **Step 5: Rewrite VXLAN + BGP EVPN**
+- [x] **Step 5: Rewrite VXLAN + BGP EVPN**
   - Explain Underlay, Overlay, VTEP, VNI, BD, VRF, L2 VNI, L3 VNI, and distributed gateway.
   - Explain EVPN Type 2/3/5, MAC/IP advertisement, inclusive multicast discovery, IP-prefix advertisement, BUM handling, ARP/ND suppression, and symmetric/asymmetric IRB.
   - Cite RFC 7432 for the base EVPN procedures, RFC 8365 for VXLAN/NVO encapsulation, and RFC 9136 specifically for the Type 5 IP Prefix route.
   - Add separate diagrams for control-plane route exchange and data-plane packet forwarding.
   - Explain MTU overhead and the difference between control-plane reachability and actual tenant forwarding.
-- [ ] **Step 6: Rewrite SRv6**
+- [x] **Step 6: Rewrite SRv6**
   - Explain Locator, SID, SRH, End, End.X, End.DT4, BE, and TE Policy.
   - Trace a packet through the active segment and service behavior.
   - Explain locator reachability, SID behavior, policy candidate paths, encapsulation overhead, and return-path checks.
   - Avoid unsupported CLI claims; use sourced VRP examples only when the target product/version is known.
-- [ ] **Step 7: Add topic summaries and self-check questions**
+- [x] **Step 7: Add topic summaries and self-check questions**
   - Each major topic must answer: what problem it solves, how it works, what state changes, how to verify, and where to troubleshoot.
   - Retain existing useful content and record technical corrections in the progress ledger.
 
