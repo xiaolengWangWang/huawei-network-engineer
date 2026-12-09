@@ -182,6 +182,7 @@
   - Mark plan tasks complete only after their checks pass.
   - Record exact branch head and state clearly that simulator execution was not performed if no simulator/device output was supplied.
   - Review base head: `100a92801320691f71a1c030fb82a0e2a20f7248`.
+  - Final re-review head after the terminology refinements: `436ac8f7c345978b244ad33d4f74a811cf23b000`.
 - [x] **Step 5: Final review**
   - Perform a separate whole-change review against the approved design and Review Focus.
   - Expected: all Critical/Important findings fixed and revalidated; minor polish items recorded as deferred.
