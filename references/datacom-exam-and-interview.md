@@ -4,9 +4,9 @@ Use this study map to select a starting level. Check the outline for the exact c
 
 | Level | Lab guide | What to demonstrate |
 | --- | --- | --- |
-| HCIA | [Switching, single-area OSPF, and NAT](hcia-knowledge-and-lab.md) | Trace a packet through the LAN and the internet edge. |
-| HCIP | [Campus redundancy and dual BGP exits](hcip-knowledge-and-lab.md) | Predict route policy outcomes and prove failover with route and traffic evidence. |
-| HCIE | [MPLS VPN, EVPN, SRv6, and redistribution](hcie-knowledge-and-lab.md) | Trace a tenant prefix from origination through route import to forwarding and return traffic. |
+| HCIA | [Switching, single-area OSPF, and NAT](../HCIA/README.md) | Trace a packet through the LAN and the internet edge. |
+| HCIP | [Campus redundancy and dual BGP exits](../HCIP/README.md) | Predict route policy outcomes and prove failover with route and traffic evidence. |
+| HCIE | [MPLS VPN, EVPN, SRv6, and redistribution](../HCIE/README.md) | Trace a tenant prefix from origination through route import to forwarding and return traffic. |
 
 ## 1. Datacom Certification Scope Map
 

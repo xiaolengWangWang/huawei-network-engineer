@@ -1,0 +1,51 @@
+name: HCIA Exam Grader
+
+on:
+  push:
+    branches:
+      - main
+      - feature/hcia-datacom-knowledge-expansion
+    paths:
+      - "HCIA/tools/**"
+      - "HCIA/tests/**"
+      - "HCIA/exams/**"
+      - ".github/workflows/hcia-exam-grader.yml"
+  pull_request:
+    paths:
+      - "HCIA/tools/**"
+      - "HCIA/tests/**"
+      - "HCIA/exams/**"
+      - ".github/workflows/hcia-exam-grader.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests
+        run: python -m unittest discover -s HCIA/tests -v
+
+      - name: Smoke-test full exam JSON and CLI
+        run: |
+          python HCIA/tools/grade_exam.py \
+            --exam HCIA/exams/01-模拟考试-questions.json \
+            --key HCIA/exams/01-模拟考试-answer-key.json \
+            --answers HCIA/tests/fixtures/empty-answers.json \
+            --format json > hcia-exam-report.json
+          python -c "import json; r=json.load(open('hcia-exam-report.json', encoding='utf-8')); assert r['total_points'] == 100 and r['question_count'] == 42 and r['unanswered_count'] == 42 and r['earned_points'] == 0"

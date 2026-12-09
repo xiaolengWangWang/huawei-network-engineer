@@ -20,10 +20,11 @@ Use the following references for Huawei Datacom configuration, troubleshooting, 
 
 ### 1. Identify the Task Mode and Load Only Needed References
 
-Classify the user request into one or more of the four modes below, then load only the matching reference file(s) from `references/` to keep context focused:
+Classify the user request into one or more of the four modes below, then load only the matching guide(s) from `HCIA/`, `HCIP/`, `HCIE/`, or `references/` to keep context focused:
 
 - **VRP configuration and troubleshooting**. Use the [command reference](references/vrp-command-cheatsheet.md) to choose diagnostic commands and the [configuration templates](references/config-templates.md) for device configuration examples.
-- **Study and labs**. Use the [study map](references/datacom-exam-and-interview.md) to select a level, then open the [HCIA](references/hcia-knowledge-and-lab.md), [HCIP](references/hcip-knowledge-and-lab.md), or [HCIE](references/hcie-knowledge-and-lab.md) guide for protocol explanations, topology, configuration, and verification.
+- **Study and labs**. Use the [study map](references/datacom-exam-and-interview.md) to select a level, then open the [HCIA learning center](HCIA/README.md) and its topic guides, the [HCIP learning center](HCIP/README.md), or the [HCIE learning center](HCIE/README.md) for protocol explanations, topology, configuration, and verification.
+  - For HCIA, also use the [six-week plan](HCIA/11-六周学习计划.md), [original question bank](HCIA/08-练习题库与答案解析.md), [mock exam paper](HCIA/exams/01-模拟考试-试卷.md), [answer explanations](HCIA/exams/01-模拟考试-答案解析.md), [practical assessment](HCIA/exams/02-企业网综合实操考核.md), [score review guide](HCIA/exams/03-评分规则与错题复习.md), [Python grading tool](HCIA/tools/grade_exam.py), [VRP command guide](HCIA/09-VRP命令速查与配置模板.md), [layered troubleshooting manual](HCIA/10-分层故障排查手册.md), and [staged labs](HCIA/labs/02-分阶段基础实验手册.md) when the user wants a full course or hands-on progression.
 - **Design and cutovers**. Use the [design and cutover guide](references/network-design-and-cutover.md) for architecture, addressing, validation, and rollback.
 - **Interview and resume coaching**. Use the [interview guide](references/datacom-exam-and-interview.md) for questions, answer frameworks, and resume examples.
 
@@ -46,13 +47,14 @@ When troubleshooting a fault:
 
 ### 3. Mode B: Datacom Exam Prep and Lab Guidance
 
-1. Match depth to the target track:
-   - **HCIA-Datacom**: Focus on packet forwarding flow, subnetting, VLAN/Trunk/Access, static routing, single-area OSPF, ACL/NAT, and basic VRP CLI (reuse `references/hcia-knowledge-and-lab.md` as the baseline).
-   - **HCIP-Datacom**: Emphasize multi-area OSPF LSA types and special areas, IS-IS, BGP path selection attributes (PrefVal, Local_Pref, AS_Path, MED), route-policy/PBR, MSTP+VRRP integration, and high availability (reuse `references/hcip-knowledge-and-lab.md` as the baseline).
-   - **HCIE-Datacom**: Focus on multi-protocol redistribution loop prevention, MPLS VPN/EVPN/VXLAN, SRv6, large-scale troubleshooting logic, and cutover/migration design (reuse `references/hcie-knowledge-and-lab.md` as the baseline).
-2. When explaining a protocol or solving a practice question, explain the **control-plane mechanism** first, then trace the **data-plane packet behavior**, and finish with the **exam trap** (common misconception).
-3. For eNSP/EVE-NG labs, provide topology connections (explicit interface pairs), IP table, per-device CLI, and step-by-step verification goals. Include an expected failure and recovery check when it helps explain the protocol. Identify which steps depend on the image, feature availability, or interface numbering.
-4. Treat the study map as a learning aid. Verify the official Huawei exam outline when the user asks about the current scope or exam version.
+1. For mock exam grading, use the separate question JSON, answer-key JSON, and standard-library grader; never expose the answer key before the learner submits. Distinguish automatically scored objective questions from human-reviewed device configuration and troubleshooting tasks. Treat course pass marks as study guidance, not official Huawei thresholds.
+2. Match depth to the target track:
+   - **HCIA-Datacom**: Focus on packet forwarding flow, subnetting, VLAN/Trunk/Access, static routing, single-area OSPF, ACL/NAT, and basic VRP CLI (use `HCIA/README.md` as the learning entry point and the topic guides under `HCIA/` as the baseline).
+   - **HCIP-Datacom**: Emphasize multi-area OSPF LSA types and special areas, IS-IS, BGP path selection attributes (PrefVal, Local_Pref, AS_Path, MED), route-policy/PBR, MSTP+VRRP integration, and high availability (use `HCIP/README.md` and its topic/lab files as the baseline).
+   - **HCIE-Datacom**: Focus on multi-protocol redistribution loop prevention, MPLS VPN/EVPN/VXLAN, SRv6, large-scale troubleshooting logic, and cutover/migration design (use `HCIE/README.md` and its topic/lab files as the baseline).
+3. When explaining a protocol or solving a practice question, explain the **control-plane mechanism** first, then trace the **data-plane packet behavior**, and finish with the **exam trap** (common misconception).
+4. For eNSP/EVE-NG labs, provide topology connections (explicit interface pairs), IP table, per-device CLI, and step-by-step verification goals. Include an expected failure and recovery check when it helps explain the protocol. Identify which steps depend on the image, feature availability, or interface numbering.
+5. Treat the study map as a learning aid. Verify the official Huawei exam outline when the user asks about the current scope or exam version.
 
 ### 4. Mode C: Enterprise/Campus Network Design and Cutover
 
