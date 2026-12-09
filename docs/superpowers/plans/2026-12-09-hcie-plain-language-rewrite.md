@@ -230,19 +230,19 @@
 - Modify: this plan and `docs/superpowers/plans/2026-12-09-hcie-plain-language-rewrite-progress.md`.
 - Optional: root `README.md` only if the actual HCIE navigation entry must change.
 
-- [ ] **Step 1: Check the HCIE navigation graph**
+- [x] **Step 1: Check the HCIE navigation graph**
   - Verify every local Markdown link and image path resolves against the full repository tree.
-- [ ] **Step 2: Check the teaching pattern**
+- [x] **Step 2: Check the teaching pattern**
   - Verify each major topic has problem, explanation, diagram, configuration/operation, verification, troubleshooting, and self-check where applicable.
-- [ ] **Step 3: Check technical consistency**
+- [x] **Step 3: Check technical consistency**
   - Cross-check RD/RT, VPNv4, label roles, LDP/IGP next-hop reachability, PHP, Option A/B/C, EVPN Type 2/3/5, L2/L3 VNI, symmetric/asymmetric IRB, SRv6 SID behavior, redistribution tags, and route-policy directions.
-- [ ] **Step 4: Check diagrams and formatting**
+- [x] **Step 4: Check diagrams and formatting**
   - Verify PNGs visually match the corresponding prose/topology.
   - Verify Mermaid, Markdown, and code fences are balanced; ensure every referenced asset exists.
-- [ ] **Step 5: Perform a separate whole-change review**
+- [x] **Step 5: Perform a separate whole-change review**
   - Fix all Critical/Important findings and rerun focused checks.
   - Record deferred platform/device validation items without calling them passed.
-- [ ] **Step 6: Record completion**
+- [x] **Step 6: Record completion**
   - Record exact branch head, changed files, acceptance results, deferred items, and unchanged main head.
   - Commit message: `docs(hcie): record plain-language rewrite validation`.
 
@@ -260,8 +260,8 @@
 - [ ] Configuration templates state prerequisites, scope, direction, verification, and platform/version caveats.
 - [ ] MPLS VPN lab is internally consistent and includes staged checks, fault injection, and rollback.
 - [ ] All local links/images resolve; Markdown, Mermaid, and code fences are balanced.
-- [ ] HCIA, HCIP, question banks, grading tools, and generic references remain unchanged.
-- [ ] No unexecuted lab is described as tested; no main merge, release tag, or publication occurs.
+- [ ] HCIA, question banks, grading tools, and generic references remain unchanged; HCIP documentation is handled by its separate learning-center workstream and was not modified during this HCIE review.
+- [ ] No unexecuted lab is described as tested; no release tag or publication occurs. After this review, merge the documentation branch into main as previously requested.
 
 ## Execution rules
 
