@@ -187,16 +187,16 @@
 - Consumes: MPLS VPN concepts and configuration templates from Tasks 1–2.
 - Produces: a staged CE1–PE1–P–PE2–CE2 lab with expected state, failure drills, and rollback.
 
-- [ ] **Step 1: Audit topology and address plan**
+- [x] **Step 1: Audit topology and address plan**
   - Cross-check every physical link, interface name, IP/mask, Loopback, OSPF process/area, MPLS/LDP interface, VPN instance, RD, RT, ASN, and BGP peer.
   - Verify the topology image and label-stack image match the written lab.
   - Identify all platform/version-dependent interface and command assumptions.
-- [ ] **Step 2: Explain the end-to-end route and label lifecycle**
+- [x] **Step 2: Explain the end-to-end route and label lifecycle**
   - CE1 route → PE1 VPN instance → VPNv4/MP-iBGP → PE2 VPN route → CE2.
   - Public Loopback reachability → LDP transport label → VPN label → PHP → egress VPN lookup.
   - Explain the control-plane sequence separately from packet forwarding.
   - Verify that the inner VPN label is carried with the VPNv4 route through MP-iBGP, while the outer transport label is learned through LDP in this lab.
-- [ ] **Step 3: Split the lab into dependency-ordered stages**
+- [x] **Step 3: Split the lab into dependency-ordered stages**
   - Device and interface preflight.
   - CE–PE addressing and PE VPN instance.
   - Provider IGP and PE Loopback reachability.
@@ -204,17 +204,17 @@
   - PE MP-iBGP VPNv4 and RT exchange.
   - PE–CE OSPF and VPN route import/export.
   - End-to-end traffic and tenant isolation.
-- [ ] **Step 4: Add expected-state checkpoints**
+- [x] **Step 4: Add expected-state checkpoints**
   - At each stage provide commands, healthy state, expected route/label/neighbor evidence, and the next check on failure.
   - Distinguish IGP adjacency, LDP Operational, MP-iBGP Established, VPNv4 route receipt, RT import, VRF RIB install, LFIB label action, and CE traffic.
-- [ ] **Step 5: Add fault injection and recovery**
+- [x] **Step 5: Add fault injection and recovery**
   - Deliberate RT mismatch.
   - Missing PE Loopback reachability or LDP adjacency.
   - MP-iBGP neighbor failure.
   - PE–CE OSPF mismatch or missing route import.
   - Missing return route / label forwarding issue.
   - For each: safe single-variable change, expected state, recovery command, and bidirectional business verification.
-- [ ] **Step 6: Add final acceptance and rollback checklist**
+- [x] **Step 6: Add final acceptance and rollback checklist**
   - Confirm both directions, VPN isolation, route/label state, and restored baseline.
   - Mark simulator/device validation pending unless actual output is captured.
 
