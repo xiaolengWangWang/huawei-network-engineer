@@ -728,7 +728,7 @@ interface GigabitEthernet 0/0/1
 
 等待 LDP Session 恢复 Operational，检查 LSP 和双向业务。
 
-### 故障三：MP-iBGP 邻居中断
+### 故障四：MP-iBGP 邻居中断
 
 **目的：** 验证 MP-iBGP Peer 中断后 VPNv4 路由撤销。
 
