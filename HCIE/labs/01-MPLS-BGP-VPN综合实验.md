@@ -773,7 +773,7 @@ ospf 100
 quit
 ~~~
 
-观察：CE2 侧不再学习到 192.168.1.0/24，CE2 发往 CE1 的报文缺少正确回程路由。VPNv4 与 PE2 的 VPN_A 路由表中也会反映该前缀撤销。
+观察：CE1 发往 CE2 的请求可能到达 CE2，但 CE2 缺少返回 192.168.1.0/24 的路由，因此回包失败；CE2 主动发起到 CE1 的探测也会因目的路由缺失而失败。VPNv4 与 PE2 的 VPN_A 路由表中也会反映该前缀撤销。
 
 恢复：
 
@@ -795,7 +795,6 @@ quit
 | RT 不匹配 | 远端路由不导入目标 VRF | 恢复 Import RT 65000:100 | VRF 路由回来、双向 Ping 成功 |
 | LDP 中断 | 传输标签路径异常 | 恢复接口 LDP | Session Operational、LSP 恢复 |
 | PE2 Loopback 撤销 | 远端 PE 不可达，BGP/LSP 受影响 | 恢复 OSPF network | Loopback、BGP、LDP/LSP 和业务恢复 |
-| LDP 中断 | 传输标签路径异常 | 恢复接口 LDP | Session Operational、LSP 恢复 |
 | MP-iBGP Peer 删除 | VPNv4 路由交换中断 | 恢复 Peer 配置 | VPNv4 路由和 VRF 路由恢复 |
 | CE1 OSPF 前缀撤销 | CE2 缺少到 CE1 的回程路由 | 恢复 OSPF network | CE1 前缀恢复、双向 Ping 成功 |
 
