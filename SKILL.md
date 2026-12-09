@@ -47,13 +47,14 @@ When troubleshooting a fault:
 
 ### 3. Mode B: Datacom Exam Prep and Lab Guidance
 
-1. Match depth to the target track:
+1. For mock exam grading, use the separate question JSON, answer-key JSON, and standard-library grader; never expose the answer key before the learner submits. Distinguish automatically scored objective questions from human-reviewed device configuration and troubleshooting tasks. Treat course pass marks as study guidance, not official Huawei thresholds.
+2. Match depth to the target track:
    - **HCIA-Datacom**: Focus on packet forwarding flow, subnetting, VLAN/Trunk/Access, static routing, single-area OSPF, ACL/NAT, and basic VRP CLI (use `HCIA/README.md` as the learning entry point and the topic guides under `HCIA/` as the baseline).
    - **HCIP-Datacom**: Emphasize multi-area OSPF LSA types and special areas, IS-IS, BGP path selection attributes (PrefVal, Local_Pref, AS_Path, MED), route-policy/PBR, MSTP+VRRP integration, and high availability (use `HCIP/README.md` and its topic/lab files as the baseline).
    - **HCIE-Datacom**: Focus on multi-protocol redistribution loop prevention, MPLS VPN/EVPN/VXLAN, SRv6, large-scale troubleshooting logic, and cutover/migration design (use `HCIE/README.md` and its topic/lab files as the baseline).
-2. When explaining a protocol or solving a practice question, explain the **control-plane mechanism** first, then trace the **data-plane packet behavior**, and finish with the **exam trap** (common misconception).
-3. For eNSP/EVE-NG labs, provide topology connections (explicit interface pairs), IP table, per-device CLI, and step-by-step verification goals. Include an expected failure and recovery check when it helps explain the protocol. Identify which steps depend on the image, feature availability, or interface numbering.
-4. Treat the study map as a learning aid. Verify the official Huawei exam outline when the user asks about the current scope or exam version.
+3. When explaining a protocol or solving a practice question, explain the **control-plane mechanism** first, then trace the **data-plane packet behavior**, and finish with the **exam trap** (common misconception).
+4. For eNSP/EVE-NG labs, provide topology connections (explicit interface pairs), IP table, per-device CLI, and step-by-step verification goals. Include an expected failure and recovery check when it helps explain the protocol. Identify which steps depend on the image, feature availability, or interface numbering.
+5. Treat the study map as a learning aid. Verify the official Huawei exam outline when the user asks about the current scope or exam version.
 
 ### 4. Mode C: Enterprise/Campus Network Design and Cutover
 
