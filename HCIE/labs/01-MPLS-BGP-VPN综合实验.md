@@ -165,6 +165,16 @@ quit
 return
 ~~~
 
+检查 CE1、CE2：
+
+~~~text
+display ip interface brief
+display current-configuration interface GigabitEthernet 0/0/0
+display current-configuration interface LoopBack 0
+~~~
+
+**通过标准：** CE1、CE2 的互联接口和 LoopBack 均为 Up，地址与规划一致；客户业务网段按本实验方式加入 OSPF 100。此时 PE 尚未完成配置，暂时没有 OSPF 邻居是正常的。
+
 CE2：
 
 ~~~text
@@ -254,6 +264,17 @@ interface GigabitEthernet 0/0/1
 
 return
 ~~~
+
+检查 PE1、PE2：
+
+~~~text
+display ip vpn-instance verbose
+display ip interface brief
+display current-configuration interface GigabitEthernet 0/0/0
+display current-configuration interface GigabitEthernet 0/0/1
+~~~
+
+**通过标准：** VPN_A 已创建，PE1 RD 为 65000:1、PE2 RD 为 65000:2；两端 Import/Export RT 均为 65000:100；PE-CE 接口已绑定 VPN_A，骨干接口未绑定 VPN 实例。
 
 **特别注意：**
 
@@ -647,7 +668,37 @@ quit
 
 恢复后重新检查 VPN_A 路由表，并执行 CE1、CE2 双向 Ping。
 
-### 故障二：LDP 邻接中断
+### 故障二：撤销 PE2 Loopback 的 IGP 发布
+
+**目的：** 验证 BGP Peer 和 LDP 传输路径都依赖 Underlay 对远端 PE Loopback 的可达性。
+
+在 PE2 上仅撤销 Loopback 的 OSPF 发布，不删除 Loopback 接口地址：
+
+~~~text
+system-view
+ospf 1
+ area 0.0.0.0
+  undo network 3.3.3.3 0.0.0.0
+ quit
+quit
+~~~
+
+观察：PE2 本机仍有 3.3.3.3/32，但 P 和 PE1 不再通过 OSPF 学到该路由；PE1 到 PE2 Loopback 的 Ping 失败，MP-iBGP 邻居和到该 FEC 的传输 LSP 会受到影响。
+
+恢复：
+
+~~~text
+system-view
+ospf 1
+ area 0.0.0.0
+  network 3.3.3.3 0.0.0.0
+ quit
+quit
+~~~
+
+确认 PE1、P 重新学到 3.3.3.3/32，Loopback 可达、BGP Peer 恢复 Established、LDP/LSP 正常，再进行双向业务验证。
+
+### 故障三：LDP 邻接中断
 
 **目的：** 观察公网 IP 可达与 MPLS 标签转发之间的区别。
 
@@ -677,60 +728,52 @@ interface GigabitEthernet 0/0/1
 
 等待 LDP Session 恢复 Operational，检查 LSP 和双向业务。
 
-### 故障三：VPNv4 地址族停止向对端交换
+### 故障三：MP-iBGP 邻居中断
 
-**目的：** 区分 BGP TCP 邻居与 VPNv4 地址族路由交换。
+**目的：** 验证 MP-iBGP Peer 中断后 VPNv4 路由撤销。
 
-在 PE1 的 BGP VPNv4 地址族中，仅撤销对端 Peer 的地址族使能：
+在 PE1 上移除对端 Peer 的 AS 关系：
 
 ~~~text
 system-view
 bgp 65000
- ipv4-family vpnv4
-  undo peer 3.3.3.3 enable
- quit
+ undo peer 3.3.3.3 as-number 65000
 quit
 ~~~
 
-观察：
+观察 BGP 邻居不再 Established，VPNv4 路由交换中断，远端 VPN_A 路由随之撤销。
 
-- BGP 基础邻居可能仍然 Established。
-- VPNv4 路由不再正常交换或更新。
-- 远端 VPN_A 路由可能因撤销而消失。
-
-恢复：
+恢复 Peer：
 
 ~~~text
 system-view
 bgp 65000
+ peer 3.3.3.3 as-number 65000
+ peer 3.3.3.3 connect-interface LoopBack 0
  ipv4-family vpnv4
   peer 3.3.3.3 enable
  quit
 quit
 ~~~
 
-确认 VPNv4 路由重新出现、VRF 路由重新安装，再做双向 Ping。
+确认 Peer 恢复 Established、VPNv4 路由重新收到、VRF 路由安装，并执行双向业务探测。
 
-### 故障四：PE-CE OSPF 不再发布业务网段
+### 故障五：PE-CE OSPF 回程路由缺失
 
-**目的：** 观察本地 CE 路由丢失后，VPNv4 发布链路如何变化。
+**目的：** 制造单向回程路由缺失，理解为什么某一方向发包成功不代表业务双向正常。
 
-在 CE2 的 OSPF 100 Area 0 中，撤销业务 Loopback 网段：
+在 CE1 的 OSPF 100 Area 0 中，暂时撤销 CE1 业务网段发布：
 
 ~~~text
 system-view
 ospf 100
  area 0.0.0.0
-  undo network 192.168.2.0 0.0.0.255
+  undo network 192.168.1.0 0.0.0.255
  quit
 quit
 ~~~
 
-观察：
-
-- CE2 的 Loopback 接口仍然存在，但该网段不再按本实验的 OSPF 配置发布。
-- PE2 的 VPN_A 中可能不再有该 OSPF 业务路由。
-- 对应 VPNv4 路由及 PE1 远端 VPN_A 路由会随路由撤销而变化。
+观察：CE2 侧不再学习到 192.168.1.0/24，CE2 发往 CE1 的报文缺少正确回程路由。VPNv4 与 PE2 的 VPN_A 路由表中也会反映该前缀撤销。
 
 恢复：
 
@@ -738,12 +781,12 @@ quit
 system-view
 ospf 100
  area 0.0.0.0
-  network 192.168.2.0 0.0.0.255
+  network 192.168.1.0 0.0.0.255
  quit
 quit
 ~~~
 
-检查 PE2 VPN_A、本地 VPNv4 发布、PE1 远端 VPN_A 和双向业务。
+确认 CE1 前缀重新进入 PE1 VPN_A、VPNv4、PE2 VPN_A 和 CE2 路由表，再进行双向 Ping。
 
 ### 故障演练记录
 
@@ -751,8 +794,10 @@ quit
 |---|---|---|---|
 | RT 不匹配 | 远端路由不导入目标 VRF | 恢复 Import RT 65000:100 | VRF 路由回来、双向 Ping 成功 |
 | LDP 中断 | 传输标签路径异常 | 恢复接口 LDP | Session Operational、LSP 恢复 |
-| VPNv4 AF 撤销 | VPN 路由交换中断 | 重新 enable Peer | VPNv4 路由和 VRF 路由恢复 |
-| CE2 OSPF 前缀撤销 | CE2 业务前缀不再发布 | 恢复 OSPF network | PE2/PE1 路由恢复、双向 Ping 成功 |
+| PE2 Loopback 撤销 | 远端 PE 不可达，BGP/LSP 受影响 | 恢复 OSPF network | Loopback、BGP、LDP/LSP 和业务恢复 |
+| LDP 中断 | 传输标签路径异常 | 恢复接口 LDP | Session Operational、LSP 恢复 |
+| MP-iBGP Peer 删除 | VPNv4 路由交换中断 | 恢复 Peer 配置 | VPNv4 路由和 VRF 路由恢复 |
+| CE1 OSPF 前缀撤销 | CE2 缺少到 CE1 的回程路由 | 恢复 OSPF network | CE1 前缀恢复、双向 Ping 成功 |
 
 ## 7. 租户隔离的进一步验证
 
