@@ -58,3 +58,15 @@
 - Evidence boundary: no eNSP, EVE-NG, or physical-device execution was performed. Operational checkpoints remain marked pending simulator/device validation.
 - Main branch head remains the existing merge commit fea5b7a1428613fce4bfca921a14a6bc2a9702a6; no new merge, tag, or release was made.
 - Task 4: complete.
+
+## Task 5: HCIP Cross-Document Review and Completion Record
+- Review base head: \`100a92801320691f71a1c030fb82a0e2a20f7248\`.
+- Navigation graph: 11 local Markdown/image links resolved against the complete recursive repository tree; 0 broken links. Both README image assets and the HCIA prerequisite link exist.
+- Teaching-pattern review: HCIP README learning order; OSPF, IS-IS, BGP, Route-Policy and PBR; MSTP, VRRP, BFD, Eth-Trunk/LACP, iStack/CSS and QoS; and the staged dual-core lab all retain problem-led explanation, diagrams, configuration/operation, verification and troubleshooting where applicable.
+- Terminology review: device names, interface labels, VLANs, MSTP instances, VRRP IDs, OSPF areas, ASNs, test prefixes, BGP import/export directions and Local_Pref behavior agree across the four HCIP documents. The lab explicitly defines eBGP, ISP, MSTI, VRID, RIB and FIB on first use.
+- Fresh static acceptance: 16/16 checks passed after the final terminology update. The four HCIP documents contain 1, 13, 6 and 3 Mermaid diagrams respectively; all Markdown/Mermaid/code fences are balanced.
+- Repository-scope check: compared the complete feature-branch tree with the plan base commit \`cd6fa43f49a91eb2f318b14534b571df64423815\`. Only the four HCIP documents and the HCIP plan/progress records differ. No HCIA or HCIE file was changed.
+- Whole-change review against the approved design's teaching, accuracy and safety requirements: no Critical or Important findings remain. Minor/deferred items are exact VRP command support on the user's selected eNSP/EVE-NG images and actual simulator/physical-device execution.
+- Evidence boundary: no eNSP, EVE-NG or physical-device run was performed. All lab runtime checks remain pending; documentation/static validation is not represented as device validation.
+- Main branch head at review: \`fea5b7a1428613fce4bfca921a14a6bc2a9702a6\`. No main merge, PR, version tag or release was performed.
+- Task 5 Steps 1–5: complete. This ledger update is the completion-record commit; the plan's Step 6 checkbox will be closed in the following plan update.
