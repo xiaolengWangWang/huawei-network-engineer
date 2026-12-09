@@ -68,30 +68,30 @@
 - Consumes: the learning sequence established in Task 1.
 - Produces: plain-language lessons on multi-area OSPF, IS-IS, BGP, route filtering/policy, and PBR.
 
-- [ ] **Step 1: Reorganize the OSPF section**
+- [x] **Step 1: Reorganize the OSPF section**
   - Start with why an enterprise network uses areas.
   - Explain Router, Network, Summary, ASBR-Summary, AS-External, and NSSA External LSAs by who creates them, what they describe, and where they travel.
   - Compare Stub, Totally Stub, NSSA, and Totally NSSA in a precise table.
   - Add a Mermaid flowchart for how a route travels from an area through an ABR/ASBR and becomes usable.
   - Explain route aggregation and the purpose of discard routes without claiming identical behavior across all releases.
-- [ ] **Step 2: Reorganize the IS-IS section**
+- [x] **Step 2: Reorganize the IS-IS section**
   - Explain Level-1, Level-2, Level-1-2, NET, adjacency, and DIS using a small network example.
   - Add a Mermaid neighbor/route-flow diagram and a short OSPF comparison.
-- [ ] **Step 3: Reorganize the BGP section**
+- [x] **Step 3: Reorganize the BGP section**
   - Explain why BGP uses TCP, how a neighbor reaches Established, and why Established does not guarantee that a business prefix is usable.
   - Show the route lifecycle: receive → policy → validity/next-hop recursion → best-path selection → advertise/install → data forwarding.
   - Explain each path attribute in the Huawei-specific order represented by the source document, clearly label defaults and comparison conditions, and avoid presenting a partial list as every possible tie-breaker.
   - Add a Mermaid best-path decision flow.
-- [ ] **Step 4: Explain IP-Prefix, Route-Policy, and PBR**
+- [x] **Step 4: Explain IP-Prefix, Route-Policy, and PBR**
   - Explicitly distinguish routing-control policy from packet-forwarding policy.
   - Explain permit/deny node order, implicit unmatched behavior, and policy direction with a simple example.
   - Add a small flowchart showing which decision happens to a route and which happens to a packet.
-- [ ] **Step 5: Validate protocol coverage and technical precision**
+- [x] **Step 5: Validate protocol coverage and technical precision**
   - Check that all original key topics remain represented.
   - Check each major topic has a Mermaid diagram and a configuration/verification/troubleshooting section where relevant.
   - Review OSPF special-area defaults, LSA scope, BGP attribute comparison conditions, and policy direction against the approved spec and official references.
   - Expected: no unsupported universal claim, no missing core topic, and no broken relative link.
-- [ ] **Step 6: Commit the protocol lesson**
+- [x] **Step 6: Commit the protocol lesson**
   - Commit message: `docs(hcip): explain routing protocols and policy flows`.
 
 ### Task 3: Campus High Availability and QoS
@@ -103,24 +103,24 @@
 - Consumes: the protocol and route-policy explanations from Task 2.
 - Produces: a coherent campus resilience and congestion lesson used by Task 4.
 
-- [ ] **Step 1: Explain the campus failure problem**
+- [x] **Step 1: Explain the campus failure problem**
   - Describe what happens when a link, switch, gateway, or uplink fails.
   - Introduce loop prevention, gateway redundancy, link aggregation, fast failure detection, and device virtualization as separate jobs.
-- [ ] **Step 2: Add the high-availability relationship diagram**
+- [x] **Step 2: Add the high-availability relationship diagram**
   - Show access, dual core, MSTP instances, VRRP gateways, Eth-Trunk, and uplinks.
   - Explain why each VLAN's MSTP root should align with that VLAN's VRRP Master in the intended design.
   - Explain VRRP tracking and the difference between failure detection and business recovery time.
-- [ ] **Step 3: Explain each technology in plain Chinese**
+- [x] **Step 3: Explain each technology in plain Chinese**
   - Cover MSTP, VRRP, BFD, Eth-Trunk/LACP, iStack/CSS, and their boundaries.
   - Avoid claiming that an Eth-Trunk or stack automatically removes every possible loop or failure mode.
-- [ ] **Step 4: Rewrite QoS as a traffic-processing flow**
+- [x] **Step 4: Rewrite QoS as a traffic-processing flow**
   - Explain classification, marking, policing, shaping, queue scheduling, and congestion/drop counters.
   - Add a Mermaid flowchart from ingress classification to egress queue and transmission.
   - Include a controlled validation method comparing traffic under and over the target rate.
-- [ ] **Step 5: Validate**
+- [x] **Step 5: Validate**
   - Check diagram roles, VLAN/VRRP/MSTP relationships, terminology, and verification commands.
   - Expected: every technology has a stated job, an operational check, and at least one common failure symptom.
-- [ ] **Step 6: Commit the campus/QoS lesson**
+- [x] **Step 6: Commit the campus/QoS lesson**
   - Commit message: `docs(hcip): explain campus resilience and qos`.
 
 ### Task 4: Dual-Core Dual-Exit Integrated Lab
@@ -132,31 +132,31 @@
 - Consumes: the OSPF/BGP and MSTP/VRRP/QoS concepts from Tasks 2–3.
 - Produces: a staged lab with topology, addressing, device configuration, expected state, fault injection, and rollback.
 
-- [ ] **Step 1: Audit the existing topology and address plan**
+- [x] **Step 1: Audit the existing topology and address plan**
   - Compare every Mermaid link, interface table entry, device configuration, and verification command.
   - Confirm that every BGP `network` statement has a corresponding route in the R-ABR routing table under the documented design.
   - Confirm both ISP peers advertise the intended test prefix and import policies accept only the intended prefix.
   - Record model/image-dependent interface names and syntax as explicit preflight checks.
-- [ ] **Step 2: Rewrite the lab introduction and build order**
+- [x] **Step 2: Rewrite the lab introduction and build order**
   - Explain the complete traffic path in plain Chinese.
   - Split construction into access VLANs → core trunks/Eth-Trunk → MSTP → VRRP/VLANIF → OSPF → branch stub area → eBGP → route policy.
   - Add a Mermaid sequence/flow diagram for the order and dependencies.
-- [ ] **Step 3: Explain per-device configuration**
+- [x] **Step 3: Explain per-device configuration**
   - Keep the existing device configuration examples but group commands by purpose.
   - Add Chinese explanations before or after each meaningful command group.
   - Identify commands that require target-image syntax confirmation.
-- [ ] **Step 4: Add expected-state checkpoints**
+- [x] **Step 4: Add expected-state checkpoints**
   - For each stage, specify the command to run, the healthy state to expect, and the next check if it fails.
   - Distinguish adjacency state, route receipt, best-path selection, routing-table installation, and end-to-end forwarding.
-- [ ] **Step 5: Rewrite fault-injection and rollback exercises**
+- [x] **Step 5: Rewrite fault-injection and rollback exercises**
   - Cover a failed core uplink, MSTP/VRRP role mismatch, OSPF stub mismatch, and primary ISP loss.
   - For each exercise, specify the safe change, expected state transition, recovery command, and final business verification.
   - Mark all tests as simulator/device pending unless actual run evidence is available.
-- [ ] **Step 6: Validate the complete lab**
+- [x] **Step 6: Validate the complete lab**
   - Cross-check topology ↔ address table ↔ configuration ↔ verification ↔ failure exercises.
   - Check relative links, Mermaid/code fences, and configuration block boundaries.
   - Expected: no contradictory interface/IP/role, every BGP network prefix has a documented source route, and every fault has a recovery path.
-- [ ] **Step 7: Commit the integrated lab**
+- [x] **Step 7: Commit the integrated lab**
   - Commit message: `docs(hcip): make dual-core dual-exit lab teachable`.
 
 ### Task 5: HCIP Cross-Document Review and Completion Record
@@ -172,20 +172,24 @@
 - Consumes: all four completed HCIP documents.
 - Produces: a reviewed HCIP-first documentation set and an execution record; HCIE remains untouched.
 
-- [ ] **Step 1: Check the complete HCIP navigation graph**
+- [x] **Step 1: Check the complete HCIP navigation graph**
   - Verify all local links and image paths resolve against the repository tree.
-- [ ] **Step 2: Check the teaching pattern**
+- [x] **Step 2: Check the teaching pattern**
   - Verify each major protocol/technology has problem, explanation, diagram, operation/configuration, verification, and troubleshooting.
-- [ ] **Step 3: Check terminology and consistency**
+- [x] **Step 3: Check terminology and consistency**
   - Verify acronym first-use explanations, consistent names for devices/interfaces/areas/ASNs, and agreement between prose and diagrams.
-- [ ] **Step 4: Record the execution and validation results**
+- [x] **Step 4: Record the execution and validation results**
   - Mark plan tasks complete only after their checks pass.
   - Record exact branch head and state clearly that simulator execution was not performed if no simulator/device output was supplied.
-- [ ] **Step 5: Final review**
+  - Review base head: `100a92801320691f71a1c030fb82a0e2a20f7248`.
+  - Final re-review head after the terminology refinements: `436ac8f7c345978b244ad33d4f74a811cf23b000`.
+- [x] **Step 5: Final review**
   - Perform a separate whole-change review against the approved design and Review Focus.
   - Expected: all Critical/Important findings fixed and revalidated; minor polish items recorded as deferred.
-- [ ] **Step 6: Commit the completion record**
+  - Review result: no Critical/Important findings remain. Deferred: simulator/device execution and command-syntax confirmation against the exact target images.
+- [x] **Step 6: Commit the completion record**
   - Commit message: `docs(hcip): record plain-language rewrite validation`.
+  - Completion-record commit: `dc6f296d5e28cc3535f67ed2b3b6bbfa5582d7f5`.
 
 ---
 
