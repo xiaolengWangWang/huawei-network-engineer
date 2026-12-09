@@ -186,8 +186,9 @@
   - Perform a separate whole-change review against the approved design and Review Focus.
   - Expected: all Critical/Important findings fixed and revalidated; minor polish items recorded as deferred.
   - Review result: no Critical/Important findings remain. Deferred: simulator/device execution and command-syntax confirmation against the exact target images.
-- [ ] **Step 6: Commit the completion record**
+- [x] **Step 6: Commit the completion record**
   - Commit message: `docs(hcip): record plain-language rewrite validation`.
+  - Completion-record commit: `dc6f296d5e28cc3535f67ed2b3b6bbfa5582d7f5`.
 
 ---
 
