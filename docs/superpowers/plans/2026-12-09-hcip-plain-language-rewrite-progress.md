@@ -43,3 +43,18 @@
 - Technical source review: Huawei official MSTP, VRRP, BFD, Eth-Trunk, stack/CSS, and QoS references consulted; product/version-specific command support is caveated.
 - Safety of claims: no eNSP/EVE-NG or physical-device run was performed; examples are not described as tested. Main remains unchanged.
 - Task 3: complete.
+
+
+## Task 4: Dual-Core Dual-Exit Integrated Lab
+- Commits:
+  - b9337b90e4bd6575d49a06623cf34099a52875d2 — comprehensive rewrite of the lab, topology, address plan, staged build order, per-device explanations, verification checkpoints, and fault drills.
+  - bd8781dc489a732ab27d444cf58bbfd8c53e16f7 — made the MSTP rollback order explicit so the two cores are not simultaneously configured as primary roots during recovery.
+  - 3d560eeeb5c40364c6fcbd0d25f0da94e88fb3b6 — clarified that BFD/QoS are covered in the preceding lesson but are not configured or claimed as tested in this lab; added the cross-link.
+- RED evidence: the original integrated lab failed 12 of 15 initial acceptance checks, including missing source-route proof for BGP Network, staged construction, and rollback detail.
+- GREEN evidence: final static acceptance checks passed 22/22; focused configuration consistency checks passed 6/6.
+- Cross-document review: campus MSTP/VRRP roles, OSPF Totally Stub / Type 3 default behavior, BGP Local_Pref preference, README navigation, and the campus-lesson link all agree.
+- Coverage: full interface/IP inventory, R-ABR BGP Network source table, ISP import/export policies, explicit route lifecycle states (neighbor, receipt, best path, RIB, FIB), staged validation, four required fault drills plus dual-ISP outage, and recovery checklist.
+- Diagrams and formatting: 3 Mermaid diagrams; Markdown code fences balanced; local lesson link resolves.
+- Evidence boundary: no eNSP, EVE-NG, or physical-device execution was performed. Operational checkpoints remain marked pending simulator/device validation.
+- Main branch head remains the existing merge commit fea5b7a1428613fce4bfca921a14a6bc2a9702a6; no new merge, tag, or release was made.
+- Task 4: complete.
