@@ -117,3 +117,19 @@ Existing diagram assets to inspect and preserve:
 - Option A/B/C design checklist included; no cross-document ASN, RD/RT or VPN object-name mismatch found in the checked material.
 - Runtime boundary: no device configuration was deployed; no eNSP/EVE-NG/physical-device validation is claimed. Exact VRP syntax remains pending target platform/version confirmation.
 - Task 2: complete.
+
+## Task 3: HCIE troubleshooting and cutover runbooks — complete
+
+- Commit: \`27b420540486f6bd806f1e8649eb209df3f3101e\` — build the 543-line fault-isolation and change/rollback runbook.
+- Final focused static acceptance: 16/16 checks passed.
+- Added three Mermaid flows for layered fault isolation, MPLS VPN route/label path, and VXLAN EVPN troubleshooting.
+- Fault tree: physical/interface → Underlay/IGP → BGP/EVPN → RT/VRF import → RIB/FIB and label/tunnel → encapsulation/MTU → return path/application.
+- MPLS cases: VPNv4 received but VRF route absent; MP-iBGP Established but CE traffic fails; LDP/transport LSP missing; service/transport label or next-hop recursion issue; PE-CE route/return path issue.
+- Redistribution: route feedback, reciprocal Tag handling, prefix allowlist and suboptimal route are separate checks.
+- EVPN: Type 2/3/5, RT, VNI/BD/VRF, ARP/ND suppression, BUM replication and MTU.
+- SRv6: Locator, SID behavior, TE Policy candidate path, SRH/MTU and return route.
+- Cutover: baseline, Go/No-Go, staged traffic shift, SLA/baseline-derived stop-loss threshold, rollback trigger/sequence and post-change review.
+- Evidence template captures timestamps, affected prefixes/VPNs/VNIs, route/label/tunnel states, traffic metrics, impact duration and sign-off.
+- Cross-document link check: 0 broken local Markdown/image paths across all seven HCIE documents.
+- No simulator/device execution is claimed; CLI syntax remains subject to target model and VRP version.
+- Task 3: complete.
