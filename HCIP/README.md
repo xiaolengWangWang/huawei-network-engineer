@@ -21,7 +21,7 @@ HCIP 建立在 HCIA 基础之上。本目录按“先看懂路由，再学会控
 ~~~mermaid
 flowchart TD
     A["HCIA 基础<br/>地址、VLAN、静态路由、单区域 OSPF"] --> B["第一步：多区域 OSPF<br/>ABR（区域边界路由器）、LSA（链路状态通告）、Stub / NSSA"]
-    B --> C["第二步：IS-IS（中间系统到中间系统）<br/>Level-1、Level-2、NET、DIS"]
+    B --> C["第二步：IS-IS（中间系统到中间系统）<br/>Level-1、Level-2、NET（网络实体名称）、DIS（指定中间系统）"]
     C --> D["第三步：BGP（Border Gateway Protocol，边界网关协议）<br/>邻居、路由属性、下一跳、选路"]
     D --> E["第四步：路由策略<br/>IP-Prefix、Route-Policy、PBR（Policy-Based Routing，策略路由）"]
     E --> F["第五步：园区高可用<br/>MSTP（多生成树协议）、VRRP（虚拟路由器冗余协议）、BFD（双向转发检测）、Eth-Trunk（以太网链路聚合）、堆叠"]
@@ -56,6 +56,8 @@ flowchart TD
 |---|---|---|
 | OSPF | 开放式最短路径优先 | 在自治系统内部计算路径 |
 | IS-IS | 中间系统到中间系统 | 另一种链路状态路由协议 |
+| NET | 网络实体名称 | IS-IS 路由器的网络实体标识 |
+| DIS | 指定中间系统 | IS-IS 广播网络中的指定设备 |
 | BGP | 边界网关协议 | 在不同自治系统之间交换路由 |
 | MSTP | 多生成树协议 | 在二层网络中防环并按实例选择路径 |
 | VRRP | 虚拟路由器冗余协议 | 为终端提供主备虚拟网关 |
