@@ -172,18 +172,20 @@
 - Consumes: all four completed HCIP documents.
 - Produces: a reviewed HCIP-first documentation set and an execution record; HCIE remains untouched.
 
-- [ ] **Step 1: Check the complete HCIP navigation graph**
+- [x] **Step 1: Check the complete HCIP navigation graph**
   - Verify all local links and image paths resolve against the repository tree.
-- [ ] **Step 2: Check the teaching pattern**
+- [x] **Step 2: Check the teaching pattern**
   - Verify each major protocol/technology has problem, explanation, diagram, operation/configuration, verification, and troubleshooting.
-- [ ] **Step 3: Check terminology and consistency**
+- [x] **Step 3: Check terminology and consistency**
   - Verify acronym first-use explanations, consistent names for devices/interfaces/areas/ASNs, and agreement between prose and diagrams.
-- [ ] **Step 4: Record the execution and validation results**
+- [x] **Step 4: Record the execution and validation results**
   - Mark plan tasks complete only after their checks pass.
   - Record exact branch head and state clearly that simulator execution was not performed if no simulator/device output was supplied.
-- [ ] **Step 5: Final review**
+  - Review base head: `100a92801320691f71a1c030fb82a0e2a20f7248`.
+- [x] **Step 5: Final review**
   - Perform a separate whole-change review against the approved design and Review Focus.
   - Expected: all Critical/Important findings fixed and revalidated; minor polish items recorded as deferred.
+  - Review result: no Critical/Important findings remain. Deferred: simulator/device execution and command-syntax confirmation against the exact target images.
 - [ ] **Step 6: Commit the completion record**
   - Commit message: `docs(hcip): record plain-language rewrite validation`.
 
