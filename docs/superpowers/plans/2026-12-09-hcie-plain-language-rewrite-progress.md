@@ -41,3 +41,48 @@ Existing diagram assets to inspect and preserve:
 - Do not mark command syntax or lab behavior as verified without exact platform/version evidence and captured output.
 - No HCIE source document has been edited by the planning-only handoff.
 - No HCIE PR, main merge, release tag, or publication has been performed.
+
+## Task 0: Baseline and source inventory — complete
+
+- HCIE baseline file SHAs:
+  - \`HCIE/README.md\`: \`16596aca3afa05202ea0903d562e042bc8e41bd0\`
+  - \`HCIE/01-高级协议与网络架构.md\`: \`f445033d40bab3d0829c47ebf2d4360a8ea12899\`
+  - \`HCIE/02-专项配置模板.md\`: \`40b5dc679f5e354d69b0068c74ac96a64e08b228\`
+  - \`HCIE/03-故障排错与割接.md\`: \`966335fa5e9700d01ed5f770f0512d31d919822c\`
+  - \`HCIE/labs/01-MPLS-BGP-VPN综合实验.md\`: \`7c1fe08d5497b54d3aa76a6d8b5d4fe0e3c123bf\`
+- Existing image SHAs:
+  - \`hcie-mpls-topology.png\`: \`3484c0d993a15a07174ae71e963329482bbff85e\`
+  - \`hcie-mpls-labels.png\`: \`d8fc062ae7a652341adb56d688e551832d336c3d\`
+  - \`hcie-vxlan-evpn.png\`: \`dbbd043c8208473f228e9079c595074405274931\`
+  - \`hcie-redistribution.png\`: \`38a5f03caf06ab207648b253bdcb1a3ac003a53a\`
+- Visual image review:
+  - MPLS topology image matches the five-device CE1–PE1–P–PE2–CE2 topology and the written interface/address plan.
+  - MPLS label image correctly depicts outer transport label, inner VPN label, PHP at P, and VPN forwarding at PE2.
+  - VXLAN image shows Leaf/VTEP overlay forwarding over the Spine Underlay and an EVPN Type 2/3/5 control-plane relationship; it is a high-level view and does not yet depict tenant VRF/L2 VNI/L3 VNI or IRB details.
+  - Redistribution image shows the OSPF/IS-IS two-way flow, prefix allowlists, and Tag 100/200 deny-on-return logic.
+- Baseline static checks: all five HCIE documents exist; 8 local Markdown/image links resolve; 0 broken links; all Markdown/code/Mermaid fences are balanced. Existing Mermaid counts: architecture 3, MPLS VPN lab 1.
+- Standards and Huawei background sources reviewed:
+  - RFC 4364 — https://www.rfc-editor.org/rfc/rfc4364.html
+  - RFC 5036 — https://www.rfc-editor.org/rfc/rfc5036.html
+  - RFC 7432 — https://www.rfc-editor.org/rfc/rfc7432.html
+  - RFC 8365 — https://www.rfc-editor.org/rfc/rfc8365.html
+  - RFC 9136 — https://www.rfc-editor.org/rfc/rfc9136.html
+  - RFC 8402 — https://www.rfc-editor.org/rfc/rfc8402.html
+  - RFC 8986 — https://www.rfc-editor.org/rfc/rfc8986.html
+  - Huawei MPLS — https://info.support.huawei.com/info-finder/encyclopedia/zh/MPLS.html
+  - Huawei OSPF — https://info.support.huawei.com/info-finder/encyclopedia/zh/OSPF.html
+  - Huawei IS-IS — https://info.support.huawei.com/info-finder/encyclopedia/zh/IS-IS.html
+  - Huawei VXLAN/EVPN — https://info.support.huawei.com/info-finder/encyclopedia/zh/detail?action=queryEntityDetail&keyword=VXLAN
+  - Huawei SRv6 — https://info.support.huawei.com/info-finder/encyclopedia/zh/SRv6.html
+- Technical review guardrail: RFC 4364 specifies that the VPN route is distributed with its MPLS label through BGP. In this LDP-based example, LDP provides the outer transport label for PE reachability; the inner VPN service label is carried with the VPNv4 route through MP-BGP. The rewrite must not conflate these labels. RFC 9136 is the specific standards reference for EVPN Route Type 5; RFC 7432 alone is not the Type 5 specification.
+- Exact VRP command syntax still needs confirmation against the user's target device series and VRP release. The user's target platform/version has not yet been specified.
+- Task 0: complete. No HCIE source document was modified during planning or inventory.
+
+## Planning validation
+
+- Plan creation commit: \`ef5eacc93acdd8e9224705f0a4d7df8a81a8bf2f\`.
+- Progress ledger creation commit: \`de9dc1c36de714f528d40a1516ac31407b7af7a9\`.
+- Formatting/terminology correction commits: \`757460d1c57d7193b8874a0fb7193aa8d079c61b\`, \`29d59da98b3b0701af7c0afcf779475f3043d89d\`.
+- Planning acceptance checks: 10/10 passed.
+- HCIE source documents remain byte-identical to the planning baseline. No HCIA file changed. The branch received separate HCIP terminology/glossary follow-up commits after the planning base; those are outside this HCIE plan.
+- Main remains \`fea5b7a1428613fce4bfca921a14a6bc2a9702a6\`; no HCIE PR, merge, tag, or release.
