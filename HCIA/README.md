@@ -35,6 +35,24 @@
 - [实验 08：STP/RSTP 与 Eth-Trunk](labs/08-STP与Eth-Trunk.md)
 - [实验 09：IPv6 与 WLAN 验证](labs/09-IPv6与WLAN验证.md)
 
+## 模拟考试与实操验收
+
+- [原创模拟考试 01（100 分/90 分钟）](exams/01-模拟考试-试卷.md)
+- [模拟考试答案与解析](exams/01-模拟考试-答案解析.md)
+- [企业网综合实操考核](exams/02-企业网综合实操考核.md)
+- [评分规则与错题复习](exams/03-评分规则与错题复习.md)
+- [题目 JSON 数据](exams/01-模拟考试-questions.json)
+- [Python 自动评分工具](tools/grade_exam.py)
+- [评分器单元测试](tests/)
+
+从仓库根目录执行评分：
+
+~~~bash
+python HCIA/tools/grade_exam.py --exam HCIA/exams/01-模拟考试-questions.json --key HCIA/exams/01-模拟考试-answer-key.json --answers answers.json
+~~~
+
+模拟卷为原创训练题，训练建议线和题型比例均非华为官方标准。客观题自动评分不能替代设备配置、验证和故障恢复实操。
+
 ## 推荐学习方法
 
 每一阶段按以下顺序完成：
