@@ -163,3 +163,13 @@ Existing diagram assets to inspect and preserve:
 - No eNSP/EVE-NG/physical-device runtime validation is claimed. Target device series and VRP release remain unspecified; exact CLI compatibility and actual five-device execution are deferred.
 - No release tag or publication was created.
 - Task 5: complete.
+
+## Main merge — complete
+
+- Pull request: [#2](https://github.com/xiaolengWangWang/huawei-network-engineer/pull/2)
+- PR head before merge: \`1d128d52cee14b9823a4f48d8e400349da4ca1c7\`
+- Main before merge: \`fea5b7a1428613fce4bfca921a14a6bc2a9702a6\`
+- Merge commit: \`0b7e879ff5b3d6e830517ef74e31f923588befe8\`
+- GitHub confirmed PR #2 is closed and merged; main was verified at the merge commit and the MPLS lab (900 lines), corrected VXLAN configuration exits, plan and progress ledger were fetched successfully from main.
+- The push-triggered workflow query returned no workflow runs; no CI pass is claimed. Documentation acceptance remains the 23/23 static review above.
+- No release tag or publication was created. Simulator and physical-device execution remain pending target model and VRP version.
