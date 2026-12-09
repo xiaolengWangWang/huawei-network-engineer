@@ -42,14 +42,17 @@
 - Read: `HCIE/labs/01-MPLS-BGP-VPN综合实验.md`
 - Read: four existing `assets/diagrams/hcie-*.png` images and the approved design.
 
-- [ ] **Step 1: Record current document and asset inventory**
+- [x] **Step 1: Record current document and asset inventory**
   - Record file paths, baseline blob SHAs, headings, code blocks, Mermaid diagrams, local links, and referenced image paths.
   - Confirm all four existing HCIE PNG assets exist; inspect their actual contents before asserting that they match the current text topology.
-- [ ] **Step 2: Establish protocol review sources**
+- [x] **Step 2: Establish protocol review sources**
   - Use RFCs and current Huawei product documentation for MPLS LDP, BGP/MPLS IP VPN, VXLAN/EVPN, SRv6, OSPF/IS-IS redistribution, and VRP feature syntax.
+  - Core references reviewed: [RFC 4364](https://www.rfc-editor.org/rfc/rfc4364.html), [RFC 5036](https://www.rfc-editor.org/rfc/rfc5036.html), [RFC 7432](https://www.rfc-editor.org/rfc/rfc7432.html), [RFC 8365](https://www.rfc-editor.org/rfc/rfc8365.html), [RFC 9136](https://www.rfc-editor.org/rfc/rfc9136.html), [RFC 8402](https://www.rfc-editor.org/rfc/rfc8402.html), and [RFC 8986](https://www.rfc-editor.org/rfc/rfc8986.html).
+  - Huawei background references reviewed: [MPLS](https://info.support.huawei.com/info-finder/encyclopedia/zh/MPLS.html), [OSPF](https://info.support.huawei.com/info-finder/encyclopedia/zh/OSPF.html), [IS-IS](https://info.support.huawei.com/info-finder/encyclopedia/zh/IS-IS.html), [VXLAN/EVPN](https://info.support.huawei.com/info-finder/encyclopedia/zh/detail?action=queryEntityDetail&keyword=VXLAN), and [SRv6](https://info.support.huawei.com/info-finder/encyclopedia/zh/SRv6.html).
+  - Exact command-reference validation remains platform/version-dependent and will be completed against the selected target series/VRP version during Tasks 1–4.
   - Record source links beside the claims they support.
   - Mark platform-dependent commands as requiring confirmation on the selected device series and VRP version.
-- [ ] **Step 3: Create baseline acceptance checks**
+- [x] **Step 3: Create baseline acceptance checks**
   - Capture current headings, local links, image references, and Markdown/code/Mermaid fence balance.
   - Identify current gaps without changing source files.
 
@@ -82,6 +85,7 @@
   - Explain PE/P roles, LSR ID, LDP label distribution, VPNv4, RD, RT, VPN label, next-hop recursion, LFIB, and PHP.
   - Make clear: RD distinguishes VPNv4 routes; RT controls VPN route import/export.
   - Add a label-stack sequence diagram and explain label allocation granularity and egress behavior without assuming every platform uses per-VRF labels.
+  - Critical control-plane distinction: the VPN service label is advertised with the VPN route through MP-BGP (RFC 4364); in this LDP-based lab, LDP supplies the transport label for PE reachability. Do not describe the inner VPN label as an LDP-distributed label.
 - [ ] **Step 4: Explain inter-AS MPLS VPN Option A/B/C**
   - Use one comparison topology and a table for routing exchange, label handling, ASBR responsibility, scalability, and operational trade-offs.
   - Distinguish Option B VPNv4 exchange from Option C labeled PE reachability and multihop MP-eBGP.
@@ -89,6 +93,7 @@
 - [ ] **Step 5: Rewrite VXLAN + BGP EVPN**
   - Explain Underlay, Overlay, VTEP, VNI, BD, VRF, L2 VNI, L3 VNI, and distributed gateway.
   - Explain EVPN Type 2/3/5, MAC/IP advertisement, inclusive multicast discovery, IP-prefix advertisement, BUM handling, ARP/ND suppression, and symmetric/asymmetric IRB.
+  - Cite RFC 7432 for the base EVPN procedures, RFC 8365 for VXLAN/NVO encapsulation, and RFC 9136 specifically for the Type 5 IP Prefix route.
   - Add separate diagrams for control-plane route exchange and data-plane packet forwarding.
   - Explain MTU overhead and the difference between control-plane reachability and actual tenant forwarding.
 - [ ] **Step 6: Rewrite SRv6**
@@ -190,6 +195,7 @@
   - CE1 route → PE1 VPN instance → VPNv4/MP-iBGP → PE2 VPN route → CE2.
   - Public Loopback reachability → LDP transport label → VPN label → PHP → egress VPN lookup.
   - Explain the control-plane sequence separately from packet forwarding.
+  - Verify that the inner VPN label is carried with the VPNv4 route through MP-iBGP, while the outer transport label is learned through LDP in this lab.
 - [ ] **Step 3: Split the lab into dependency-ordered stages**
   - Device and interface preflight.
   - CE–PE addressing and PE VPN instance.
