@@ -40,7 +40,10 @@ def _normalize_multi(value: Any) -> set[str] | None:
         return None
     if any(not isinstance(item, str) or not item.strip() for item in value):
         return None
-    return {item.strip().upper() for item in value}
+    normalized = [item.strip().upper() for item in value]
+    if len(normalized) != len(set(normalized)):
+        return None
+    return set(normalized)
 
 
 def _is_valid_key_answer(question_type: str, answer: Any) -> bool:
