@@ -103,24 +103,24 @@
 - Consumes: the protocol and route-policy explanations from Task 2.
 - Produces: a coherent campus resilience and congestion lesson used by Task 4.
 
-- [ ] **Step 1: Explain the campus failure problem**
+- [x] **Step 1: Explain the campus failure problem**
   - Describe what happens when a link, switch, gateway, or uplink fails.
   - Introduce loop prevention, gateway redundancy, link aggregation, fast failure detection, and device virtualization as separate jobs.
-- [ ] **Step 2: Add the high-availability relationship diagram**
+- [x] **Step 2: Add the high-availability relationship diagram**
   - Show access, dual core, MSTP instances, VRRP gateways, Eth-Trunk, and uplinks.
   - Explain why each VLAN's MSTP root should align with that VLAN's VRRP Master in the intended design.
   - Explain VRRP tracking and the difference between failure detection and business recovery time.
-- [ ] **Step 3: Explain each technology in plain Chinese**
+- [x] **Step 3: Explain each technology in plain Chinese**
   - Cover MSTP, VRRP, BFD, Eth-Trunk/LACP, iStack/CSS, and their boundaries.
   - Avoid claiming that an Eth-Trunk or stack automatically removes every possible loop or failure mode.
-- [ ] **Step 4: Rewrite QoS as a traffic-processing flow**
+- [x] **Step 4: Rewrite QoS as a traffic-processing flow**
   - Explain classification, marking, policing, shaping, queue scheduling, and congestion/drop counters.
   - Add a Mermaid flowchart from ingress classification to egress queue and transmission.
   - Include a controlled validation method comparing traffic under and over the target rate.
-- [ ] **Step 5: Validate**
+- [x] **Step 5: Validate**
   - Check diagram roles, VLAN/VRRP/MSTP relationships, terminology, and verification commands.
   - Expected: every technology has a stated job, an operational check, and at least one common failure symptom.
-- [ ] **Step 6: Commit the campus/QoS lesson**
+- [x] **Step 6: Commit the campus/QoS lesson**
   - Commit message: `docs(hcip): explain campus resilience and qos`.
 
 ### Task 4: Dual-Core Dual-Exit Integrated Lab
