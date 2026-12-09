@@ -70,3 +70,11 @@
 - Evidence boundary: no eNSP, EVE-NG or physical-device run was performed. All lab runtime checks remain pending; documentation/static validation is not represented as device validation.
 - Main branch head at review: \`fea5b7a1428613fce4bfca921a14a6bc2a9702a6\`. No main merge, PR, version tag or release was performed.
 - Task 5 Steps 1–5: complete. This ledger update is the completion-record commit; the plan's Step 6 checkbox will be closed in the following plan update.
+
+### Task 5 final re-review addendum
+- Follow-up terminology commits reviewed:
+  - \`41e24a6ebad1e8526f078bed0bb27073c6a7cad4\` — clarified the IS-IS broadcast IIH/LSP/CSNP/PSNP sequence, DIS preemption and priority-0 eligibility; separated BGP RIB/FIB installation from Export processing; expanded NSSA, EBGP/IBGP, RPKI and ACL terminology.
+  - \`436ac8f7c345978b244ad33d4f74a811cf23b000\` — expanded MAC, MSTI, BPDU, LACPDU, MTU, M-LAG, MAD and DSCP terminology in the campus lesson.
+- Huawei source check: official IS-IS reference confirms priority 0 participates in DIS election and a newly added higher-priority router can become the new DIS; the updated lesson and diagram reflect that behavior.
+- Final revalidation at branch head \`436ac8f7c345978b244ad33d4f74a811cf23b000\`: 17/17 cross-document and terminology checks passed; all 11 local links resolve; all four HCIP documents have balanced Markdown/Mermaid fences.
+- Final review verdict unchanged: no Critical or Important findings. Simulator/device execution and exact command support against the selected lab images remain deferred.
