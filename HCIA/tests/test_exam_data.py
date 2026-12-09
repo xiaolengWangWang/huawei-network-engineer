@@ -60,9 +60,12 @@ class MockExamDataTests(unittest.TestCase):
         self.assertEqual(empty_report["unanswered_count"], 42)
         self.assertEqual(empty_report["percentage"], 0.0)
 
-    def test_printable_paper_contains_every_id_without_answer_key_section(self):
+    def test_printable_paper_matches_question_prompts_and_options(self):
         for question in self.exam["questions"]:
             self.assertIn(question["id"], self.paper)
+            self.assertIn(question["prompt"], self.paper)
+            for option, text in question.get("options", {}).items():
+                self.assertIn(f"- {option}. {text}", self.paper)
         self.assertNotIn("正确答案", self.paper)
         self.assertNotIn("## 答案解析", self.paper)
         self.assertNotIn("正确答案：", self.paper)
