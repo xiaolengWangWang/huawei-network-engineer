@@ -17,3 +17,15 @@
 - Verification: README acceptance checks 8/8 passed after correcting one overly strict test predicate; repository-relative links 0 broken; Markdown fences balanced.
 - Result: HCIA prerequisite, learning outcomes, Mermaid course map, study method, glossary, environment caveats, and existing diagram links are present.
 - Task 1: complete.
+
+## Task 2: Core Routing Protocols and Policies
+- Base: `d1f6a4ee7a87f5a3da1afa694dfe04aa4545e7c1` (the feature branch head immediately after the previous PR merge; main was not changed during this task).
+- Commits:
+  - `ba2d05938cb50e5470ed0a7deeba5315fe7d0911` — primary protocol lesson rewrite.
+  - `7a5d33d7372fb08c68f7b493249648eb33beb694` — clarify BGP route lifecycle and Route-Policy node decision flow.
+  - `f44d94ad584b4ef1a561a66141fe9cab7499b6c7` — add PBR packet-to-next-hop flowchart.
+- RED evidence: the original document failed 7 of 13 initial acceptance checks; follow-up tests also detected the missing PBR flowchart and Route-Policy end-of-list decision.
+- GREEN evidence: final static acceptance suite passed 22/22 checks. It covers OSPF LSA types/scope and special areas, NSSA default-route caveat, OSPF route flow/config/verification, IS-IS levels/NET/DIS and IIH/LSP/SNP, BGP TCP/FSM/route lifecycle/attributes, Route-Policy implicit deny, PBR flow/config/verification, troubleshooting, official reference links, and balanced Markdown/Mermaid fences.
+- Diagrams: 13 Mermaid blocks; Markdown/Mermaid fences balanced.
+- Technical source review: Huawei OSPF, IS-IS, BGP and PBR reference pages consulted; device/version-specific syntax is explicitly caveated.
+- Task 2: complete.
