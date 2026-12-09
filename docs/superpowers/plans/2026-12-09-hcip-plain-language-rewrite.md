@@ -132,31 +132,31 @@
 - Consumes: the OSPF/BGP and MSTP/VRRP/QoS concepts from Tasks 2–3.
 - Produces: a staged lab with topology, addressing, device configuration, expected state, fault injection, and rollback.
 
-- [ ] **Step 1: Audit the existing topology and address plan**
+- [x] **Step 1: Audit the existing topology and address plan**
   - Compare every Mermaid link, interface table entry, device configuration, and verification command.
   - Confirm that every BGP `network` statement has a corresponding route in the R-ABR routing table under the documented design.
   - Confirm both ISP peers advertise the intended test prefix and import policies accept only the intended prefix.
   - Record model/image-dependent interface names and syntax as explicit preflight checks.
-- [ ] **Step 2: Rewrite the lab introduction and build order**
+- [x] **Step 2: Rewrite the lab introduction and build order**
   - Explain the complete traffic path in plain Chinese.
   - Split construction into access VLANs → core trunks/Eth-Trunk → MSTP → VRRP/VLANIF → OSPF → branch stub area → eBGP → route policy.
   - Add a Mermaid sequence/flow diagram for the order and dependencies.
-- [ ] **Step 3: Explain per-device configuration**
+- [x] **Step 3: Explain per-device configuration**
   - Keep the existing device configuration examples but group commands by purpose.
   - Add Chinese explanations before or after each meaningful command group.
   - Identify commands that require target-image syntax confirmation.
-- [ ] **Step 4: Add expected-state checkpoints**
+- [x] **Step 4: Add expected-state checkpoints**
   - For each stage, specify the command to run, the healthy state to expect, and the next check if it fails.
   - Distinguish adjacency state, route receipt, best-path selection, routing-table installation, and end-to-end forwarding.
-- [ ] **Step 5: Rewrite fault-injection and rollback exercises**
+- [x] **Step 5: Rewrite fault-injection and rollback exercises**
   - Cover a failed core uplink, MSTP/VRRP role mismatch, OSPF stub mismatch, and primary ISP loss.
   - For each exercise, specify the safe change, expected state transition, recovery command, and final business verification.
   - Mark all tests as simulator/device pending unless actual run evidence is available.
-- [ ] **Step 6: Validate the complete lab**
+- [x] **Step 6: Validate the complete lab**
   - Cross-check topology ↔ address table ↔ configuration ↔ verification ↔ failure exercises.
   - Check relative links, Mermaid/code fences, and configuration block boundaries.
   - Expected: no contradictory interface/IP/role, every BGP network prefix has a documented source route, and every fault has a recovery path.
-- [ ] **Step 7: Commit the integrated lab**
+- [x] **Step 7: Commit the integrated lab**
   - Commit message: `docs(hcip): make dual-core dual-exit lab teachable`.
 
 ### Task 5: HCIP Cross-Document Review and Completion Record
