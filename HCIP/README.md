@@ -9,9 +9,9 @@ HCIP 建立在 HCIA 基础之上。本目录按“先看懂路由，再学会控
 建议先完成 [HCIA 学习中心](../HCIA/README.md) 中的基础内容。开始 HCIP 前，至少能够做到：
 
 - 看懂 IPv4 地址、掩码、网段和最长匹配。
-- 会在 VRP 设备上进入系统视图、配置接口 IP，并使用 display 命令检查状态。
+- 会在 VRP（Versatile Routing Platform，通用路由平台）设备上进入系统视图、配置接口 IP，并使用 display 命令检查状态。
 - 能解释 VLAN、Trunk、VLANIF、静态路由和默认路由的用途。
-- 知道 OSPF 邻居、路由表和实际数据转发不是同一件事。
+- 知道 OSPF（Open Shortest Path First，开放式最短路径优先）邻居、路由表和实际数据转发不是同一件事。
 - 能根据源地址、目的地址、下一跳和出接口追踪一个数据包。
 
 如果这些内容还不熟，不要急着背 BGP 属性。先回到 HCIA 补齐对应知识，再继续往下学。
@@ -20,12 +20,12 @@ HCIP 建立在 HCIA 基础之上。本目录按“先看懂路由，再学会控
 
 ~~~mermaid
 flowchart TD
-    A["HCIA 基础<br/>地址、VLAN、静态路由、单区域 OSPF"] --> B["第一步：多区域 OSPF<br/>区域、ABR、LSA、Stub / NSSA"]
-    B --> C["第二步：IS-IS<br/>Level-1、Level-2、NET、DIS"]
-    C --> D["第三步：BGP<br/>邻居、路由属性、下一跳、选路"]
-    D --> E["第四步：路由策略<br/>IP-Prefix、Route-Policy、PBR"]
-    E --> F["第五步：园区高可用<br/>MSTP、VRRP、BFD、Eth-Trunk、堆叠"]
-    F --> G["第六步：QoS<br/>分类、标记、监管、整形、队列"]
+    A["HCIA 基础<br/>地址、VLAN、静态路由、单区域 OSPF"] --> B["第一步：多区域 OSPF<br/>ABR（区域边界路由器）、LSA（链路状态通告）、Stub / NSSA"]
+    B --> C["第二步：IS-IS（中间系统到中间系统）<br/>Level-1、Level-2、NET、DIS"]
+    C --> D["第三步：BGP（Border Gateway Protocol，边界网关协议）<br/>邻居、路由属性、下一跳、选路"]
+    D --> E["第四步：路由策略<br/>IP-Prefix、Route-Policy、PBR（Policy-Based Routing，策略路由）"]
+    E --> F["第五步：园区高可用<br/>MSTP（多生成树协议）、VRRP（虚拟路由器冗余协议）、BFD（双向转发检测）、Eth-Trunk（以太网链路聚合）、堆叠"]
+    F --> G["第六步：QoS（Quality of Service，服务质量）<br/>分类、标记、监管、整形、队列"]
     G --> H["综合实验<br/>双核心、双出口、故障切换与回滚"]
 ~~~
 
@@ -54,12 +54,24 @@ flowchart TD
 
 | 缩写 | 中文意思 | 先记住它负责什么 |
 |---|---|---|
+| OSPF | 开放式最短路径优先 | 在自治系统内部计算路径 |
+| IS-IS | 中间系统到中间系统 | 另一种链路状态路由协议 |
+| BGP | 边界网关协议 | 在不同自治系统之间交换路由 |
+| MSTP | 多生成树协议 | 在二层网络中防环并按实例选择路径 |
+| VRRP | 虚拟路由器冗余协议 | 为终端提供主备虚拟网关 |
+| BFD | 双向转发检测 | 快速发现转发路径故障 |
 | ABR | 区域边界路由器 | 连接不同 OSPF 区域 |
 | ASBR | 自治系统边界路由器 | 把 OSPF 域外的路由引入 OSPF |
 | LSA | 链路状态通告 | OSPF 用来描述拓扑或路由的信息 |
 | LSDB | 链路状态数据库 | 保存收到的 LSA |
 | PBR | 策略路由 | 按流量条件决定数据包的转发路径 |
 | QoS | 服务质量 | 拥塞时按规则分配带宽和转发优先级 |
+| RIB | 路由信息库 | 保存设备选出的路由信息 |
+| FIB | 转发信息库 | 为数据平面提供实际转发查找 |
+| MSTI | 多生成树实例 | MSTP 中独立计算拓扑的实例 |
+| VRID | 虚拟路由器标识 | 区分不同 VRRP 备份组 |
+| DSCP | 差分服务代码点 | 在 IP 报文中标记服务等级 |
+| VRP | 华为通用路由平台 | 华为路由器和交换机使用的网络操作系统平台 |
 
 ## 配套拓扑
 
