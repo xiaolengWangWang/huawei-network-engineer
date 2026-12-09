@@ -133,3 +133,19 @@ Existing diagram assets to inspect and preserve:
 - Cross-document link check: 0 broken local Markdown/image paths across all seven HCIE documents.
 - No simulator/device execution is claimed; CLI syntax remains subject to target model and VRP version.
 - Task 3: complete.
+
+## Task 4: Five-device MPLS BGP VPN integrated lab — complete
+
+- Lab rewrite commit: \`a6a2a176dc8d0cd8185459eda4f60d891e10acdc\`; follow-up checkpoints/fault drills: \`94af8527fa04b544c6d8512ee320366d5bd7d752\`; fault numbering correction: \`8e552d020dae71693d848cc1de748e21350db4cb\`.
+- Final focused static acceptance: 13/13 checks passed.
+- File: \`HCIE/labs/01-MPLS-BGP-VPN综合实验.md\`, 901 lines.
+- Audited CE1–PE1–P–PE2–CE2 links, all /30 transit addresses, Loopbacks, OSPF process/area, LDP interfaces, VPN_A, RD/RT, AS 65000 and MP-iBGP peers.
+- Preserved and checked the two existing topology/label diagrams; added three Mermaid diagrams for topology, route control plane and packet forwarding.
+- Corrected nested VRP view exits: VPN IPv4-family and VPN-instance views now each have explicit exits; OSPF area and process views each have explicit exits.
+- Split implementation into seven dependency-ordered stages, with stage-specific expected states and failure-isolation hints.
+- Added dual-direction CE ping, VPNv4/VRF/LDP/LFIB acceptance matrix and configuration save/rollback checklist.
+- Added five single-variable fault drills: RT mismatch; PE2 Loopback withdrawal from IGP; LDP adjacency interruption; MP-iBGP peer removal; CE1 OSPF prefix withdrawal to demonstrate missing return route. Each includes recovery.
+- Explicitly states that a single-VPN RT test is not full multi-tenant isolation proof; VPN_B extension requirements are documented.
+- Cross-document values RD 65000:1/65000:2 and RT 65000:100 agree with the architecture and configuration-template documents. All seven HCIE docs' local links resolve.
+- No eNSP/EVE-NG/physical-device execution is claimed. Exact CLI compatibility remains pending target device series and VRP release confirmation.
+- Task 4: complete.
