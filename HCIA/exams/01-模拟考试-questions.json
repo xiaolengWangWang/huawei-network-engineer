@@ -1,0 +1,517 @@
+{
+  "exam_id": "hcia-datacom-mock-01",
+  "title": "HCIA-Datacom 原创模拟考试 01",
+  "duration_minutes": 90,
+  "pass_mark": 80,
+  "total_points": 100,
+  "scoring": {
+    "single": {
+      "count": 20,
+      "points_each": 2,
+      "total": 40
+    },
+    "multi": {
+      "count": 10,
+      "points_each": 3,
+      "total": 30
+    },
+    "boolean": {
+      "count": 10,
+      "points_each": 2,
+      "total": 20
+    },
+    "numeric": {
+      "count": 2,
+      "points_each": 5,
+      "total": 10
+    }
+  },
+  "questions": [
+    {
+      "id": "S01",
+      "type": "single",
+      "domain": "网络基础与IP地址规划",
+      "points": 2,
+      "prompt": "主机 192.168.10.70/26 所在子网的网络地址是？",
+      "options": {
+        "A": "192.168.10.0",
+        "B": "192.168.10.64",
+        "C": "192.168.10.70",
+        "D": "192.168.10.127"
+      }
+    },
+    {
+      "id": "S02",
+      "type": "single",
+      "domain": "网络基础与IP地址规划",
+      "points": 2,
+      "prompt": "主机访问不同 IPv4 子网的目标时，通常先通过 ARP 解析哪个设备的 MAC 地址？",
+      "options": {
+        "A": "远端目标主机",
+        "B": "本机 DNS 服务器",
+        "C": "本地默认网关",
+        "D": "目标网络中的任意交换机"
+      }
+    },
+    {
+      "id": "S03",
+      "type": "single",
+      "domain": "网络基础与IP地址规划",
+      "points": 2,
+      "prompt": "关于 TCP 与 UDP，下列哪项描述正确？",
+      "options": {
+        "A": "UDP 必须先完成三次握手",
+        "B": "TCP 不保证数据顺序",
+        "C": "UDP 不提供传输层可靠送达与顺序保证",
+        "D": "TCP 与 UDP 都是面向连接的字节流"
+      }
+    },
+    {
+      "id": "S04",
+      "type": "single",
+      "domain": "二层交换",
+      "points": 2,
+      "prompt": "VLAN 最直接的二层作用是什么？",
+      "options": {
+        "A": "把不同 VLAN 自动路由互通",
+        "B": "将二层网络划分为不同广播域",
+        "C": "替代三层 ACL",
+        "D": "为每个终端分配 IP 地址"
+      }
+    },
+    {
+      "id": "S05",
+      "type": "single",
+      "domain": "二层交换",
+      "points": 2,
+      "prompt": "两台交换机之间的 Trunk 链路承载 VLAN 10 和 VLAN 20，最关键的检查项是什么？",
+      "options": {
+        "A": "只需确认一端创建 VLAN 10",
+        "B": "链路两端及中间路径均允许对应 VLAN 通过",
+        "C": "只需把两端 PVID 设置为 1",
+        "D": "把终端端口全部改为 Trunk"
+      }
+    },
+    {
+      "id": "S06",
+      "type": "single",
+      "domain": "二层交换",
+      "points": 2,
+      "prompt": "交换机动态 MAC 地址表通常依据什么信息学习？",
+      "options": {
+        "A": "收到帧的目的 MAC 与出端口",
+        "B": "IP 数据包的 TTL",
+        "C": "收到帧的源 MAC 与入端口",
+        "D": "DNS 查询记录"
+      }
+    },
+    {
+      "id": "S07",
+      "type": "single",
+      "domain": "二层交换",
+      "points": 2,
+      "prompt": "STP 根桥选举通常优先比较哪个字段？",
+      "options": {
+        "A": "接口 IP 地址",
+        "B": "设备启动时间",
+        "C": "VLAN 数量",
+        "D": "Bridge ID，先比较优先级再比较 MAC 等组成字段"
+      }
+    },
+    {
+      "id": "S08",
+      "type": "single",
+      "domain": "二层交换",
+      "points": 2,
+      "prompt": "Eth-Trunk 使用流哈希负载分担时，单条 TCP 流通常如何使用成员链路？",
+      "options": {
+        "A": "必然同时占用所有成员链路",
+        "B": "通常固定映射到一个成员链路",
+        "C": "每个 TCP 报文随机选择成员",
+        "D": "只使用带宽最低的成员"
+      }
+    },
+    {
+      "id": "S09",
+      "type": "single",
+      "domain": "路由与OSPF",
+      "points": 2,
+      "prompt": "路由器同时存在 10.0.0.0/8 和 10.1.0.0/16 两条匹配路由，访问 10.1.2.3 时通常选择哪条？",
+      "options": {
+        "A": "10.0.0.0/8",
+        "B": "按路由添加时间选择",
+        "C": "10.1.0.0/16",
+        "D": "两条路由必然等价负载"
+      }
+    },
+    {
+      "id": "S10",
+      "type": "single",
+      "domain": "路由与OSPF",
+      "points": 2,
+      "prompt": "配置 IPv4 静态路由时，下一跳地址必须满足什么条件？",
+      "options": {
+        "A": "下一跳应能通过本机现有路由解析到达",
+        "B": "下一跳必须与目的网段同网段",
+        "C": "下一跳必须是 DNS 服务器",
+        "D": "下一跳只能是环回地址"
+      }
+    },
+    {
+      "id": "S11",
+      "type": "single",
+      "domain": "路由与OSPF",
+      "points": 2,
+      "prompt": "下列哪一组完整列出了 OSPF 五种报文类型？",
+      "options": {
+        "A": "SYN、ACK、FIN、RST、PSH",
+        "B": "ARP、ICMP、UDP、TCP、IP",
+        "C": "Hello、DD、LSR、LSU、LSAck",
+        "D": "PADI、PADO、PADR、PADS、PADT"
+      }
+    },
+    {
+      "id": "S12",
+      "type": "single",
+      "domain": "路由与OSPF",
+      "points": 2,
+      "prompt": "OSPF network 命令匹配 172.16.8.0/30 网段时，正确的反掩码是？",
+      "options": {
+        "A": "255.255.255.252",
+        "B": "0.0.0.255",
+        "C": "0.0.0.7",
+        "D": "0.0.0.3"
+      }
+    },
+    {
+      "id": "S13",
+      "type": "single",
+      "domain": "路由与OSPF",
+      "points": 2,
+      "prompt": "在广播型 OSPF 网络中，两个 DROther 路由器之间保持 2-Way 状态，通常应如何判断？",
+      "options": {
+        "A": "一定是邻居故障",
+        "B": "通常是正常行为，DROther 会与 DR/BDR 建立完全邻接",
+        "C": "说明两端 Router ID 冲突",
+        "D": "说明两端必须关闭 OSPF"
+      }
+    },
+    {
+      "id": "S14",
+      "type": "single",
+      "domain": "路由与OSPF",
+      "points": 2,
+      "prompt": "OSPF 邻居已经 Full，但目标业务网段仍不可达，最合理的判断是什么？",
+      "options": {
+        "A": "Full 已证明端到端应用必然正常",
+        "B": "只需重启所有路由器",
+        "C": "还要检查目标路由是否发布/安装、下一跳、ACL 和回程路径",
+        "D": "只要修改 DNS 就能修复"
+      }
+    },
+    {
+      "id": "S15",
+      "type": "single",
+      "domain": "网络服务与安全",
+      "points": 2,
+      "prompt": "DHCP 客户端典型的 DORA 交互顺序是？",
+      "options": {
+        "A": "Discover、Offer、Request、ACK",
+        "B": "Request、Discover、ACK、Offer",
+        "C": "Offer、ACK、Discover、Request",
+        "D": "Hello、DD、LSR、LSU"
+      }
+    },
+    {
+      "id": "S16",
+      "type": "single",
+      "domain": "网络服务与安全",
+      "points": 2,
+      "prompt": "DHCP 服务器与客户端处于不同 IPv4 子网时，通常需要在三层网关配置什么？",
+      "options": {
+        "A": "STP Root Guard",
+        "B": "DHCP Relay",
+        "C": "NAT Server",
+        "D": "OSPF Virtual Link"
+      }
+    },
+    {
+      "id": "S17",
+      "type": "single",
+      "domain": "网络服务与安全",
+      "points": 2,
+      "prompt": "用户能够直接访问网站 IP，但通过域名访问失败，优先检查什么？",
+      "options": {
+        "A": "DNS 地址、解析结果和 DNS 访问路径",
+        "B": "STP 根桥优先级",
+        "C": "Eth-Trunk 成员数量",
+        "D": "IPv6 RA 生命周期"
+      }
+    },
+    {
+      "id": "S18",
+      "type": "single",
+      "domain": "网络服务与安全",
+      "points": 2,
+      "prompt": "与基本 ACL 相比，高级 ACL 通常能够进一步匹配哪些条件？",
+      "options": {
+        "A": "仅设备序列号",
+        "B": "仅 VLAN 名称",
+        "C": "仅源 MAC 地址",
+        "D": "协议、源/目的 IPv4 地址及端口等条件"
+      }
+    },
+    {
+      "id": "S19",
+      "type": "single",
+      "domain": "网络服务与安全",
+      "points": 2,
+      "prompt": "ACL 被用作 NAT 地址转换匹配条件时，ACL 中的 permit 最准确的含义是什么？",
+      "options": {
+        "A": "该流量已获得所有安全策略授权",
+        "B": "该流量匹配此 NAT 转换规则",
+        "C": "该流量一定能访问互联网",
+        "D": "该流量绕过所有路由策略"
+      }
+    },
+    {
+      "id": "S20",
+      "type": "single",
+      "domain": "网络服务与安全",
+      "points": 2,
+      "prompt": "Easy-IP NAT 的典型特点是什么？",
+      "options": {
+        "A": "为每台内网主机分配独立物理接口",
+        "B": "只转换目的地址，不转换源地址",
+        "C": "复用出口接口地址进行源地址转换",
+        "D": "自动建立完整防火墙安全策略"
+      }
+    },
+    {
+      "id": "M01",
+      "type": "multi",
+      "domain": "路由与OSPF",
+      "points": 3,
+      "prompt": "两台路由器要在同一链路上建立正常的 OSPF 邻居，通常需要核对哪些条件？",
+      "options": {
+        "A": "Area ID 一致",
+        "B": "Hello/Dead 定时器兼容",
+        "C": "认证配置一致（启用认证时）",
+        "D": "网络类型及相关接口参数兼容",
+        "E": "两端 Router ID 必须完全相同"
+      }
+    },
+    {
+      "id": "M02",
+      "type": "multi",
+      "domain": "二层交换",
+      "points": 3,
+      "prompt": "只有 VLAN 20 的终端跨交换机通信失败，哪些检查项有直接价值？",
+      "options": {
+        "A": "终端接入口是否属于 VLAN 20",
+        "B": "每一段 Trunk 是否允许 VLAN 20",
+        "C": "VLAN 20 是否在相关交换机上创建/激活",
+        "D": "链路及端口状态是否正常",
+        "E": "优先修改终端 DNS 服务器"
+      }
+    },
+    {
+      "id": "M03",
+      "type": "multi",
+      "domain": "网络服务与安全",
+      "points": 3,
+      "prompt": "某 VLAN 的终端无法获得 DHCP 地址，哪些检查项合理？",
+      "options": {
+        "A": "接入端口 VLAN 归属",
+        "B": "上联 Trunk 的 VLAN 放行",
+        "C": "网关 DHCP 地址池/接口模式",
+        "D": "跨网段场景下的 Relay 与回程",
+        "E": "直接关闭交换机 STP"
+      }
+    },
+    {
+      "id": "M04",
+      "type": "multi",
+      "domain": "网络服务与安全",
+      "points": 3,
+      "prompt": "出口设备看不到预期 NAT 会话，哪些检查项合理？",
+      "options": {
+        "A": "源流量是否到达出口设备",
+        "B": "路由是否选择预期 NAT 出接口",
+        "C": "NAT ACL 是否匹配源网段",
+        "D": "nat outbound 是否绑定到正确接口",
+        "E": "只检查 ISP 的 DNS 记录"
+      }
+    },
+    {
+      "id": "M05",
+      "type": "multi",
+      "domain": "网络运维与自动化",
+      "points": 3,
+      "prompt": "实施可能影响业务的生产网络变更前，哪些做法是合理的？",
+      "options": {
+        "A": "备份配置并保存变更前基线",
+        "B": "明确影响范围、维护窗口和审批",
+        "C": "在实验环境或小范围先验证",
+        "D": "准备可执行的回退步骤和触发条件",
+        "E": "未经验证同时修改所有核心设备"
+      }
+    },
+    {
+      "id": "M06",
+      "type": "multi",
+      "domain": "WLAN、WAN与IPv6",
+      "points": 3,
+      "prompt": "Fit AP 无法上线 AC 时，哪些方向值得优先检查？",
+      "options": {
+        "A": "AP 管理 VLAN、地址和网关",
+        "B": "AP 到 AC 的发现/路由/CAPWAP 可达性",
+        "C": "AP 认证、授权或白名单状态",
+        "D": "AC/AP 型号及软件版本兼容性",
+        "E": "先修改用户终端的 DNS 缓存"
+      }
+    },
+    {
+      "id": "M07",
+      "type": "multi",
+      "domain": "WLAN、WAN与IPv6",
+      "points": 3,
+      "prompt": "IPv6 NDP 主要承担哪些功能？",
+      "options": {
+        "A": "邻居地址解析",
+        "B": "路由器发现",
+        "C": "重复地址检测（DAD）",
+        "D": "邻居可达性检测",
+        "E": "替代 TCP 三次握手"
+      }
+    },
+    {
+      "id": "M08",
+      "type": "multi",
+      "domain": "路由与OSPF",
+      "points": 3,
+      "prompt": "OSPF 邻居 Full，但路由表没有目标网段，哪些原因可能成立？",
+      "options": {
+        "A": "目标接口未被 OSPF network 匹配",
+        "B": "相关 LSA 未进入本机 LSDB",
+        "C": "路由策略或过滤规则阻止路由安装",
+        "D": "路由因优先级/下一跳等原因未安装",
+        "E": "只要邻居 Full，所有直连网段都会自动发布"
+      }
+    },
+    {
+      "id": "M09",
+      "type": "multi",
+      "domain": "网络运维与自动化",
+      "points": 3,
+      "prompt": "网络自动化批量变更的安全流程通常包括哪些步骤？",
+      "options": {
+        "A": "采集只读基线",
+        "B": "生成并审查配置差异/执行计划",
+        "C": "分批灰度执行并限制并发",
+        "D": "验证结果并保留回退能力",
+        "E": "忽略设备返回码，只根据脚本退出码判断成功"
+      }
+    },
+    {
+      "id": "M10",
+      "type": "multi",
+      "domain": "二层交换",
+      "points": 3,
+      "prompt": "关于 STP 与 Eth-Trunk，下列哪些描述正确？",
+      "options": {
+        "A": "STP 通过拓扑计算避免二层环路",
+        "B": "Eth-Trunk 将多个物理成员组织成逻辑链路",
+        "C": "单条流通常由哈希映射到一个成员",
+        "D": "成员链路故障时，剩余正常成员可继续承载流量（容量会下降）",
+        "E": "STP 的目的就是随机分配每个报文到不同物理链路"
+      }
+    },
+    {
+      "id": "T01",
+      "type": "boolean",
+      "domain": "网络基础与IP地址规划",
+      "points": 2,
+      "prompt": "Ping 成功就能证明目标 TCP 应用端口和应用服务一定正常。"
+    },
+    {
+      "id": "T02",
+      "type": "boolean",
+      "domain": "路由与OSPF",
+      "points": 2,
+      "prompt": "华为 VRP OSPF 的 network 命令使用反掩码匹配接口地址。"
+    },
+    {
+      "id": "T03",
+      "type": "boolean",
+      "domain": "二层交换",
+      "points": 2,
+      "prompt": "只要端口配置为 Trunk，就一定会自动允许所有 VLAN 通过。"
+    },
+    {
+      "id": "T04",
+      "type": "boolean",
+      "domain": "网络服务与安全",
+      "points": 2,
+      "prompt": "ACL 用作 NAT 匹配条件时，permit 就等同于安全策略放行。"
+    },
+    {
+      "id": "T05",
+      "type": "boolean",
+      "domain": "网络服务与安全",
+      "points": 2,
+      "prompt": "DHCP 服务器与客户端不在同一子网时，通常需要 DHCP Relay 或等效的中继机制。"
+    },
+    {
+      "id": "T06",
+      "type": "boolean",
+      "domain": "WLAN、WAN与IPv6",
+      "points": 2,
+      "prompt": "IPv6 使用 IPv4 ARP 广播报文完成邻居地址解析。"
+    },
+    {
+      "id": "T07",
+      "type": "boolean",
+      "domain": "二层交换",
+      "points": 2,
+      "prompt": "Eth-Trunk 采用流哈希时，单条 TCP 流通常不会同时使用所有成员链路的总带宽。"
+    },
+    {
+      "id": "T08",
+      "type": "boolean",
+      "domain": "二层交换",
+      "points": 2,
+      "prompt": "发现 STP 端口处于阻塞/Discarding 状态时，最直接的修复方法就是关闭 STP。"
+    },
+    {
+      "id": "T09",
+      "type": "boolean",
+      "domain": "路由与OSPF",
+      "points": 2,
+      "prompt": "默认路由通常在没有更具体匹配路由时作为兜底路由使用。"
+    },
+    {
+      "id": "T10",
+      "type": "boolean",
+      "domain": "路由与OSPF",
+      "points": 2,
+      "prompt": "OSPF 邻居达到 Full，就能证明端到端应用访问一定成功。"
+    },
+    {
+      "id": "N01",
+      "type": "numeric",
+      "domain": "网络基础与IP地址规划",
+      "points": 5,
+      "prompt": "一个 IPv4 /27 子网在不考虑特殊用途保留规则以外的普通主机地址时，可分配多少个可用主机地址？",
+      "unit": "个"
+    },
+    {
+      "id": "N02",
+      "type": "numeric",
+      "domain": "网络基础与IP地址规划",
+      "points": 5,
+      "prompt": "IPv4 /26 子网在最后一个八位组中的地址块大小是多少？",
+      "unit": "个地址"
+    }
+  ]
+}
