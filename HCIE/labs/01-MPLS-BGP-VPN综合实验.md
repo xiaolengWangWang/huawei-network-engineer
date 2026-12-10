@@ -502,6 +502,8 @@ display bgp vpnv4 all routing-table
 display current-configuration configuration bgp
 ~~~
 
+`ipv4-family unicast` 中显式启用对端 Peer；`ipv4-family vpnv4` 中启用同一 Peer，并配置 `policy vpn-target`，使 VPNv4 路由按 RT 策略处理。不要把普通 IPv4 Unicast 地址族和 VPNv4 地址族混成一个配置视图。
+
 **通过标准：**
 
 - PE1 与 PE2 的 BGP 邻居状态为 Established。
