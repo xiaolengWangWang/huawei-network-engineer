@@ -34,3 +34,17 @@ display interface brief
 ```
 
 收到后按实际镜像版本修正命令，再开始 eNSP 与 EVE-NG 分别验收。不能用推测版本替代。
+
+## Task 3：静态一致性与命令审查 — 完成
+
+- 静态验收：16/16 项通过。
+- 本次改动文件：5 个；仅限 HCIE README、平台矩阵、MPLS VPN 实验和本轮计划/进度。
+- 本地 Markdown/图片链接：0 个失效。
+- Markdown/代码围栏：全部成对。
+- BGP 基线复核：PE1/PE2 均配置 IPv4 Unicast Peer、VPNv4 Peer 和 `policy vpn-target`。
+- 五类故障演练保留，原有 RD/RT、地址规划、阶段顺序和验收项未被删除。
+- 没有创建模拟器工程文件，没有声称 CLI 或端到端业务已经实测。
+
+## 当前阻塞
+
+实际镜像版本未提供。eNSP 和 EVE-NG 均尚未运行五节点 MPLS VPN 拓扑；Task 4、Task 5、Task 6、Task 7、Task 8 保持待执行。
