@@ -4,6 +4,8 @@ Established 只说明会话已经建成。指定前缀可能从未进入对端 B
 
 以 192.0.2.0/24 为例，依次查看对端 BGP 表、对本端的发布记录和本端接收情况。若使用 `network` 宣告，核对对端 IP 路由表是否有掩码一致的活跃路由。若本端 BGP 表已有该路由，再查下一跳和选优情况。
 
+![沿发送端 BGP 表、发布记录、接收策略、本端 BGP 表检查同一前缀。](../../assets/diagrams/hcip-bgp-prefix-checkpoints.png)
+
 ## 流程海报
 
 ```mermaid

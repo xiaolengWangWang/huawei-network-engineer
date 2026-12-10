@@ -4,6 +4,8 @@
 
 例如希望依次经过 S1、S2、S3，完整 SRH 的 Segment List 索引 2、1、0 可以分别放 S1、S2、S3。报文当前的目的地址和节点执行的行为，能说明该看哪一步。
 
+![SRH 索引逆序保存 S1、S2、S3，IPv6 目的地址随 Segments Left 依次变为 S1、S2、S3。](../../assets/diagrams/hcie-srv6-srh-order.png)
+
 ## 流程海报
 
 ```mermaid

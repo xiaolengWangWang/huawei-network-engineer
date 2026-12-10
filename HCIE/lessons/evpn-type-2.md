@@ -4,6 +4,8 @@
 
 例如 Host A 在 VTEP 1 的某个二层业务里上线，VTEP 2 接受 Type 2 路由后，可把目的 MAC 为 Host A 的报文封装给 VTEP 1。排查时并排核对路由的来源、相关业务标识、目的 MAC 和远端转发表。
 
+![控制面 Type 2 由 VTEP 1 通告到 VTEP 2，发往主机 A 的数据沿相反方向转发。](../../assets/diagrams/hcie-evpn-type2-path.png)
+
 ## 流程海报
 
 ```mermaid
