@@ -672,3 +672,241 @@ flowchart TD
 - [华为：什么是 QoS？](https://info.support.huawei.com/info-finder/encyclopedia/zh/QoS.html)
 
 **版本和实测提醒：** 本章用于 HCIP 学习和实验规划。不同 S 系列、CloudEngine、AR 型号以及不同 VRP 版本的 MSTP、VRRP、BFD、Eth-Trunk、堆叠、CSS 和 QoS 命令及特性支持可能不同。没有提供 eNSP、EVE-NG 或真实设备的运行记录时，本文配置属于示例，不代表已经实测通过。
+
+
+---
+
+## 附录 A：园区高可用与 QoS 命令逐条注释版
+
+命令块中只保留 CLI 指令，详细中文注释放在表格中。配置前先确认设备型号、VRP 版本、端口角色和 VLAN 规划；两端设备必须按同一设计核对。
+
+### A.1 MSTP：先统一区域参数，再规划每个实例的根桥
+
+**场景：** VLAN 10 使用 MSTI 1，VLAN 20 使用 MSTI 2。CORE-A 是 MSTI 1 主根，CORE-B 是 MSTI 2 主根。
+
+**在接入交换机和两台核心交换机分别配置相同的 MST 区域参数：**
+
+~~~text
+system-view
+stp mode mstp
+stp region-configuration
+ region-name CAMPUS
+ revision-level 1
+ instance 1 vlan 10
+ instance 2 vlan 20
+ active region-configuration
+quit
+return
+~~~
+
+逐条解释：
+
+| 命令 | 作用 |
+|---|---|
+| stp mode mstp | 将生成树模式设置为 MSTP |
+| stp region-configuration | 进入 MST 区域配置视图 |
+| region-name CAMPUS | 设置区域名称；区域内设备必须一致 |
+| revision-level 1 | 设置修订级别；区域内设备必须一致 |
+| instance 1 vlan 10 | 将 VLAN 10 映射到 MSTI 1 |
+| instance 2 vlan 20 | 将 VLAN 20 映射到 MSTI 2 |
+| active region-configuration | 激活当前区域配置；未激活的修改不能按预期生效 |
+
+**在 CORE-A 配置根桥角色：**
+
+~~~text
+system-view
+stp instance 1 root primary
+stp instance 2 root secondary
+return
+~~~
+
+**在 CORE-B 配置相反角色：**
+
+~~~text
+system-view
+stp instance 1 root secondary
+stp instance 2 root primary
+return
+~~~
+
+说明：
+- primary 表示该实例优先成为根桥，secondary 表示备用根桥规划。
+- 这两条命令不能代替区域参数一致性检查。
+- 根桥选择还会受到设备优先级、桥 ID 和链路状态影响。
+- 终端接入口可按实际设备支持情况配置边缘端口；连接交换机的上联端口不能误设为边缘端口。
+
+**验证命令：**
+
+~~~text
+display stp brief
+display stp region-configuration
+display stp instance 1
+display stp instance 2
+~~~
+
+重点看：
+1. 三台交换机的区域名称、修订级别和 VLAN-to-instance 映射是否一致。
+2. CORE-A 是否为 MSTI 1 根桥，CORE-B 是否为 MSTI 2 根桥。
+3. 接入交换机到两台核心的端口角色和转发状态是否符合设计。
+4. 不要只看整机 STP 状态；必须按实例检查。
+
+### A.2 VRRP：虚拟网关主备与上行跟踪
+
+**场景：** VLAN 10 的虚拟网关为 10.10.10.254，CORE-A 正常承担 Master。以下配置在 CORE-A 的 Vlanif10 上执行。
+
+~~~text
+system-view
+interface Vlanif 10
+ ip address 10.10.10.2 255.255.255.0
+ vrrp vrid 10 virtual-ip 10.10.10.254
+ vrrp vrid 10 priority 120
+ vrrp vrid 10 preempt-mode timer delay 20
+ vrrp vrid 10 track interface GigabitEthernet 0/0/2 reduced 30
+quit
+return
+~~~
+
+逐条解释：
+
+| 命令 | 作用 |
+|---|---|
+| interface Vlanif 10 | 进入 VLAN 10 的三层网关接口 |
+| ip address ... | 配置 CORE-A 的真实网关接口地址，不是虚拟 IP |
+| vrrp vrid 10 virtual-ip ... | 创建 VRID 10 的虚拟网关地址，终端默认网关使用它 |
+| priority 120 | 设置本设备的 VRRP 优先级；常见默认值为 100，数值高的一方通常优先 |
+| preempt-mode timer delay 20 | 配置抢占延迟，避免链路刚恢复时过早抢回 Master；具体支持以版本为准 |
+| track interface ... reduced 30 | 跟踪指定上行接口；接口故障时将本组优先级降低 30 |
+
+CORE-B 的 Vlanif10 也要加入同一个 VRID，并使用相同虚拟 IP，但真实接口地址必须唯一，优先级按主备设计设置。VLAN 20 应使用独立 VRID 和虚拟 IP。
+
+**验证命令：**
+
+~~~text
+display vrrp brief
+display vrrp
+display interface brief
+display ip routing-table
+~~~
+
+预期：
+- 正常状态下，VLAN 10 的 CORE-A 为 Master，CORE-B 为 Backup。
+- 受跟踪的上行接口 Down 后，CORE-A 优先级降低；如果低于 CORE-B，CORE-B 应接管 Master。
+- 只有在确认虚拟网关角色切换、ARP/MAC 更新和终端业务恢复后，才能判定切换成功。
+
+注意：VRRP 只负责虚拟网关主备，不会自动改变 MSTP 根桥。故障切换后要重新检查二层路径是否绕行。
+
+### A.3 Eth-Trunk / LACP：把成员口加入同一逻辑链路
+
+**在 CORE-A 和 CORE-B 两端分别配置，Eth-Trunk 编号和成员端口规划要对应。**
+
+~~~text
+system-view
+interface Eth-Trunk 1
+ mode lacp-static
+ port link-type trunk
+ port trunk allow-pass vlan 10 20
+quit
+interface GigabitEthernet 0/0/23
+ eth-trunk 1
+quit
+interface GigabitEthernet 0/0/24
+ eth-trunk 1
+quit
+return
+~~~
+
+逐条解释：
+- interface Eth-Trunk 1：创建逻辑聚合接口。
+- mode lacp-static：使用静态 LACP 协商模式；两端模式和设计必须一致。
+- port link-type trunk：将逻辑聚合接口设置为 Trunk。
+- port trunk allow-pass vlan 10 20：允许 VLAN 10、20 通过。
+- eth-trunk 1：把物理端口加入 Eth-Trunk 1。
+- 成员接口速率、双工、介质类型和其他二层属性必须满足聚合要求；不要让同一成员口同时承担冲突的独立配置。
+
+**验证命令：**
+
+~~~text
+display eth-trunk 1
+display interface Eth-Trunk 1
+display lacp statistics
+display interface brief
+~~~
+
+判断：
+- Eth-Trunk 逻辑接口状态正常。
+- 预期成员端口处于 Selected / 活动状态。
+- 两端成员数量、链路速率和聚合参数一致。
+- 断开一条成员链路后，剩余成员仍能承载业务；单条流量不保证获得全部成员带宽。
+
+### A.4 QoS MQC：分类、动作、策略和接口应用四步
+
+**场景：** 把来自 10.10.10.0/24 的办公流量标记为 DSCP AF31。以下是结构示例，不代表该标记一定适合所有业务。
+
+~~~text
+system-view
+acl number 3000
+ rule 5 permit ip source 10.10.10.0 0.0.0.255
+quit
+traffic classifier OFFICE operator or
+ if-match acl 3000
+quit
+traffic behavior OFFICE-MARK
+ remark dscp af31
+quit
+traffic policy CAMPUS-QOS
+ classifier OFFICE behavior OFFICE-MARK
+quit
+interface GigabitEthernet 0/0/1
+ traffic-policy CAMPUS-QOS inbound
+quit
+return
+~~~
+
+逐条解释：
+
+| 命令 | 作用 |
+|---|---|
+| acl number 3000 | 创建高级 ACL 3000，用于匹配业务流量 |
+| rule 5 permit ip source ... | 匹配源地址属于办公网段的 IP 报文 |
+| traffic classifier OFFICE operator or | 创建流分类器；operator or 表示多个匹配条件之间按 OR 关系处理 |
+| if-match acl 3000 | 将 ACL 3000 作为分类条件 |
+| traffic behavior OFFICE-MARK | 创建流行为 |
+| remark dscp af31 | 将命中流量的 DSCP 标记为 AF31 |
+| traffic policy CAMPUS-QOS | 创建流策略 |
+| classifier ... behavior ... | 把分类器与对应行为绑定 |
+| traffic-policy ... inbound | 在接口入方向应用流策略 |
+
+方向说明：
+- inbound 表示报文进入该接口时执行策略。
+- 如果业务实际从另一个方向进入设备，策略可能不会命中。
+- ACL 匹配计数、流分类计数和行为计数应一起检查，不能只凭配置存在判断策略生效。
+- AF31 是标记示例；实际 DSCP 应由业务等级、信任边界和全网 QoS 映射共同决定。
+
+**验证：**
+- 查看 ACL 匹配计数。
+- 查看流策略是否应用到目标接口及方向。
+- 查看分类、行为和队列统计。
+- 在可控流量条件下分别测试低于和高于目标速率的情况。
+- 对比策略前后的丢包、时延、抖动和队列变化。
+
+不同设备的 QoS 显示命令和队列能力有差异。先使用设备命令帮助确认 display traffic-policy、display traffic behavior 和队列统计相关命令。
+
+### A.5 配置变更与回滚原则
+
+1. 先保存变更前的完整配置和关键状态输出。
+2. 一次只改一个机制，例如只改 VRRP 跟踪，不同时改 MSTP、OSPF 和 QoS。
+3. 验证通过后再进行下一项。
+4. 回滚时只撤销本次新增或修改的配置，不要对整台设备执行大范围 undo。
+5. 对 VRRP、MSTP、Eth-Trunk 和 QoS 的变更，必须验证终端真实业务，不可只看协议状态。
+
+常见的定点撤销形式如下，实际执行前必须确认对象确实由本次变更新增：
+
+~~~text
+system-view
+interface GigabitEthernet 0/0/1
+ undo traffic-policy CAMPUS-QOS inbound
+quit
+return
+~~~
+
+该示例只撤销指定接口入方向的流策略，不会删除 ACL、classifier 或 behavior 对象。若这些对象仍被其他接口或策略引用，不应继续删除。
