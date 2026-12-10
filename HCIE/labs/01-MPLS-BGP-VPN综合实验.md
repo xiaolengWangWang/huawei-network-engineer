@@ -3,6 +3,8 @@
 本实验把 CE、PE、P、OSPF、MPLS LDP、MP-iBGP VPNv4 和 PE-CE OSPF 串成一条完整业务链。重点不是背命令，而是能说明路由如何传播、标签如何转发，以及怎样证明业务真正可用。
 
 > **实验边界**：示例按常见 Huawei VRP 命令风格编写。不同产品系列、软件版本和模拟器镜像可能存在命令差异。先核对设备型号、VRP 版本和接口编号。本文没有伪造 eNSP、EVE-NG 或真实设备输出；目标镜像执行前，所有配置均属于待验证实验配置。
+>
+> **设备角色约束**：本实验五个节点均按 AR2220/AR2220E 路由器设计。S3700/S5700 继续用于园区交换实验，不默认承担本实验的 PE/P 角色。设备型号与版本请先按[实验平台与设备能力矩阵](00-实验平台与设备能力矩阵.md)登记。
 
 ## 1. 实验目标与验收标准
 
@@ -122,20 +124,25 @@ VPN 路由正常不代表 MPLS 转发一定正常：控制面和数据面必须�
 
 ### 阶段 0：设备和实验环境准备
 
-1. 启动 CE1、PE1、P、PE2、CE2 五台设备。
-2. 确认设备型号、VRP 版本和接口编号。
-3. 清理或备份旧实验配置，避免残留 OSPF、BGP、MPLS 和 VPN 配置干扰。
-4. 确认五台设备之间的连线与地址表一致。
+1. 在 eNSP 或 EVE-NG 中启动 CE1、PE1、P、PE2、CE2 五台路由器节点。
+2. 第一轮优先使用同一 AR2220/AR2220E 镜像；CE 节点不需要启用 MPLS，但必须支持 IP 和 PE-CE OSPF。
+3. 确认每台设备的实际型号、VRP 版本、补丁版本、接口类型和编号；eNSP 与 EVE-NG 分别记录，不能把一个平台的结果套用到另一个平台。
+4. 清理或备份旧实验配置，避免残留 OSPF、BGP、MPLS 和 VPN 配置干扰。
+5. 确认五台设备之间的连线与地址表一致。
 
-常用检查：
+常用只读检查：
 
 ~~~text
 display version
+display device
 display interface brief
+display ip interface brief
 display current-configuration
 ~~~
 
-**通过标准：** 五台设备均可登录，接口编号与拓扑一致，实验环境没有其他同名 VPN、OSPF 或 BGP 配置。
+在隔离实验节点上，再用命令帮助预检 MPLS/LDP、VPN 实例和 VPNv4 地址族是否存在；只记录帮助输出，不要在未确认版本前粘贴整套配置。
+
+**通过标准：** 五台设备均可登录，设备版本和接口映射已记录，PE1/P/PE2 的镜像具备 MPLS、LDP、BGP VPNv4 与 VPN 实例能力，实验环境没有其他同名 VPN、OSPF 或 BGP 配置。
 
 ### 阶段 1：配置 CE 地址和客户业务网段
 
@@ -451,7 +458,13 @@ bgp 65000
  peer 3.3.3.3 as-number 65000
  peer 3.3.3.3 connect-interface LoopBack 0
 
+ ipv4-family unicast
+  undo synchronization
+  peer 3.3.3.3 enable
+ quit
+
  ipv4-family vpnv4
+  policy vpn-target
   peer 3.3.3.3 enable
  quit
 quit
@@ -467,7 +480,13 @@ bgp 65000
  peer 1.1.1.1 as-number 65000
  peer 1.1.1.1 connect-interface LoopBack 0
 
+ ipv4-family unicast
+  undo synchronization
+  peer 1.1.1.1 enable
+ quit
+
  ipv4-family vpnv4
+  policy vpn-target
   peer 1.1.1.1 enable
  quit
 quit
@@ -480,7 +499,10 @@ return
 display bgp peer
 display bgp vpnv4 all peer
 display bgp vpnv4 all routing-table
+display current-configuration configuration bgp
 ~~~
+
+`ipv4-family unicast` 中显式启用对端 Peer；`ipv4-family vpnv4` 中启用同一 Peer，并配置 `policy vpn-target`，使 VPNv4 路由按 RT 策略处理。不要把普通 IPv4 Unicast 地址族和 VPNv4 地址族混成一个配置视图。
 
 **通过标准：**
 
