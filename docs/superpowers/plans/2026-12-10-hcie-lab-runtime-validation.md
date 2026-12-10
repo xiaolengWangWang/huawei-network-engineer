@@ -48,10 +48,10 @@
 
 ## Task 3：静态一致性与命令审查
 
-- [ ] Step 1：检查新增平台矩阵的链接、Markdown 围栏、命令块。
-- [ ] Step 2：检查 MPLS VPN 的地址、RD/RT、OSPF、LDP、BGP VPNv4 配置前后一致。
-- [ ] Step 3：核对 V200R007C00SPC600 参考命令与培训实验资料中的 VPNv4 结构。
-- [ ] Step 4：记录所有尚需实际设备输出确认的命令。
+- [x] Step 1：检查新增平台矩阵的链接、Markdown 围栏、命令块。
+- [x] Step 2：检查 MPLS VPN 的地址、RD/RT、OSPF、LDP、BGP VPNv4 配置前后一致。
+- [x] Step 3：核对 V200R007C00SPC600 参考命令与培训实验资料中的 VPNv4 结构。
+- [x] Step 4：记录所有尚需实际设备输出确认的命令。
 
 ## Task 4：收集实际镜像和 VRP 版本
 
