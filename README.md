@@ -2,6 +2,11 @@
 
 华为数通网络工程师知识库与技能包，覆盖 VRP 配置、网络故障排查、园区网设计、HCIA/HCIP/HCIE 学习实验和现网割接。
 
+## 图解课程
+
+- [Datacom 全套知识点与图解课程地图](guides/datacom-roadmap.md)
+- [OSPF 邻接图解样课与流程海报](guides/ospf-neighbor.md)
+
 ## 认证学习目录
 
 | 目录 | 定位 | 入口 |

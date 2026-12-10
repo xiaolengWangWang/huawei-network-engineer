@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两台路由器怎样建立 OSPF 邻接？</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f1f6f5; color: #17302c; font: 1rem/1.65 system-ui, sans-serif; }
+  main { max-width: 48rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
+  h1, h2 { line-height: 1.25; }
+  section { margin-block: 1.5rem; padding: 1.25rem; background: white; border: 1px solid #c5d9d3; border-radius: 1rem; }
+  .link { display: flex; align-items: center; margin-block: 1rem; }
+  .router { background: #105c52; color: white; padding: .5rem .75rem; border-radius: .5rem; }
+  .track { flex: 1; position: relative; height: .25rem; background: #a3c9bf; }
+  .packet { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap;
+    background: #f8e3a6; color: #222; border-radius: 1rem; padding: .15rem .5rem; font-size: .85rem; }
+  .packet.left { animation: left 900ms ease-out both; }
+  .packet.right { animation: right 900ms ease-out both; }
+  @keyframes left { from { left: 82%; } to { left: 22%; } }
+  @keyframes right { from { left: 18%; } to { left: 78%; } }
+  .controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .controls[hidden] { display: none; }
+  button { font: inherit; border: 1px solid #367b71; border-radius: .4rem; background: white; color: #17302c; padding: .3rem .7rem; }
+  button:disabled { opacity: .45; }
+  li { margin-block: .45rem; }
+  @media (prefers-reduced-motion: reduce) { .packet { animation: none !important; } }
+  @media print { body, section { background: white; } #player { display: none; } main { padding: 0; } }
+</style>
+<main>
+  <h1>两台路由器怎样建立 OSPF 邻接？</h1>
+  <p>在一条点到点链路上，看 R1 和 R2 怎样互相发现、交换摘要、补齐记录。</p>
+  <section id="player" aria-label="逐步动画">
+    <div class="link" aria-hidden="true">
+      <span class="router">R1</span><div class="track"><span id="packet" class="packet"></span></div><span class="router">R2</span>
+    </div>
+    <p id="state" aria-live="polite"><noscript>启用 JavaScript 可播放，下面的流程海报可以直接阅读。</noscript></p>
+    <div class="controls" hidden>
+      <button id="prev">上一步</button>
+      <button id="next">下一步</button>
+      <button id="play">播放</button>
+      <button id="restart">从头开始</button>
+    </div>
+  </section>
+  <section>
+    <h2>邻接建立流程海报</h2>
+    <ol>
+      <li><strong>Init</strong> · R1 收到 R2 的 Hello。</li>
+      <li><strong>2-Way</strong> · R2 的 Hello 列出了 R1，双向通信得到确认。</li>
+      <li><strong>ExStart → Exchange</strong> · 协商后交换 DBD 摘要。卡在这里时检查 DBD 交换与接口 MTU。</li>
+      <li><strong>Loading（按需）</strong> · 有缺失或较旧的记录时，发出请求并接收更新。</li>
+      <li><strong>Full</strong> · 邻接建立。继续查目标路由和业务连通性。</li>
+    </ol>
+    <p>广播网中，两台 DROther 保持 2-Way 是正常行为。</p>
+  </section>
+</main>
+<script>
+  const steps = [
+    ['Init', 'Hello', 'left', 'R1 收到 R2 的 Hello。'],
+    ['2-Way', 'Hello', 'left', 'R2 的 Hello 里有 R1 的 Router ID，R1 确认双向通信。'],
+    ['ExStart → Exchange', 'DBD', 'right', '协商完成后，两边交换数据库摘要。画面显示 R1 发向 R2 的一份摘要。'],
+    ['Loading', 'LSR', 'right', '这个例子里，R1 发现自己还缺一条记录，向 R2 发出请求。'],
+    ['Loading', 'LSU', 'left', 'R2 发来所需的链路状态更新。'],
+    ['Full', '同步完成', '', '邻接建立。接着检查目标路由和实际业务路径。'],
+  ];
+  const packet = document.querySelector('#packet');
+  const state = document.querySelector('#state');
+  const previous = document.querySelector('#prev');
+  const next = document.querySelector('#next');
+  const play = document.querySelector('#play');
+  let index = 0;
+  let timer;
+
+  function pause() {
+    clearInterval(timer);
+    timer = undefined;
+    play.textContent = '播放';
+  }
+
+  function show(step) {
+    index = step;
+    const [status, message, direction, explanation] = steps[index];
+    packet.className = 'packet';
+    packet.textContent = message;
+    void packet.offsetWidth;
+    if (direction) packet.classList.add(direction);
+    state.textContent = `${index + 1}/${steps.length} · ${status} · ${explanation}`;
+    previous.disabled = index === 0;
+    next.disabled = index === steps.length - 1;
+  }
+
+  previous.onclick = () => { pause(); show(index - 1); };
+  next.onclick = () => { pause(); show(index + 1); };
+  document.querySelector('#restart').onclick = () => { pause(); show(0); };
+  play.onclick = () => {
+    if (timer !== undefined) {
+      pause();
+      return;
+    }
+    if (index === steps.length - 1) show(0);
+    play.textContent = '暂停';
+    timer = setInterval(() => {
+      show(index + 1);
+      if (index === steps.length - 1) pause();
+    }, 2600);
+  };
+  document.querySelector('.controls').hidden = false;
+  show(0);
+</script>
+</html>
