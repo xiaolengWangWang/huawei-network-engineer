@@ -59,7 +59,7 @@
 - Modify: `HCIA/lessons/dhcp.md`
 
 **Interfaces:**
-- 提供稳定锚点：`#故障排查-终端拿不到-ip-地址`。
+- 提供稳定锚点（使用正文中的显式 ASCII HTML id）：`#dhcp-troubleshooting`。
 - 使用现有 DHCP 实验的设备和命令，不虚构设备实测结果。
 
 - [ ] **Step 1: 写出 DHCP 故障章节验收检查**
@@ -82,7 +82,7 @@
 - Modify: `HCIP/lessons/bgp-missing-prefix.md`
 
 **Interfaces:**
-- 提供稳定锚点：`#故障排查-邻居已建立但收不到目标前缀`。
+- 提供稳定锚点（使用正文中的显式 ASCII HTML id）：`#bgp-missing-prefix-troubleshooting`。
 - 示例目标前缀固定为 `192.0.2.0/24`；邻居状态与业务可达性分开判断。
 
 - [ ] **Step 1: 写出 BGP 分支验收检查**
@@ -104,8 +104,8 @@
 - Modify: `HCIE/lessons/vpn-route-import.md`
 
 **Interfaces:**
-- OSPF 提供锚点：`#故障排查-邻接起不来或-full-后没有目标路由`。
-- VPN 提供锚点：`#故障排查-vpnv4-已收到但-vrf-没有路由`。
+- OSPF 提供锚点：`#ospf-neighbor-troubleshooting`。
+- VPN 提供锚点：`#vpn-route-import-troubleshooting`。
 
 - [ ] **Step 1: 写出 OSPF / VPN 锚点验收检查**
   - OSPF 覆盖邻接状态、LSDB、OSPF 路由、全局 RIB 和业务。
@@ -128,5 +128,5 @@
 - [ ] **Step 2: 检查所有锚点存在，排除大小写和 URL 编码错误**
 - [ ] **Step 3: 检查三个首页入口仍然唯一、顺序不变**
 - [ ] **Step 4: 检查 Mermaid 代码围栏配对、命令块与中文说明分离**
-- [ ] **Step 5: 检查变更只涉及上述六个内容文件**
+- [ ] **Step 5: 检查内容变更仅涉及上述六个文件（README、排障索引和四份短课）；另允许新增本设计文档与实施计划**
 - [ ] **Step 6: 创建 PR 到 main，不在本轮自动合并**
