@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>华为数通图解课 · 流程播放器</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --ink: #183731;
+      --muted: #49635d;
+      --accent: #08665a;
+      --background: #f3f7f4;
+      --line: #bed3ca;
+    }
+    body { margin: 0; background: var(--background); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif; }
+    main { max-width: 48rem; margin-inline: auto; padding: clamp(1rem, 5vw, 3rem); }
+    h1, h2 { margin-block: .25rem .75rem; line-height: 1.25; }
+    h1 { font-size: clamp(1.6rem, 6vw, 2.5rem); }
+    h2 { font-size: clamp(1.2rem, 5vw, 1.65rem); overflow-wrap: anywhere; }
+    p { margin-block: .5rem 1rem; }
+    .panel { margin-block: 1.25rem; padding: clamp(1rem, 4vw, 1.65rem); background: white; border: 1px solid var(--line); border-radius: 1rem; }
+    label { display: block; margin-bottom: .35rem; font-weight: 650; }
+    input, button, select { font: inherit; }
+    input[type="file"] { max-width: 100%; }
+    input[type="url"], select { width: 100%; min-width: 0; border: 1px solid #668980; border-radius: .45rem; padding: .5rem .65rem; color: var(--ink); background: white; }
+    button, input::file-selector-button { border: 1px solid var(--accent); border-radius: .45rem; color: var(--accent); background: white; padding: .45rem .8rem; font: inherit; cursor: pointer; }
+    button:hover:not(:disabled), input::file-selector-button:hover { background: #e2f1ed; }
+    button:disabled { opacity: .45; cursor: default; }
+    :focus-visible { outline: .2rem solid #b76400; outline-offset: .2rem; }
+    .primary { background: var(--accent); color: white; }
+    .primary:hover:not(:disabled) { background: #084e46; }
+    .source { display: grid; gap: .75rem; }
+    .url-row { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .url-row input { flex: 1 1 16rem; }
+    .muted { color: var(--muted); }
+    #message { margin: 0; color: #8c3508; }
+    .step { padding: 1rem; background: #e9f5ef; border: 1px solid #a6c9bc; border-radius: .65rem; }
+    .step p { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+    .step span { display: block; animation: show 250ms ease-out both; }
+    @keyframes show { from { opacity: .25; transform: translateY(.35rem); } }
+    .controls, .choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .controls { margin-block: 1rem; }
+    .choices { margin-block: .7rem; }
+    .choices button { text-align: start; max-width: 100%; overflow-wrap: anywhere; }
+    details { margin-top: 1rem; }
+    summary { cursor: pointer; font-weight: 650; }
+    li { margin-block: .3rem; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .step span { animation: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>短课流程播放器</h1>
+  <p>打开一篇图解短课，按步骤走过流程，在分岔处选择下一步。</p>
+  <section class="panel source" aria-label="载入短课">
+    <div>
+      <label for="file">选择本地 Markdown 文件</label>
+      <input id="file" type="file" accept=".md,.markdown,text/markdown">
+    </div>
+    <form id="link-form">
+      <label for="url">或粘贴本仓库的 GitHub 短课链接</label>
+      <div class="url-row">
+        <input id="url" type="url" placeholder="https://github.com/…" required>
+        <button id="load-link" type="submit">打开短课</button>
+      </div>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+    <noscript>启用 JavaScript 后可以播放。你也可以在 GitHub 的短课正文中查看原始流程图。</noscript>
+  </section>
+  <section class="panel" id="player" hidden aria-labelledby="lesson-title">
+    <h2 id="lesson-title"></h2>
+    <div id="entry" hidden>
+      <label for="entry-choice">选择起点</label>
+      <select id="entry-choice"></select>
+    </div>
+    <div class="step" aria-live="polite" aria-atomic="true">
+      <p id="current"></p>
+    </div>
+    <div class="controls">
+      <button id="back" type="button">上一步</button>
+      <button id="play" class="primary" type="button">自动播放</button>
+      <button id="restart" type="button">从头开始</button>
+    </div>
+    <div id="next">
+      <p class="muted" id="step-message" role="status"></p>
+      <div id="choices" class="choices" aria-label="下一步"></div>
+    </div>
+    <details>
+      <summary>已走过的步骤</summary>
+      <ol id="history"></ol>
+    </details>
+  </section>
+</main>
+<script>
+  const maxSourceSize = 1_000_000;
+  const repoPath = '/xiaolengWangWang/huawei-network-engineer/';
+  const lessonPath = /^(?:(?:HCIA|HCIP|HCIE)\/lessons\/[a-z0-9][a-z0-9-]*|guides\/ospf-neighbor)\.md$/i;
+
+  function rawLessonUrl(input) {
+    const url = new URL(input);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) {
+      throw new Error('请使用本仓库的 HTTPS 短课链接。');
+    }
+    const repoLocation = decodeURIComponent(url.pathname);
+    const prefix = url.hostname === 'github.com' ? repoPath + 'blob/main/' : repoPath + 'main/';
+    if (!['github.com', 'raw.githubusercontent.com'].includes(url.hostname) ||
+        !repoLocation.toLowerCase().startsWith(prefix.toLowerCase())) {
+      throw new Error('请输入本仓库 main 分支的短课链接。');
+    }
+    const path = repoLocation.slice(prefix.length);
+    if (!lessonPath.test(path)) throw new Error('请选择一份短课文档。');
+    return 'https://raw.githubusercontent.com' + repoPath + 'main/' + path;
+  }
+
+  function readableLabel(label) {
+    return label.trim().replace(/^"|"$/g, '').replace(/<br\s*\/?>/gi, ' ／ ').replace(/\\"/g, '"');
+  }
+
+  function readNode(source) {
+    const match = source.match(/^\s*([A-Za-z_][\w-]*?)(?=\s|[\[{(]|--|-\.-|$)/);
+    if (!match) return null;
+    const id = match[1];
+    let rest = source.slice(match[0].length).trimStart();
+    const delimiters = [['[', ']'], ['{', '}'], ['(', ')']];
+    const shape = delimiters.find(([open]) => rest.startsWith(open));
+    if (!shape) return { id, label: null, rest };
+    const [open, close] = shape;
+    const hasDoubleShape = rest.startsWith(open + open);
+    rest = rest.slice(hasDoubleShape ? 2 : 1);
+    if (rest.startsWith('"')) {
+      const quoted = rest.match(/^"(?:\\.|[^"\\])*"/);
+      if (!quoted) return null;
+      const label = readableLabel(quoted[0]);
+      rest = rest.slice(quoted[0].length).trimStart();
+      const ending = hasDoubleShape ? close + close : close;
+      return rest.startsWith(ending) ? { id, label, rest: rest.slice(ending.length) } : null;
+    }
+    const ending = hasDoubleShape ? close + close : close;
+    const index = rest.indexOf(ending);
+    if (index < 0) return null;
+    return { id, label: readableLabel(rest.slice(0, index)), rest: rest.slice(index + ending.length) };
+  }
+
+  function readEdge(source) {
+    const open = source.trimStart();
+    const withLabel = open.match(/^(?:-->\s*\|([^|]*)\||--\s+(.+?)\s+-->)\s*/);
+    if (withLabel) {
+      return { label: readableLabel(withLabel[1] ?? withLabel[2]), rest: open.slice(withLabel[0].length) };
+    }
+    const plain = open.match(/^(?:-->|-\.->|==>)/);
+    return plain ? { label: '', rest: open.slice(plain[0].length) } : null;
+  }
+
+  function parseLesson(markdown) {
+    if (markdown.length > maxSourceSize) throw new Error('文件太大，请选择单节短课。');
+    const fences = markdown.matchAll(/^[ \t]*(\x60{3,}|~{3,})mermaid[ \t]*\r?\n([\s\S]*?)^[ \t]*\1[ \t]*$/gim);
+    let lines;
+    for (const fence of fences) {
+      const content = fence[2].trim().split(/\r?\n/);
+      if (/^(?:flowchart|graph)\s+(?:TD|TB|LR|RL|BT)\s*;?$/i.test(content[0])) {
+        lines = content.slice(1);
+        break;
+      }
+    }
+    if (!lines) throw new Error('这篇文档没有可播放的 Mermaid 流程图。');
+
+    const nodes = new Map();
+    const incoming = new Set();
+    function record(node) {
+      if (!nodes.has(node.id)) nodes.set(node.id, { label: node.id, edges: [] });
+      if (node.label !== null) nodes.get(node.id).label = node.label;
+    }
+
+    for (const [index, line] of lines.entries()) {
+      const source = line.trim().replace(/;$/, '');
+      if (!source || /^(?:%%|(?:classDef|class|style|linkStyle)\s)/.test(source)) continue;
+      const unsupported = '流程图第 ' + (index + 2) + ' 行暂不能播放。请在短课正文中查看原图。';
+      let from = readNode(source);
+      if (!from) throw new Error(unsupported);
+      record(from);
+      while (from.rest.trim()) {
+        const arrow = readEdge(from.rest);
+        const to = arrow && readNode(arrow.rest);
+        if (!to) throw new Error(unsupported);
+        record(to);
+        incoming.add(to.id);
+        nodes.get(from.id).edges.push({ to: to.id, label: arrow.label });
+        from = to;
+      }
+    }
+
+    if (!incoming.size) throw new Error('流程图中没有连接步骤的箭头。');
+    const entries = [...nodes.keys()].filter(id => !incoming.has(id));
+    const title = markdown.match(/^#\s+(.+)$/m)?.[1].trim() || '短课流程';
+    return { title, nodes, entries: entries.length ? entries : [nodes.keys().next().value] };
+  }
+
+  const fileInput = document.querySelector('#file');
+  const linkForm = document.querySelector('#link-form');
+  const urlInput = document.querySelector('#url');
+  const loadButton = document.querySelector('#load-link');
+  const message = document.querySelector('#message');
+  const player = document.querySelector('#player');
+  const title = document.querySelector('#lesson-title');
+  const current = document.querySelector('#current');
+  const back = document.querySelector('#back');
+  const autoplay = document.querySelector('#play');
+  const restart = document.querySelector('#restart');
+  const choices = document.querySelector('#choices');
+  const historyList = document.querySelector('#history');
+  const stepMessage = document.querySelector('#step-message');
+  const entry = document.querySelector('#entry');
+  const entryChoice = document.querySelector('#entry-choice');
+  let graph;
+  let path = [];
+  let timer = null;
+  let loadNumber = 0;
+
+  function stop() {
+    clearTimeout(timer);
+    timer = null;
+    autoplay.textContent = '自动播放';
+    autoplay.setAttribute('aria-pressed', 'false');
+  }
+
+  function canContinue() {
+    const edges = graph.nodes.get(path.at(-1)).edges;
+    return edges.length === 1 && !path.includes(edges[0].to);
+  }
+
+  function render() {
+    const node = graph.nodes.get(path.at(-1));
+    const label = document.createElement('span');
+    label.textContent = '第 ' + path.length + ' 步 · ' + node.label;
+    current.replaceChildren(label);
+    back.disabled = path.length < 2;
+    autoplay.disabled = timer === null && !canContinue();
+    stepMessage.textContent = node.edges.length > 1 ? '选择接下来的情况。' :
+      node.edges.length === 0 ? '已走到这条流程的终点。' :
+      !canContinue() ? '下一步会回到已走过的节点，可手动继续。' : '';
+    choices.replaceChildren(...node.edges.map(edge => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const destination = graph.nodes.get(edge.to).label;
+      button.textContent = edge.label ? edge.label + ' → ' + destination : '下一步 · ' + destination;
+      button.addEventListener('click', () => {
+        stop();
+        path.push(edge.to);
+        render();
+        (choices.firstElementChild || restart).focus();
+      });
+      return button;
+    }));
+    historyList.replaceChildren(...path.map(id => {
+      const item = document.createElement('li');
+      item.textContent = graph.nodes.get(id).label;
+      return item;
+    }));
+  }
+
+  function reset() {
+    stop();
+    path = [entryChoice.value];
+    render();
+  }
+
+  function advance() {
+    const edge = graph.nodes.get(path.at(-1)).edges[0];
+    path.push(edge.to);
+    if (canContinue()) timer = setTimeout(advance, 1900);
+    else stop();
+    render();
+  }
+
+  async function load(read) {
+    const request = ++loadNumber;
+    stop();
+    if (graph) render();
+    loadButton.disabled = true;
+    message.textContent = '正在打开短课…';
+    try {
+      const lesson = parseLesson(await read());
+      if (request !== loadNumber) return;
+      graph = lesson;
+      title.textContent = graph.title;
+      entryChoice.replaceChildren(...graph.entries.map(id => new Option(graph.nodes.get(id).label, id)));
+      entry.hidden = graph.entries.length < 2;
+      player.hidden = false;
+      message.textContent = '';
+      reset();
+    } catch (error) {
+      if (request === loadNumber) message.textContent = error.message;
+    } finally {
+      if (request === loadNumber) loadButton.disabled = false;
+    }
+  }
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    fileInput.value = '';
+    load(() => {
+      if (file.size > maxSourceSize) throw new Error('文件太大，请选择单节短课。');
+      return file.text();
+    });
+  });
+
+  linkForm.addEventListener('submit', event => {
+    event.preventDefault();
+    load(async () => {
+      const url = rawLessonUrl(urlInput.value.trim());
+      const result = await fetch(url, { credentials: 'omit', redirect: 'error' }).catch(() => {
+        throw new Error('无法连接 GitHub。下载短课 Markdown 后，可从本地打开。');
+      });
+      if (!result.ok) throw new Error('找不到这篇短课，请检查链接，或从本地打开。');
+      return result.text();
+    });
+  });
+
+  entryChoice.addEventListener('change', reset);
+  restart.addEventListener('click', reset);
+  back.addEventListener('click', () => {
+    stop();
+    path.pop();
+    render();
+  });
+
+  autoplay.setAttribute('aria-pressed', 'false');
+  autoplay.addEventListener('click', () => {
+    if (timer !== null) stop();
+    else {
+      autoplay.textContent = '暂停播放';
+      autoplay.setAttribute('aria-pressed', 'true');
+      timer = setTimeout(advance, 1900);
+    }
+    render();
+  });
+</script>
+</body>
+</html>
