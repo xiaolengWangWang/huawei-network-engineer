@@ -4,13 +4,13 @@
 
 | 级别 | 主线 | 短课 | 学完交付 |
 | --- | --- | --- | --- |
-| **[HCIA](../HCIA/lessons/README.md)** | 跟着一个包，从电脑走到服务器 | 48 | 搭通小型企业网，画出业务路径，定位一个故障 |
+| **[HCIA](../HCIA/lessons/README.md)** | 跟着一个包，从电脑走到服务器 | 49 | 搭通小型企业网，画出业务路径，定位一个故障 |
 | **[HCIP](../HCIP/lessons/README.md)** | 控制出口，验证故障切换 | 90 | 交付双核心双出口园区网，记录主路径、备用路径和恢复后的业务表现 |
 | **[HCIE](../HCIE/lessons/README.md)** | 跨站点追一条路由，再追一个业务包 | 90 | 完成跨站点 VPN 验证、故障定界和回退演练，留存验收证据 |
 
 ## HCIA · 看懂一个包怎么走
 
-网络设备与链路 → TCP/IP 与封装 → IPv4 与子网 → VRP 入门 → MAC 与 ARP → VLAN 与 VLANIF → STP/RSTP 与链路聚合 → 静态与默认路由 → 单区域 OSPF → DHCP、DNS、ACL 与 NAT → WAN 与 WLAN → IPv6 → 设备运维与自动化入门
+网络设备与链路 → TCP/IP 与封装 → IPv4 与子网 → VRP 入门 → MAC 与 ARP → VLAN 与 VLANIF → STP/RSTP 与链路聚合 → 静态与默认路由 → 单区域 OSPF → DHCP、DNS、ACL、NAT 与 DHCP Snooping → WAN 与 WLAN → IPv6 → 设备运维与自动化入门
 
 [打开 HCIA 短课目录](../HCIA/lessons/README.md) · [小型企业网综合实验](../HCIA/labs/01-企业网综合实操实验.md)
 
