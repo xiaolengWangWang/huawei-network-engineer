@@ -91,7 +91,7 @@ scripts/validate_repo.py 检查：
 1. Frontmatter 必填字段、类型、枚举、目录归属、id 唯一性和 order 唯一性。
 2. 相对 Markdown 链接和本地图片路径是否存在。
 3. related.labs / related.runbooks 是否指向存在且类型正确的文档 id。
-4. Mermaid 节点标签含冒号或括号时是否使用双引号或单引号包裹。
+4. Mermaid 节点标签含冒号或括号时是否使用双引号包裹。
 5. VRP 命令代码块是否误混 Cisco IOS 命令。
 6. assets/diagrams/ 中没有被文档引用的图片只报告 warning，不阻断构建。
 

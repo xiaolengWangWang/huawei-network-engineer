@@ -44,10 +44,10 @@ FENCE_RE = re.compile(
 LINK_RE = re.compile(r"!?\[[^\]]*\]\((?:<([^>]+)>|([^)]+))\)")
 HTML_PATH_RE = re.compile(r"""(?:src|href)\s*=\s*["']([^"']+)["']""", re.I)
 MERMAID_QUOTED_NODE_RE = re.compile(
-    r"""\b[A-Za-z][A-Za-z0-9_-]*\s*[\[\(\{]\s*([\"'])(.*?)\1\s*[\]\)\}]"""
+    r"""\b[A-Za-z][A-Za-z0-9_-]*\s*[\[\(\{]\s*(\")(.*?)\1\s*[\]\)\}]"""
 )
 MERMAID_NODE_RE = re.compile(
-    r"""\b[A-Za-z][A-Za-z0-9_-]*\s*[\[\(\{]\s*([^\"'\]\)\}\n][^\]\}\n]*)[\]\}\)]"""
+    r"""\b[A-Za-z][A-Za-z0-9_-]*\s*[\[\(\{]\s*([^\"\]\)\}\n][^\]\}\n]*)[\]\}\)]"""
 )
 CISCO_COMMANDS = (
     (re.compile(r"^\s*(?:[\w./()-]+[>#]\s*)?show\s+ip\s+route\b", re.I), "show ip route"),
