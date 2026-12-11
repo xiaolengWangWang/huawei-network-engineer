@@ -12,6 +12,7 @@
 |---|---|---|
 | 终端拿不到 IP，抓包有 Discover、没有 Offer | Discover 是否到达服务器/中继；地址池是否可分配；Offer 是否从正确路径返回 | [DHCP 故障决策树](../HCIA/lessons/dhcp.md#dhcp-troubleshooting) |
 | DHCP 服务器在另一个网段，客户端广播没有到服务器 | 网关是否配置中继、Relay 是否收到客户端请求、服务器是否有对应网段地址池 | [DHCP Relay 短课](../HCIA/lessons/dhcp-relay.md) |
+| 终端拿到错误网关，或抓包发现多个 DHCP Offer | 合法 DHCP Server 的应答是否从可信端口进入；是否有非法服务器或错误信任配置 | [DHCP Snooping 排障与绑定表](../HCIA/lessons/dhcp-snooping.md) |
 | 同 VLAN 跨交换机不通 | 两端接入口 VLAN、Trunk 放行列表、生成树端口状态 | [Trunk 故障入口](../HCIA/lessons/trunk.md) |
 | 同 VLAN 能通，跨 VLAN 不通 | VLANIF 状态、网关 ARP、路由和 ACL 方向 | [VLANIF 故障入口](../HCIA/lessons/vlanif.md) |
 
@@ -45,4 +46,4 @@
 [返回首页](../README.md) · [HCIA 短课目录](../HCIA/lessons/README.md) · [HCIP 短课目录](../HCIP/lessons/README.md) · [HCIE 短课目录](../HCIE/lessons/README.md)
 
 
-| 终端拿到错误网关，或抓包发现多个 DHCP Offer | 合法 DHCP Server 的应答是否从可信端口进入；是否有非法服务器或错误信任配置 | [DHCP Snooping 排障与绑定表](../HCIA/lessons/dhcp-snooping.md) |
+
