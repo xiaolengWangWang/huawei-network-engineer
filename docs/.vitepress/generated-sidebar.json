@@ -10,6 +10,10 @@
       {
         "text": "DHCP DORA 跨网段地址获取与中继深度解析",
         "link": "/hcia/dhcp-dora-relay"
+      },
+      {
+        "text": "VLAN、IEEE 802.1Q 与 VLANIF 跨网段互通深度解析",
+        "link": "/hcia/vlan-and-vlanif"
       }
     ]
   },
@@ -20,6 +24,10 @@
       {
         "text": "专题总览与合并规划",
         "link": "/hcip/"
+      },
+      {
+        "text": "BGP 状态机、Next-Hop 规则与华为选路策略深度解析",
+        "link": "/hcip/bgp-path-and-policy"
       },
       {
         "text": "OSPFv2 邻接建立 7 状态机与 LSDB 同步深度解析",
@@ -38,6 +46,10 @@
       {
         "text": "MPLS BGP VPN 路由引入与双层标签转发深度解析",
         "link": "/hcie/mpls-bgp-vpn-labels"
+      },
+      {
+        "text": "VXLAN 封装与 BGP EVPN 控制面深度解析",
+        "link": "/hcie/vxlan-evpn-fabric"
       }
     ]
   },

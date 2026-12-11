@@ -15,7 +15,7 @@ const flowchartUrl = withBase("/posters/datacom-knowledge-poster.html");
 
 # 动态报文海报画廊
 
-本站点内置两份**零外部依赖的完整离线 HTML 动态海报**（位于 `docs/public/posters/`），既可在本地浏览器双击独立打开或投屏录屏，也可在每篇专题文档正文中通过 `<PacketFlowPoster protocol="dhcp | ospf | mpls" />` 按需单协议嵌入。
+本站点内置两份**零外部依赖的完整离线 HTML 动态海报**（位于 `docs/public/posters/`），既可在本地浏览器双击独立打开或投屏录屏，也可在每篇专题文档正文中通过 `<PacketFlowPoster protocol="dhcp | vlan | ospf | bgp | mpls | vxlan" />` 按需单协议嵌入。
 
 <div class="poster-gallery-grid">
   <div class="poster-gallery-card">

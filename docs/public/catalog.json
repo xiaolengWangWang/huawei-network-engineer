@@ -1,16 +1,19 @@
 {
-  "schema_version": "3.0.0",
+  "schema_version": "3.1.0",
   "repository": "xiaolengWangWang/huawei-network-engineer",
   "stats": {
-    "total_indexed_docs": 10,
-    "published_topics": 3,
-    "interactive_packet_posters": 3,
+    "total_indexed_docs": 13,
+    "published_topics": 6,
+    "interactive_packet_posters": 6,
     "archived_legacy_stubs": 0
   },
   "posters": [
+    "bgp",
     "dhcp",
     "mpls",
-    "ospf"
+    "ospf",
+    "vlan",
+    "vxlan"
   ],
   "docs": [
     {
@@ -30,7 +33,7 @@
       "legacy_sources": [],
       "path": "docs/_templates/doc-schema.md",
       "route": "/_templates/doc-schema",
-      "bytes": 3977
+      "bytes": 4265
     },
     {
       "id": "hcia-dhcp-dora-relay",
@@ -60,7 +63,7 @@
       ],
       "path": "docs/hcia/dhcp-dora-relay.md",
       "route": "/hcia/dhcp-dora-relay",
-      "bytes": 12594
+      "bytes": 13576
     },
     {
       "id": "hcia-index",
@@ -77,7 +80,36 @@
       "legacy_sources": [],
       "path": "docs/hcia/index.md",
       "route": "/hcia/",
-      "bytes": 1706
+      "bytes": 1912
+    },
+    {
+      "id": "hcia-vlan-and-vlanif",
+      "title": "VLAN、IEEE 802.1Q 与 VLANIF 跨网段互通深度解析",
+      "track": "hcia",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "IEEE 802.1Q"
+      ],
+      "tags": [
+        "hcia",
+        "vlan",
+        "802.1q",
+        "trunk",
+        "hybrid",
+        "vlanif",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "vlan",
+      "legacy_sources": [
+        "HCIA/lessons/vlan.md",
+        "HCIA/lessons/trunk.md",
+        "HCIA/lessons/vlanif.md"
+      ],
+      "path": "docs/hcia/vlan-and-vlanif.md",
+      "route": "/hcia/vlan-and-vlanif",
+      "bytes": 16873
     },
     {
       "id": "hcie-index",
@@ -94,7 +126,7 @@
       "legacy_sources": [],
       "path": "docs/hcie/index.md",
       "route": "/hcie/",
-      "bytes": 1521
+      "bytes": 1748
     },
     {
       "id": "hcie-mpls-bgp-vpn-labels",
@@ -124,7 +156,66 @@
       ],
       "path": "docs/hcie/mpls-bgp-vpn-labels.md",
       "route": "/hcie/mpls-bgp-vpn-labels",
-      "bytes": 12069
+      "bytes": 14191
+    },
+    {
+      "id": "hcie-vxlan-evpn-fabric",
+      "title": "VXLAN 封装与 BGP EVPN 控制面深度解析",
+      "track": "hcie",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 7348",
+        "RFC 7432",
+        "RFC 8365"
+      ],
+      "tags": [
+        "hcie",
+        "vxlan",
+        "evpn",
+        "spine-leaf",
+        "type-2",
+        "anycast-gateway",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "vxlan",
+      "legacy_sources": [
+        "HCIE/01-高级协议与网络架构.md"
+      ],
+      "path": "docs/hcie/vxlan-evpn-fabric.md",
+      "route": "/hcie/vxlan-evpn-fabric",
+      "bytes": 18647
+    },
+    {
+      "id": "hcip-bgp-path-and-policy",
+      "title": "BGP 状态机、Next-Hop 规则与华为选路策略深度解析",
+      "track": "hcip",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 4271",
+        "RFC 4456",
+        "RFC 2918"
+      ],
+      "tags": [
+        "hcip",
+        "bgp",
+        "fsm",
+        "next-hop-local",
+        "route-reflector",
+        "path-selection",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "bgp",
+      "legacy_sources": [
+        "HCIP/lessons/bgp-missing-prefix.md",
+        "HCIP/01-核心路由协议与策略.md"
+      ],
+      "path": "docs/hcip/bgp-path-and-policy.md",
+      "route": "/hcip/bgp-path-and-policy",
+      "bytes": 16691
     },
     {
       "id": "hcip-index",
@@ -141,7 +232,7 @@
       "legacy_sources": [],
       "path": "docs/hcip/index.md",
       "route": "/hcip/",
-      "bytes": 1805
+      "bytes": 2056
     },
     {
       "id": "hcip-ospfv2-adjacency-lsdb",
@@ -168,7 +259,7 @@
       ],
       "path": "docs/hcip/ospfv2-adjacency-lsdb.md",
       "route": "/hcip/ospfv2-adjacency-lsdb",
-      "bytes": 11224
+      "bytes": 11932
     },
     {
       "id": "home",
@@ -182,7 +273,7 @@
       "legacy_sources": [],
       "path": "docs/index.md",
       "route": "/",
-      "bytes": 1657
+      "bytes": 1635
     },
     {
       "id": "posters-gallery",
@@ -200,7 +291,7 @@
       "legacy_sources": [],
       "path": "docs/posters/index.md",
       "route": "/posters/",
-      "bytes": 1744
+      "bytes": 1765
     },
     {
       "id": "runbooks-index",
@@ -218,7 +309,7 @@
       "legacy_sources": [],
       "path": "docs/runbooks/index.md",
       "route": "/runbooks/",
-      "bytes": 1773
+      "bytes": 2849
     }
   ]
 }
