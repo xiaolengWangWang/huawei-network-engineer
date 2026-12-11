@@ -264,5 +264,5 @@ flowchart TD
 | 原始仓库路径 | 归档路径 | 原文件角色 | 处置方式 |
 | :--- | :--- | :--- | :--- |
 | `HCIE/lessons/vpn-route-import.md` | —（原深度微课保留对照） | 深度微课 | RD/RT 核验与隧道迭代排障已融入本专题 |
-| `HCIE/labs/01-MPLS-BGP-VPN综合实验.md` | —（原综合实验保留对照） | 实验手册 | 核心配置片段已对齐 VRP 5 / VRP 8 注释规范 |
+| `HCIE/labs/01-MPLS-BGP-VPN综合实验.md` | —（原综合实验保留） | 实验手册 | 核心配置片段已对齐 VRP 5 / VRP 8 注释规范 |
 | `HCIE/lessons/mpls-*.md`, `vpn-*.md` | `archive/HCIE/lessons/...` | 短卡片集合 | 运行迁移脚本汇总至待融合草案并移入 `archive/` |
