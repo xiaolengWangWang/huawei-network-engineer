@@ -14,16 +14,18 @@
 
 ## 按现象排障
 
+[打开完整故障排查索引](guides/troubleshooting-index.md)：按 HCIA / HCIP / HCIE 和现象直达判断流程。
+
 | 看到的现象 | 从哪一课查起 |
 | --- | --- |
 | 同 VLAN 能通，跨 VLAN 不通 | [跨 VLAN 的包怎样过网关？](HCIA/lessons/vlanif.md) |
 | 同 VLAN 跨交换机不通 | [Trunk 怎样让一个 VLAN 通过？](HCIA/lessons/trunk.md) |
-| 终端拿不到地址 | [DHCP 怎么给终端分配地址？](HCIA/lessons/dhcp.md) |
-| OSPF 邻接起不来 | [OSPF 邻接建立与各状态检查](guides/ospf-neighbor.md) |
-| BGP 邻居已建立，却收不到这条路由 | [沿通告和策略方向找前缀](HCIP/lessons/bgp-missing-prefix.md) |
+| 终端拿不到地址 | [DHCP 怎么给终端分配地址？](HCIA/lessons/dhcp.md#dhcp-troubleshooting) |
+| OSPF 邻接起不来 | [OSPF 邻接建立与各状态检查](guides/ospf-neighbor.md#ospf-neighbor-troubleshooting) |
+| BGP 邻居已建立，却收不到这条路由 | [沿通告和策略方向找前缀](HCIP/lessons/bgp-missing-prefix.md#bgp-missing-prefix-troubleshooting) |
 | 邻居起来了，业务仍不通 | [查目标路由、转发表和回程](HCIP/lessons/route-to-forwarding.md) |
 | 本端接口正常，上网仍中断 | [验证双出口的故障探测和切换](HCIP/lessons/dual-egress-failover.md) |
-| PE 收到 VPNv4 路由，VRF 里却没有 | [检查 VPN 路由的导入条件](HCIE/lessons/vpn-route-import.md) |
+| PE 收到 VPNv4 路由，VRF 里却没有 | [检查 VPN 路由的导入条件](HCIE/lessons/vpn-route-import.md#vpn-route-import-troubleshooting) |
 | VXLAN 小包能通，大包失败 | [检查整条路径的 MTU](HCIE/lessons/vxlan-mtu.md) |
 
 ## 找实验和命令
