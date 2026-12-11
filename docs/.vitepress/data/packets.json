@@ -10,217 +10,13 @@
     "faultStep": 0,
     "fullPosterUrl": "/posters/packet-dataflow-poster.html",
     "flowchartPosterUrl": "/posters/datacom-knowledge-poster.html",
-    "nodes": [
-      { "id": "pc", "role": "HOST", "label": "PC 客户端", "sub": "5489-98A1-0001", "badge": "0.0.0.0 → .20", "faultBadge": "169.254.x.x", "color": "#38bdf8", "focusStep": 0 },
-      { "id": "relay", "role": "RELAY", "label": "SW / 网关", "sub": "Vlanif10 · 10.1.10.1", "badge": "dhcp select relay", "faultBadge": "未配 Relay ✗", "color": "#818cf8", "focusStep": 1 },
-      { "id": "srv", "role": "SERVER", "label": "DHCP 服务器", "sub": "10.1.100.10", "badge": "Pool 10.1.10.0/24", "faultBadge": "未收到请求", "color": "#10b981", "focusStep": 2 }
-    ],
+    "nodes": [{"id":"pc","role":"HOST","label":"PC 客户端","sub":"5489-98A1-0001","badge":"0.0.0.0 → .20","faultBadge":"169.254.x.x","color":"#38bdf8","focusStep":0},{"id":"relay","role":"RELAY","label":"SW / 网关","sub":"Vlanif10 · 10.1.10.1","badge":"dhcp select relay","faultBadge":"未配 Relay ✗","color":"#818cf8","focusStep":1},{"id":"srv","role":"SERVER","label":"DHCP 服务器","sub":"10.1.100.10","badge":"Pool 10.1.10.0/24","faultBadge":"未收到请求","color":"#10b981","focusStep":2}],
     "steps": [
-      {
-        "short": "1 Discover",
-        "title": "1. Discover 客户端广播寻址",
-        "status": "Discover · 受限广播寻址",
-        "faultStatus": "DROP · 网关漏配 Relay，广播丢弃",
-        "dirLabel": "PC ⟶ SW / 网关",
-        "fromIdx": 0,
-        "toIdx": 1,
-        "plane": "forward",
-        "actionPop": "BROADCAST",
-        "hex": "01 01 06 00 39 03 F3 26 · Opt53=01",
-        "wire": "IPv4(0.0.0.0 → 255.255.255.255, Proto=17) | UDP(68 → 67) | DHCP(op=1, hops=0, giaddr=0.0.0.0, Opt53=1)",
-        "faultWire": "DROP @ Vlanif10 | IPv4(0.0.0.0 → 255.255.255.255) | 未配置 dhcp select relay，广播被丢弃",
-        "tfIn": "0.0.0.0 → 255.255.255.255 · giaddr=0.0.0.0",
-        "tfOp": "受限广播寻址",
-        "tfFaultOp": "网关直接丢弃",
-        "tfOut": "抵达首跳网关 Vlanif10 等待中继改写",
-        "tfFaultOut": "无报文到达 DHCP 服务器 10.1.100.10",
-        "segments": [
-          { "label": "FF:FF", "layer": "l2" },
-          { "label": "255.255*", "layer": "l3" },
-          { "label": "68→67", "layer": "l4" },
-          { "label": "DISC", "layer": "proto" }
-        ],
-        "fields": [
-          {
-            "layer": "L3 IPv4", "cls": "l3", "len": "20B", "name": "Src / Dst IP",
-            "val": "0.0.0.0 → 255.255.255.255", "faultVal": "255.255.255.255 (丢弃)",
-            "hex": "00 00 00 00 FF FF FF FF", "fault": true,
-            "desc": "终端尚无合法 IP，以 0.0.0.0 为源、受限广播 255.255.255.255 为目的发起寻址（Protocol=17 指示 UDP）。",
-            "faultDesc": "受限广播无法跨越三层网关 Vlanif10；未启用 dhcp select relay 时报文被直接丢弃。"
-          },
-          { "layer": "L4 UDP", "cls": "l4", "len": "8B", "name": "Sport / Dport", "val": "68 → 67", "hex": "00 44 00 43", "desc": "客户端使用 UDP 68 端口发送，中继与服务器监听 UDP 67 端口。" },
-          { "layer": "DHCP 固定头", "cls": "proto", "len": "4B", "name": "giaddr", "val": "0.0.0.0", "hex": "00 00 00 00", "desc": "客户端首次发包固定填 0.0.0.0，等待首跳中继填入接收接口 IP。" },
-          { "layer": "DHCP 固定头", "cls": "proto", "len": "16B", "name": "chaddr", "val": "5489-98A1-0001", "hex": "54 89 98 A1 00 01", "desc": "携带客户端 MAC 地址，用于服务器记录与 DHCP Snooping 绑定表。" },
-          { "layer": "DHCP Opt", "cls": "proto", "len": "3B", "name": "Option 53", "val": "Type=1 (Discover)", "hex": "35 01 01", "desc": "消息类型：1=Discover、2=Offer、3=Request、5=ACK、6=NAK。" }
-        ],
-        "vrp5": [
-          "# 查看 Vlanif10 的 DHCP 中继配置与服务器指向",
-          "display dhcp relay interface Vlanif10",
-          "# 核查中继收发及丢弃报文统计",
-          "display dhcp relay statistics"
-        ],
-        "vrp8": [
-          "# 查看 Vlanif10 中继运行摘要（VRP 8）",
-          "display dhcp relay interface Vlanif10",
-          "# 查看全局 DHCP 中继报文统计",
-          "display dhcp relay statistics"
-        ],
-        "faultVrp": [
-          "# 全局启用 DHCP 并在网关补齐中继配置",
-          "dhcp enable",
-          "interface Vlanif10",
-          " dhcp select relay",
-          " dhcp relay server-ip 10.1.100.10"
-        ]
-      },
-      {
-        "short": "2 Relay",
-        "title": "2. 网关改写 giaddr 并单播中继",
-        "status": "Relay · 写入 giaddr=10.1.10.1",
-        "dirLabel": "SW / 网关 ⟶ DHCP 服务器",
-        "fromIdx": 1,
-        "toIdx": 2,
-        "plane": "forward",
-        "actionPop": "+giaddr",
-        "hex": "01 01 06 01 0A 01 0A 01 · hops=1",
-        "wire": "IPv4(10.1.10.1 → 10.1.100.10, Proto=17) | UDP(67 → 67) | DHCP(op=1, hops=1, giaddr=10.1.10.1, Opt53=1)",
-        "tfIn": "0.0.0.0 → 255.255.255.255 · hops=0 · giaddr=0.0.0.0",
-        "tfOp": "广播→单播 · 改写 giaddr",
-        "tfOut": "10.1.10.1 → 10.1.100.10 · hops=1 · giaddr=10.1.10.1",
-        "segments": [
-          { "label": "ETH", "layer": "l2" },
-          { "label": ".10.1→.100", "layer": "l3" },
-          { "label": "67→67", "layer": "l4" },
-          { "label": "GIADDR", "layer": "proto" }
-        ],
-        "fields": [
-          { "layer": "L3 IPv4", "cls": "l3", "len": "20B", "name": "Src / Dst IP", "val": "10.1.10.1 → 10.1.100.10", "hex": "0A 01 0A 01 0A 01 64 0A", "desc": "中继网关将受限广播封装改写为单播，发往指定 DHCP 服务器。" },
-          { "layer": "L4 UDP", "cls": "l4", "len": "8B", "name": "Sport / Dport", "val": "67 → 67", "hex": "00 43 00 43", "desc": "中继与远端服务器之间交互时，源目端口均为 UDP 67。" },
-          { "layer": "DHCP 固定头", "cls": "proto", "len": "1B", "name": "hops", "val": "1 (首跳 +1)", "hex": "01", "desc": "每经过一台 DHCP 中继加 1，用于防止中继转发环路。" },
-          { "layer": "DHCP 固定头", "cls": "proto", "len": "4B", "name": "giaddr", "val": "10.1.10.1 (核心)", "hex": "0A 01 0A 01", "desc": "服务器依据 giaddr 选择 10.1.10.0/24 地址池，并将应答单播发回此地址。" }
-        ],
-        "vrp5": [
-          "# 在网关 Vlanif10 开启中继并指定服务器",
-          "interface Vlanif10",
-          " ip address 10.1.10.1 255.255.255.0",
-          " dhcp select relay",
-          " dhcp relay server-ip 10.1.100.10"
-        ],
-        "vrp8": [
-          "# VRP 8 配置完成后需执行 commit 生效",
-          "interface Vlanif10",
-          " ip address 10.1.10.1 255.255.255.0",
-          " dhcp select relay",
-          " dhcp relay server-ip 10.1.100.10",
-          "commit"
-        ]
-      },
-      {
-        "short": "3 Offer",
-        "title": "3. Server 返回 Offer 预分配地址",
-        "status": "Offer · 预分配 10.1.10.20",
-        "dirLabel": "DHCP 服务器 ⟶ 网关 ⟶ PC",
-        "fromIdx": 2,
-        "toIdx": 0,
-        "plane": "return",
-        "actionPop": "OFFER .20",
-        "hex": "02 01 06 01 0A 01 0A 14 · yiaddr=10.1.10.20",
-        "wire": "IPv4(10.1.100.10 → 10.1.10.1, Proto=17) | UDP(67 → 67/68) | DHCP(op=2, yiaddr=10.1.10.20, Opt53=2)",
-        "tfIn": "10.1.100.10 → 10.1.10.1 (单播回 giaddr)",
-        "tfOp": "UDP 67→68 交付",
-        "tfOut": "yiaddr=10.1.10.20 · Mask /24 · GW 10.1.10.1",
-        "segments": [
-          { "label": "ETH", "layer": "l2" },
-          { "label": "→.10.1", "layer": "l3" },
-          { "label": "67→68", "layer": "l4" },
-          { "label": "OFFER", "layer": "proto" }
-        ],
-        "fields": [
-          { "layer": "L3 IPv4", "cls": "l3", "len": "20B", "name": "Src / Dst IP", "val": "10.1.100.10 → 10.1.10.1", "hex": "0A 01 64 0A 0A 01 0A 01", "desc": "服务器将 Offer 单播发回 giaddr，前提是服务器具备去往 10.1.10.0/24 的回程路由。" },
-          { "layer": "DHCP 固定头", "cls": "proto", "len": "4B", "name": "yiaddr", "val": "10.1.10.20", "hex": "0A 01 0A 14", "desc": "Your IP Address：服务器从地址池预挑选的待分配 IP。" },
-          { "layer": "DHCP Opt", "cls": "proto", "len": "3B", "name": "Option 53", "val": "Type=2 (Offer)", "hex": "35 01 02", "desc": "携带掩码、默认网关、DNS 服务器与租期建议参数。" }
-        ],
-        "vrp5": [
-          "# 检查服务器地址池分配状态",
-          "display ip pool name pool-vlan10 used",
-          "# 核实服务器去往客户端网段的回程路由",
-          "display ip routing-table 10.1.10.0"
-        ],
-        "vrp8": [
-          "# 查看全局地址池已分配地址与租约",
-          "display ip pool name pool-vlan10 used",
-          "# 核查回程路由是否可达 10.1.10.0/24",
-          "display ip routing-table 10.1.10.0"
-        ]
-      },
-      {
-        "short": "4 Request",
-        "title": "4. 客户端广播 Request 确认选定",
-        "status": "Request · 确认 10.1.10.20",
-        "dirLabel": "PC ⟶ 网关 ⟶ DHCP 服务器",
-        "fromIdx": 0,
-        "toIdx": 2,
-        "plane": "forward",
-        "actionPop": "OPT50 .20",
-        "hex": "35 01 03 32 04 0A 01 0A 14 · Opt53=03",
-        "wire": "IPv4(0.0.0.0 → 255.255.255.255, Proto=17) | UDP(68 → 67) | DHCP(Opt53=3, Opt50=10.1.10.20, Opt54=10.1.100.10)",
-        "tfIn": "Opt50=10.1.10.20 · Opt54=10.1.100.10",
-        "tfOp": "广播确认 + 中继",
-        "tfOut": "通知选中服务器并释放其他未中选 Offer",
-        "segments": [
-          { "label": "ETH", "layer": "l2" },
-          { "label": "REQ", "layer": "l3" },
-          { "label": "68→67", "layer": "l4" },
-          { "label": "OPT50", "layer": "proto" }
-        ],
-        "fields": [
-          { "layer": "DHCP Opt", "cls": "proto", "len": "3B", "name": "Option 53", "val": "Type=3 (Request)", "hex": "35 01 03", "desc": "正式请求租用所选服务器给出的 IP，广播可同步通知其余服务器回收地址。" },
-          { "layer": "DHCP Opt", "cls": "proto", "len": "6B", "name": "Option 50", "val": "10.1.10.20", "hex": "32 04 0A 01 0A 14", "desc": "Requested IP Address：声明希望获取的 IP 地址。" },
-          { "layer": "DHCP Opt", "cls": "proto", "len": "6B", "name": "Option 54", "val": "10.1.100.10", "hex": "36 04 0A 01 64 0A", "desc": "Server Identifier：明确本次选定的 DHCP 服务器地址。" }
-        ],
-        "vrp5": [
-          "# 核查接入交换机 DHCP Snooping 信任口配置",
-          "display dhcp snooping configuration"
-        ],
-        "vrp8": [
-          "# 核查 DHCP Snooping 全局与接口信任状态",
-          "display dhcp snooping configuration"
-        ]
-      },
-      {
-        "short": "5 ACK",
-        "title": "5. ACK 正式确认，租约 86400s 生效",
-        "status": "ACK · 10.1.10.20 已生效",
-        "dirLabel": "DHCP 服务器 ⟶ 网关 ⟶ PC",
-        "fromIdx": 2,
-        "toIdx": 0,
-        "plane": "return",
-        "actionPop": "BOUND ✓",
-        "hex": "35 01 05 33 04 00 01 51 80 · 86400s",
-        "wire": "IPv4(10.1.100.10 → 10.1.10.20, Proto=17) | UDP(67 → 68) | DHCP(op=2, yiaddr=10.1.10.20, Opt53=5, Opt51=86400s)",
-        "tfIn": "Server 锁定 10.1.10.20 ⇄ 5489-98A1-0001",
-        "tfOp": "租约签发 BOUND",
-        "tfOut": "终端发送免费 ARP 检测无冲突后启用地址",
-        "segments": [
-          { "label": "ETH", "layer": "l2" },
-          { "label": "→.10.20", "layer": "l3" },
-          { "label": "67→68", "layer": "l4" },
-          { "label": "ACK ✓", "layer": "proto" }
-        ],
-        "fields": [
-          { "layer": "DHCP 固定头", "cls": "proto", "len": "4B", "name": "yiaddr", "val": "10.1.10.20 (BOUND)", "hex": "0A 01 0A 14", "desc": "正式确认分配该 IP；收到后终端发送免费 ARP 探测地址冲突。" },
-          { "layer": "DHCP Opt", "cls": "proto", "len": "3B", "name": "Option 53", "val": "Type=5 (ACK)", "hex": "35 01 05", "desc": "确认分配；若发生冲突或网段变更则返回 Type=6 (NAK)。" },
-          { "layer": "DHCP Opt", "cls": "proto", "len": "6B", "name": "Option 51", "val": "86400s (24h)", "hex": "33 04 00 01 51 80", "desc": "租约时长；T1=50%（12h）单播续租，T2=87.5%（21h）广播续租。" }
-        ],
-        "vrp5": [
-          "# 查看接入交换机动态学习到的 Snooping 绑定表",
-          "display dhcp snooping user-bind all"
-        ],
-        "vrp8": [
-          "# 查看 DHCP Snooping 动态绑定表项",
-          "display dhcp snooping user-bind all"
-        ]
-      }
+      {"short":"1 Discover","title":"1. Discover 客户端广播寻址","status":"Discover · 受限广播寻址","faultStatus":"DROP · 网关漏配 Relay，广播丢弃","dirLabel":"PC ⟶ SW / 网关","fromIdx":0,"toIdx":1,"plane":"forward","actionPop":"BROADCAST","hex":"01 01 06 00 39 03 F3 26 · Opt53=01","wire":"IPv4(0.0.0.0 → 255.255.255.255, Proto=17) | UDP(68 → 67) | DHCP(op=1, hops=0, giaddr=0.0.0.0, Opt53=1)","faultWire":"DROP @ Vlanif10 | IPv4(0.0.0.0 → 255.255.255.255) | 未配置 dhcp select relay，广播被丢弃","tfIn":"0.0.0.0 → 255.255.255.255 · giaddr=0.0.0.0","tfOp":"受限广播寻址","tfFaultOp":"网关直接丢弃","tfOut":"抵达首跳网关 Vlanif10 等待中继改写","tfFaultOut":"无报文到达 DHCP 服务器 10.1.100.10","segments":[{"label":"FF:FF","layer":"l2"},{"label":"255.255*","layer":"l3"},{"label":"68→67","layer":"l4"},{"label":"DISC","layer":"proto"}],"fields":[{"layer":"L3 IPv4","cls":"l3","len":"20B","name":"Src / Dst IP","val":"0.0.0.0 → 255.255.255.255","faultVal":"255.255.255.255 (丢弃)","hex":"00 00 00 00 FF FF FF FF","fault":true,"desc":"终端尚无合法 IP，以 0.0.0.0 为源、受限广播 255.255.255.255 为目的发起寻址（Protocol=17 指示 UDP）。","faultDesc":"受限广播无法跨越三层网关 Vlanif10；未启用 dhcp select relay 时报文被直接丢弃。"},{"layer":"L4 UDP","cls":"l4","len":"8B","name":"Sport / Dport","val":"68 → 67","hex":"00 44 00 43","desc":"客户端使用 UDP 68 端口发送，中继与服务器监听 UDP 67 端口。"},{"layer":"DHCP 固定头","cls":"proto","len":"4B","name":"giaddr","val":"0.0.0.0","hex":"00 00 00 00","desc":"客户端首次发包固定填 0.0.0.0，等待首跳中继填入接收接口 IP。"},{"layer":"DHCP 固定头","cls":"proto","len":"16B","name":"chaddr","val":"5489-98A1-0001","hex":"54 89 98 A1 00 01","desc":"携带客户端 MAC 地址，用于服务器记录与 DHCP Snooping 绑定表。"},{"layer":"DHCP Opt","cls":"proto","len":"3B","name":"Option 53","val":"Type=1 (Discover)","hex":"35 01 01","desc":"消息类型：1=Discover、2=Offer、3=Request、5=ACK、6=NAK。"}],"vrp5":["# 查看 Vlanif10 的 DHCP 中继模式与服务器指向","display dhcp relay interface Vlanif10","# 核查中继收发及丢弃报文统计","display dhcp relay statistics"],"vrp8":["# 查看 Vlanif10 中继运行摘要（VRP 8）","display dhcp relay interface Vlanif10","# 查看全局 DHCP 中继报文统计","display dhcp relay statistics"],"faultVrp":["# 全局启用 DHCP 服务","dhcp enable","# 进入终端网关三层虚接口 Vlanif10","interface Vlanif10"," # 将接口 DHCP 模式切换为中继代理"," dhcp select relay"," # 指定远端 DHCP 服务器单播 IP"," dhcp relay server-ip 10.1.100.10"]},
+      {"short":"2 Relay","title":"2. 网关改写 giaddr 并单播中继","status":"Relay · 写入 giaddr=10.1.10.1","dirLabel":"SW / 网关 ⟶ DHCP 服务器","fromIdx":1,"toIdx":2,"plane":"forward","actionPop":"+giaddr","hex":"01 01 06 01 0A 01 0A 01 · hops=1","wire":"IPv4(10.1.10.1 → 10.1.100.10, Proto=17) | UDP(67 → 67) | DHCP(op=1, hops=1, giaddr=10.1.10.1, Opt53=1)","tfIn":"0.0.0.0 → 255.255.255.255 · hops=0 · giaddr=0.0.0.0","tfOp":"广播→单播 · 改写 giaddr","tfOut":"10.1.10.1 → 10.1.100.10 · hops=1 · giaddr=10.1.10.1","segments":[{"label":"ETH","layer":"l2"},{"label":".10.1→.100","layer":"l3"},{"label":"67→67","layer":"l4"},{"label":"GIADDR","layer":"proto"}],"fields":[{"layer":"L3 IPv4","cls":"l3","len":"20B","name":"Src / Dst IP","val":"10.1.10.1 → 10.1.100.10","hex":"0A 01 0A 01 0A 01 64 0A","desc":"中继网关将受限广播封装改写为单播，发往指定 DHCP 服务器。"},{"layer":"L4 UDP","cls":"l4","len":"8B","name":"Sport / Dport","val":"67 → 67","hex":"00 43 00 43","desc":"中继与远端服务器之间交互时，源目端口均为 UDP 67。"},{"layer":"DHCP 固定头","cls":"proto","len":"1B","name":"hops","val":"1 (首跳 +1)","hex":"01","desc":"每经过一台 DHCP 中继加 1，用于防止中继转发环路。"},{"layer":"DHCP 固定头","cls":"proto","len":"4B","name":"giaddr","val":"10.1.10.1 (核心)","hex":"0A 01 0A 01","desc":"服务器依据 giaddr 选择 10.1.10.0/24 地址池，并将应答单播发回此地址。"}],"vrp5":["# 进入 VLAN 10 三层网关接口视图","interface Vlanif10"," # 配置终端默认网关 IP 与掩码（写入 giaddr 字段）"," ip address 10.1.10.1 255.255.255.0"," # 开启接口 DHCP 中继转发模式"," dhcp select relay"," # 指定远端 DHCP 服务器单播 IP 地址"," dhcp relay server-ip 10.1.100.10"],"vrp8":["# 进入 VLAN 10 三层网关接口视图","interface Vlanif10"," # 配置终端默认网关 IP 与掩码（写入 giaddr 字段）"," ip address 10.1.10.1 255.255.255.0"," # 开启接口 DHCP 中继转发模式"," dhcp select relay"," # 指定远端 DHCP 服务器单播 IP 地址"," dhcp relay server-ip 10.1.100.10","# 提交候选配置使其在 VRP 8 运行态生效","commit"]},
+      {"short":"3 Offer","title":"3. Server 返回 Offer 预分配地址","status":"Offer · 预分配 10.1.10.20","dirLabel":"DHCP 服务器 ⟶ 网关 ⟶ PC","fromIdx":2,"toIdx":0,"plane":"return","actionPop":"OFFER .20","hex":"02 01 06 01 0A 01 0A 14 · yiaddr=10.1.10.20","wire":"IPv4(10.1.100.10 → 10.1.10.1, Proto=17) | UDP(67 → 67/68) | DHCP(op=2, yiaddr=10.1.10.20, Opt53=2)","tfIn":"10.1.100.10 → 10.1.10.1 (单播回 giaddr)","tfOp":"UDP 67→68 交付","tfOut":"yiaddr=10.1.10.20 · Mask /24 · GW 10.1.10.1","segments":[{"label":"ETH","layer":"l2"},{"label":"→.10.1","layer":"l3"},{"label":"67→68","layer":"l4"},{"label":"OFFER","layer":"proto"}],"fields":[{"layer":"L3 IPv4","cls":"l3","len":"20B","name":"Src / Dst IP","val":"10.1.100.10 → 10.1.10.1","hex":"0A 01 64 0A 0A 01 0A 01","desc":"服务器将 Offer 单播发回 giaddr，前提是服务器具备去往 10.1.10.0/24 的回程路由。"},{"layer":"DHCP 固定头","cls":"proto","len":"4B","name":"yiaddr","val":"10.1.10.20","hex":"0A 01 0A 14","desc":"Your IP Address：服务器从地址池预挑选的待分配 IP。"},{"layer":"DHCP Opt","cls":"proto","len":"3B","name":"Option 53","val":"Type=2 (Offer)","hex":"35 01 02","desc":"携带掩码、默认网关、DNS 服务器与租期建议参数。"}],"vrp5":["# 查看服务器地址池已分配 IP 与剩余租约","display ip pool name pool-vlan10 used","# 核实服务器去往客户端网段的回程路由","display ip routing-table 10.1.10.0"],"vrp8":["# 查看全局地址池已分配地址与租约","display ip pool name pool-vlan10 used","# 核查回程路由是否可达 10.1.10.0/24","display ip routing-table 10.1.10.0"]},
+      {"short":"4 Request","title":"4. 客户端广播 Request 确认选定","status":"Request · 确认 10.1.10.20","dirLabel":"PC ⟶ 网关 ⟶ DHCP 服务器","fromIdx":0,"toIdx":2,"plane":"forward","actionPop":"OPT50 .20","hex":"35 01 03 32 04 0A 01 0A 14 · Opt53=03","wire":"IPv4(0.0.0.0 → 255.255.255.255, Proto=17) | UDP(68 → 67) | DHCP(Opt53=3, Opt50=10.1.10.20, Opt54=10.1.100.10)","tfIn":"Opt50=10.1.10.20 · Opt54=10.1.100.10","tfOp":"广播确认 + 中继","tfOut":"通知选中服务器并释放其他未中选 Offer","segments":[{"label":"ETH","layer":"l2"},{"label":"REQ","layer":"l3"},{"label":"68→67","layer":"l4"},{"label":"OPT50","layer":"proto"}],"fields":[{"layer":"DHCP Opt","cls":"proto","len":"3B","name":"Option 53","val":"Type=3 (Request)","hex":"35 01 03","desc":"正式请求租用所选服务器给出的 IP，广播可同步通知其余服务器回收地址。"},{"layer":"DHCP Opt","cls":"proto","len":"6B","name":"Option 50","val":"10.1.10.20","hex":"32 04 0A 01 0A 14","desc":"Requested IP Address：声明希望获取的 IP 地址。"},{"layer":"DHCP Opt","cls":"proto","len":"6B","name":"Option 54","val":"10.1.100.10","hex":"36 04 0A 01 64 0A","desc":"Server Identifier：明确本次选定的 DHCP 服务器地址。"}],"vrp5":["# 核查接入交换机 DHCP Snooping 信任口配置","display dhcp snooping configuration"],"vrp8":["# 核查 DHCP Snooping 全局与接口信任状态","display dhcp snooping configuration"]},
+      {"short":"5 ACK","title":"5. ACK 正式确认，租约 86400s 生效","status":"ACK · 10.1.10.20 已生效","dirLabel":"DHCP 服务器 ⟶ 网关 ⟶ PC","fromIdx":2,"toIdx":0,"plane":"return","actionPop":"BOUND ✓","hex":"35 01 05 33 04 00 01 51 80 · 86400s","wire":"IPv4(10.1.100.10 → 10.1.10.20, Proto=17) | UDP(67 → 68) | DHCP(op=2, yiaddr=10.1.10.20, Opt53=5, Opt51=86400s)","tfIn":"Server 锁定 10.1.10.20 ⇄ 5489-98A1-0001","tfOp":"租约签发 BOUND","tfOut":"终端发送免费 ARP 检测无冲突后启用地址","segments":[{"label":"ETH","layer":"l2"},{"label":"→.10.20","layer":"l3"},{"label":"67→68","layer":"l4"},{"label":"ACK ✓","layer":"proto"}],"fields":[{"layer":"DHCP 固定头","cls":"proto","len":"4B","name":"yiaddr","val":"10.1.10.20 (BOUND)","hex":"0A 01 0A 14","desc":"正式确认分配该 IP；收到后终端发送免费 ARP 探测地址冲突。"},{"layer":"DHCP Opt","cls":"proto","len":"3B","name":"Option 53","val":"Type=5 (ACK)","hex":"35 01 05","desc":"确认分配；若发生冲突或网段变更则返回 Type=6 (NAK)。"},{"layer":"DHCP Opt","cls":"proto","len":"6B","name":"Option 51","val":"86400s (24h)","hex":"33 04 00 01 51 80","desc":"租约时长；T1=50%（12h）单播续租，T2=87.5%（21h）广播续租。"}],"vrp5":["# 查看接入交换机动态学习到的 Snooping 绑定表","display dhcp snooping user-bind all"],"vrp8":["# 查看 DHCP Snooping 动态绑定表项","display dhcp snooping user-bind all"]}
     ]
   },
   "ospf": {
@@ -234,197 +30,13 @@
     "faultStep": 2,
     "fullPosterUrl": "/posters/packet-dataflow-poster.html",
     "flowchartPosterUrl": "/posters/datacom-knowledge-poster.html",
-    "nodes": [
-      { "id": "r1", "role": "SLAVE", "label": "R1 · 路由器", "sub": "RID 1.1.1.1 · .12.1", "badge": "Area 0 · MTU 1500", "faultBadge": "MTU 1400 · STUCK", "color": "#38bdf8", "focusStep": 0 },
-      { "id": "gate", "role": "CHECK", "label": "参数核验门", "sub": "Mask /24 · 10s/40s", "badge": "MTU 校验通过", "faultBadge": "1500 ≠ 1400 ✗", "color": "#10b981", "focusStep": 2 },
-      { "id": "r2", "role": "MASTER", "label": "R2 · 路由器", "sub": "RID 2.2.2.2 · .12.2", "badge": "Area 0 · MTU 1500", "faultBadge": "MTU 1500 · STUCK", "color": "#10b981", "focusStep": 1 }
-    ],
+    "nodes": [{"id":"r1","role":"SLAVE","label":"R1 · 路由器","sub":"RID 1.1.1.1 · .12.1","badge":"Area 0 · MTU 1500","faultBadge":"MTU 1400 · STUCK","color":"#38bdf8","focusStep":0},{"id":"gate","role":"CHECK","label":"参数核验门","sub":"Mask /24 · 10s/40s","badge":"MTU 校验通过","faultBadge":"1500 ≠ 1400 ✗","color":"#10b981","focusStep":2},{"id":"r2","role":"MASTER","label":"R2 · 路由器","sub":"RID 2.2.2.2 · .12.2","badge":"Area 0 · MTU 1500","faultBadge":"MTU 1500 · STUCK","color":"#10b981","focusStep":1}],
     "steps": [
-      {
-        "short": "1 Hello Init",
-        "title": "1. R1 组播 Hello 发起发现 (Init)",
-        "status": "Init · 组播 224.0.0.5 寻邻",
-        "dirLabel": "R1 ⟶ R2 (组播)",
-        "fromIdx": 0,
-        "toIdx": 2,
-        "plane": "forward",
-        "actionPop": "INIT",
-        "hex": "02 01 00 2C 01 01 01 01 · Nei=[]",
-        "wire": "IPv4(10.0.12.1 → 224.0.0.5, Proto=89, TTL=1) | OSPF Hello(Mask=/24, Hello=10, Dead=40, Opt=E, Neighbor=[])",
-        "tfIn": "RID 1.1.1.1 · Area 0.0.0.0 · Mask /24",
-        "tfOp": "Hello 参数比对",
-        "tfOut": "Area / 掩码 / 计时器 / 认证一致 → 录入邻居表",
-        "segments": [
-          { "label": "01:00:5E", "layer": "l2" },
-          { "label": "224.0.0.5", "layer": "l3" },
-          { "label": "HELLO", "layer": "proto" }
-        ],
-        "fields": [
-          { "layer": "L3 IPv4", "cls": "l3", "len": "20B", "name": "Dst / Proto / TTL", "val": "224.0.0.5 · P=89 · TTL=1", "hex": "E0 00 00 05 · 59 · 01", "desc": "AllSPFRouters 组播地址，TTL=1 限制仅直连传播，直接承载于 IPv4 之上（协议号 89）。" },
-          { "layer": "OSPF 头", "cls": "proto", "len": "24B", "name": "Ver / Type / RID", "val": "v2 · Type=1 · 1.1.1.1", "hex": "02 01 · 01 01 01 01", "desc": "公共头部固定 24 字节，Type=1 表示 Hello 报文。" },
-          { "layer": "OSPF Hello", "cls": "proto", "len": "10B", "name": "Mask / 计时器", "val": "/24 · 10s / 40s", "hex": "FF FF FF 00 · 00 0A", "desc": "MA 网络掩码、Hello/Dead 间隔、Options 能力位及认证必须完全一致。" }
-        ],
-        "vrp5": [
-          "# 查看接口 OSPF 区域、网络类型与计时器",
-          "display ospf interface GigabitEthernet0/0/0"
-        ],
-        "vrp8": [
-          "# 查看 VRP 8 接口 OSPF 参数摘要",
-          "display ospf interface GE1/0/0"
-        ]
-      },
-      {
-        "short": "2 Hello 2-Way",
-        "title": "2. R2 回应携带 R1 RID (2-Way)",
-        "status": "2-Way · 双向通信确认",
-        "dirLabel": "R2 ⟶ R1 (组播)",
-        "fromIdx": 2,
-        "toIdx": 0,
-        "plane": "return",
-        "actionPop": "2-WAY",
-        "hex": "02 01 00 30 02 02 02 02 · Nei=[1.1.1.1]",
-        "wire": "IPv4(10.0.12.2 → 224.0.0.5, Proto=89) | OSPF Hello(RID=2.2.2.2, Pri=1, Neighbor=[1.1.1.1])",
-        "tfIn": "RID 2.2.2.2 · Neighbor=[1.1.1.1]",
-        "tfOp": "发现自身 RID",
-        "tfOut": "进入 2-Way 稳定邻居态，MA 网段选举 DR/BDR",
-        "segments": [
-          { "label": "01:00:5E", "layer": "l2" },
-          { "label": "224.0.0.5", "layer": "l3" },
-          { "label": "NEI:1.1.1.1", "layer": "proto" }
-        ],
-        "fields": [
-          { "layer": "OSPF 头", "cls": "proto", "len": "4B", "name": "Router ID", "val": "2.2.2.2 (更高)", "hex": "02 02 02 02", "desc": "R2 的 Router ID 更大，后续在 ExStart 阶段当选 Master 控制序列号。" },
-          { "layer": "OSPF Hello", "cls": "proto", "len": "4B", "name": "Active Neighbor", "val": "[1.1.1.1]", "hex": "01 01 01 01", "desc": "R1 在收到的 Hello 中看见自身 RID，确认链路双向可达。" }
-        ],
-        "vrp5": [
-          "# 查看 OSPF 邻居概要表",
-          "display ospf peer brief"
-        ],
-        "vrp8": [
-          "# 查看 OSPF 邻居概要表",
-          "display ospf peer brief"
-        ]
-      },
-      {
-        "short": "3 空DD MTU",
-        "title": "3. 空 DD 主从协商与 MTU 核验 (ExStart)",
-        "status": "ExStart · R2 胜出 Master",
-        "faultStatus": "DROP · MTU 1500 ≠ 1400 卡死 ExStart",
-        "dirLabel": "R2 ⟶ 核验门 ⟶ R1",
-        "fromIdx": 2,
-        "toIdx": 1,
-        "plane": "return",
-        "actionPop": "MTU OK",
-        "hex": "02 02 00 20 05 DC 07 · MTU=1500 I|M|MS",
-        "wire": "IPv4(10.0.12.2 → 10.0.12.1, Proto=89) | OSPF DD(MTU=1500, Flags=I|M|MS, Seq=Init, LSAs=0)",
-        "faultWire": "DROP @ R1 GE0/0/0 | OSPF DD(Peer MTU=1500 ≠ Local MTU=1400) | 持续重传卡死 ExStart",
-        "tfIn": "R2 空 DD · Interface MTU=1500 (0x05DC) · I|M|MS",
-        "tfOp": "ospf mtu-enable 核验",
-        "tfFaultOp": "MTU 1500 ≠ 1400 丢弃",
-        "tfOut": "校验通过 · R2 当选 Master 并确定初始 Seq",
-        "tfFaultOut": "丢弃对方 DD 并不断重传，停滞于 ExStart",
-        "segments": [
-          { "label": "ETH", "layer": "l2" },
-          { "label": ".12.2→.1", "layer": "l3" },
-          { "label": "DD MTU:1500", "layer": "proto" }
-        ],
-        "fields": [
-          {
-            "layer": "OSPF DD", "cls": "proto", "len": "2B", "name": "Interface MTU",
-            "val": "1500 字节 (0x05DC)", "faultVal": "1500 ≠ 1400 (不匹配)",
-            "hex": "05 DC", "faultHex": "05 DC ≠ 05 78", "fault": true,
-            "desc": "华为设备默认在 DD 中填 0 不检查；配置 ospf mtu-enable 后填充实际接口 MTU 并严格比对。",
-            "faultDesc": "两端开启了 ospf mtu-enable 且 MTU 不一致（1500 vs 1400），收到更大 MTU 的 DD 被丢弃导致卡在 ExStart。"
-          },
-          { "layer": "OSPF DD", "cls": "proto", "len": "1B", "name": "Flags (I|M|MS)", "val": "0x07 (1|1|1)", "hex": "07", "desc": "I=1 首个 DD、M=1 后续仍有摘要、MS=1 宣称自己为 Master。" },
-          { "layer": "OSPF DD", "cls": "proto", "len": "4B", "name": "DD Sequence", "val": "Init (随机数)", "hex": "00 00 1A 2B", "desc": "主从确定后由 Master 主导序列号递增实现隐式确认。" }
-        ],
-        "vrp5": [
-          "# 查看 OSPF 邻居主从角色与详细协商状态",
-          "display ospf peer",
-          "# 核查 MTU mismatch 错包统计",
-          "display ospf error"
-        ],
-        "vrp8": [
-          "# 查看 OSPF 邻居详情与接口 MTU 配置",
-          "display ospf peer",
-          "display ospf error"
-        ],
-        "faultVrp": [
-          "# 核查错包统计确认是否属于 MTU 不匹配",
-          "display ospf error",
-          "# 在 R1 接口统一 MTU 为 1500（VRP 8 需追加 commit）",
-          "interface GigabitEthernet0/0/0",
-          " mtu 1500"
-        ]
-      },
-      {
-        "short": "4 DD 摘要",
-        "title": "4. 携带 LSA Header 交换目录 (Exchange)",
-        "status": "Exchange · 互换 LSDB 目录",
-        "dirLabel": "R1 ⟶ R2 (跟随 Master Seq)",
-        "fromIdx": 0,
-        "toIdx": 2,
-        "plane": "forward",
-        "actionPop": "EXCHANGE",
-        "hex": "02 02 00 5C 05 DC 02 · I:0 M:1 MS:0",
-        "wire": "IPv4(10.0.12.1 → 10.0.12.2, Proto=89) | OSPF DD(Flags=I:0 M:1 MS:0, Seq=Master, LSA Headers=20B×N)",
-        "tfIn": "Slave R1 置 MS=0 · 复用 R2 Seq",
-        "tfOp": "LSDB 摘要比对",
-        "tfOut": "筛选本地缺失或更旧的 LSA 写入请求列表",
-        "segments": [
-          { "label": "ETH", "layer": "l2" },
-          { "label": "P=89", "layer": "l3" },
-          { "label": "DD HDR×N", "layer": "proto" }
-        ],
-        "fields": [
-          { "layer": "OSPF DD", "cls": "proto", "len": "1B", "name": "Flags (I|M|MS)", "val": "0x02 (0|1|0)", "hex": "02", "desc": "R1 确认为 Slave（MS=0），仅携带 20 字节 LSA 头部目录以节省链路带宽。" },
-          { "layer": "OSPF LSA", "cls": "proto", "len": "20B×N", "name": "LSA Headers", "val": "Type / LS ID / AdvRtr / Seq", "hex": "00 01 02 01 ...", "desc": "通过三元组唯一标识 LSA，再对比 Seq、Checksum 与 Age 判断新旧。" }
-        ],
-        "vrp5": [
-          "# 查看本地链路状态数据库摘要",
-          "display ospf lsdb"
-        ],
-        "vrp8": [
-          "# 查看本地链路状态数据库摘要",
-          "display ospf lsdb"
-        ]
-      },
-      {
-        "short": "5 LSR/LSU/Ack",
-        "title": "5. LSR→LSU→LSAck 同步完成 (Full)",
-        "status": "Full · LSDB 双向一致",
-        "dirLabel": "R2 ⟶ R1 (LSU 完整 LSA)",
-        "fromIdx": 2,
-        "toIdx": 0,
-        "plane": "return",
-        "actionPop": "FULL ✓",
-        "hex": "02 04 00 68 · Type=3→4→5",
-        "wire": "OSPF Type=3 LSR(12B×N) → Type=4 LSU(完整 LSA) → Type=5 LSAck(20B×N Header) · 进入 Full",
-        "tfIn": "LSR(12B) 请求缺失 LSA 条目",
-        "tfOp": "LSU 泛洪 + LSAck 确认",
-        "tfOut": "LSDB 完全同步，触发 SPF 计算最优路由",
-        "segments": [
-          { "label": "LSR", "layer": "l3" },
-          { "label": "LSU LSA", "layer": "proto" },
-          { "label": "ACK", "layer": "l4" }
-        ],
-        "fields": [
-          { "layer": "OSPF Type=3", "cls": "l3", "len": "12B×N", "name": "LSR 请求", "val": "Type + LS ID + AdvRtr", "hex": "02 03 ...", "desc": "向邻居精准索取缺失或版本落后的 LSA 完整实体。" },
-          { "layer": "OSPF Type=4", "cls": "proto", "len": "可变", "name": "LSU 更新", "val": "完整 LSA 实体", "hex": "02 04 ...", "desc": "承载完整拓扑链路状态，是实际同步 LSDB 的报文。" },
-          { "layer": "OSPF Type=5", "cls": "l4", "len": "20B×N", "name": "LSAck 确认", "val": "显式头部确认", "hex": "02 05 ...", "desc": "回传 LSA Header 确认可靠接收；请求列表清空后进入 Full。" }
-        ],
-        "vrp5": [
-          "# 验证邻居已稳定进入 Full 状态并生成路由",
-          "display ospf peer brief",
-          "display ospf routing"
-        ],
-        "vrp8": [
-          "# 验证邻居状态与 SPF 计算路由表",
-          "display ospf peer brief",
-          "display ospf routing"
-        ]
-      }
+      {"short":"1 Hello Init","title":"1. R1 组播 Hello 发起发现 (Init)","status":"Init · 组播 224.0.0.5 寻邻","dirLabel":"R1 ⟶ R2 (组播)","fromIdx":0,"toIdx":2,"plane":"forward","actionPop":"INIT","hex":"02 01 00 2C 01 01 01 01 · Nei=[]","wire":"IPv4(10.0.12.1 → 224.0.0.5, Proto=89, TTL=1) | OSPF Hello(Mask=/24, Hello=10, Dead=40, Opt=E, Neighbor=[])","tfIn":"RID 1.1.1.1 · Area 0.0.0.0 · Mask /24","tfOp":"Hello 参数比对","tfOut":"Area / 掩码 / 计时器 / 认证一致 → 录入邻居表","segments":[{"label":"01:00:5E","layer":"l2"},{"label":"224.0.0.5","layer":"l3"},{"label":"HELLO","layer":"proto"}],"fields":[{"layer":"L3 IPv4","cls":"l3","len":"20B","name":"Dst / Proto / TTL","val":"224.0.0.5 · P=89 · TTL=1","hex":"E0 00 00 05 · 59 · 01","desc":"AllSPFRouters 组播地址，TTL=1 限制仅直连传播，直接承载于 IPv4 之上（协议号 89）。"},{"layer":"OSPF 头","cls":"proto","len":"24B","name":"Ver / Type / RID","val":"v2 · Type=1 · 1.1.1.1","hex":"02 01 · 01 01 01 01","desc":"公共头部固定 24 字节，Type=1 表示 Hello 报文。"},{"layer":"OSPF Hello","cls":"proto","len":"10B","name":"Mask / 计时器","val":"/24 · 10s / 40s","hex":"FF FF FF 00 · 00 0A","desc":"MA 网络掩码、Hello/Dead 间隔、Options 能力位及认证必须完全一致。"}],"vrp5":["# 查看接口 OSPF 区域、网络类型与计时器","display ospf interface GigabitEthernet0/0/0"],"vrp8":["# 查看 VRP 8 接口 OSPF 参数摘要","display ospf interface GE1/0/0"]},
+      {"short":"2 Hello 2-Way","title":"2. R2 回应携带 R1 RID (2-Way)","status":"2-Way · 双向通信确认","dirLabel":"R2 ⟶ R1 (组播)","fromIdx":2,"toIdx":0,"plane":"return","actionPop":"2-WAY","hex":"02 01 00 30 02 02 02 02 · Nei=[1.1.1.1]","wire":"IPv4(10.0.12.2 → 224.0.0.5, Proto=89) | OSPF Hello(RID=2.2.2.2, Pri=1, Neighbor=[1.1.1.1])","tfIn":"RID 2.2.2.2 · Neighbor=[1.1.1.1]","tfOp":"发现自身 RID","tfOut":"进入 2-Way 稳定邻居态，MA 网段选举 DR/BDR","segments":[{"label":"01:00:5E","layer":"l2"},{"label":"224.0.0.5","layer":"l3"},{"label":"NEI:1.1.1.1","layer":"proto"}],"fields":[{"layer":"OSPF 头","cls":"proto","len":"4B","name":"Router ID","val":"2.2.2.2 (更高)","hex":"02 02 02 02","desc":"R2 的 Router ID 更大，后续在 ExStart 阶段当选 Master 控制序列号。"},{"layer":"OSPF Hello","cls":"proto","len":"4B","name":"Active Neighbor","val":"[1.1.1.1]","hex":"01 01 01 01","desc":"R1 在收到的 Hello 中看见自身 RID，确认链路双向可达。"}],"vrp5":["# 查看 OSPF 邻居概要表","display ospf peer brief"],"vrp8":["# 查看 OSPF 邻居概要表","display ospf peer brief"]},
+      {"short":"3 空DD MTU","title":"3. 空 DD 主从协商与 MTU 核验 (ExStart)","status":"ExStart · R2 胜出 Master","faultStatus":"DROP · MTU 1500 ≠ 1400 卡死 ExStart","dirLabel":"R2 ⟶ 核验门 ⟶ R1","fromIdx":2,"toIdx":1,"plane":"return","actionPop":"MTU OK","hex":"02 02 00 20 05 DC 07 · MTU=1500 I|M|MS","wire":"IPv4(10.0.12.2 → 10.0.12.1, Proto=89) | OSPF DD(MTU=1500, Flags=I|M|MS, Seq=Init, LSAs=0)","faultWire":"DROP @ R1 GE0/0/0 | OSPF DD(Peer MTU=1500 ≠ Local MTU=1400) | 持续重传卡死 ExStart","tfIn":"R2 空 DD · Interface MTU=1500 (0x05DC) · I|M|MS","tfOp":"ospf mtu-enable 核验","tfFaultOp":"MTU 1500 ≠ 1400 丢弃","tfOut":"校验通过 · R2 当选 Master 并确定初始 Seq","tfFaultOut":"丢弃对方 DD 并不断重传，停滞于 ExStart","segments":[{"label":"ETH","layer":"l2"},{"label":".12.2→.1","layer":"l3"},{"label":"DD MTU:1500","layer":"proto"}],"fields":[{"layer":"OSPF DD","cls":"proto","len":"2B","name":"Interface MTU","val":"1500 字节 (0x05DC)","faultVal":"1500 ≠ 1400 (不匹配)","hex":"05 DC","faultHex":"05 DC ≠ 05 78","fault":true,"desc":"华为设备默认在 DD 中填 0 不检查；配置 ospf mtu-enable 后填充实际接口 MTU 并严格比对。","faultDesc":"两端开启了 ospf mtu-enable 且 MTU 不一致（1500 vs 1400），收到更大 MTU 的 DD 被丢弃导致卡在 ExStart。"},{"layer":"OSPF DD","cls":"proto","len":"1B","name":"Flags (I|M|MS)","val":"0x07 (1|1|1)","hex":"07","desc":"I=1 首个 DD、M=1 后续仍有摘要、MS=1 宣称自己为 Master。"},{"layer":"OSPF DD","cls":"proto","len":"4B","name":"DD Sequence","val":"Init (随机数)","hex":"00 00 1A 2B","desc":"主从确定后由 Master 主导序列号递增实现隐式确认。"}],"vrp5":["# 查看 OSPF 邻居主从角色与详细协商状态","display ospf peer","# 核查 MTU mismatch 等错包统计","display ospf error"],"vrp8":["# 查看 OSPF 邻居主从角色与详细状态","display ospf peer","# 核查 MTU mismatch 等错包统计","display ospf error"],"faultVrp":["# 核查错包统计确认是否属于 MTU 不匹配","display ospf error","# 进入 R1 面向 R2 的互联接口视图","interface GigabitEthernet0/0/0"," # 统一接口 IP MTU 为 1500 字节（VRP 8 需追加 commit）"," mtu 1500"]},
+      {"short":"4 DD 摘要","title":"4. 携带 LSA Header 交换目录 (Exchange)","status":"Exchange · 互换 LSDB 目录","dirLabel":"R1 ⟶ R2 (跟随 Master Seq)","fromIdx":0,"toIdx":2,"plane":"forward","actionPop":"EXCHANGE","hex":"02 02 00 5C 05 DC 02 · I:0 M:1 MS:0","wire":"IPv4(10.0.12.1 → 10.0.12.2, Proto=89) | OSPF DD(Flags=I:0 M:1 MS:0, Seq=Master, LSA Headers=20B×N)","tfIn":"Slave R1 置 MS=0 · 复用 R2 Seq","tfOp":"LSDB 摘要比对","tfOut":"筛选本地缺失或更旧的 LSA 写入请求列表","segments":[{"label":"ETH","layer":"l2"},{"label":"P=89","layer":"l3"},{"label":"DD HDR×N","layer":"proto"}],"fields":[{"layer":"OSPF DD","cls":"proto","len":"1B","name":"Flags (I|M|MS)","val":"0x02 (0|1|0)","hex":"02","desc":"R1 确认为 Slave（MS=0），仅携带 20 字节 LSA 头部目录以节省链路带宽。"},{"layer":"OSPF LSA","cls":"proto","len":"20B×N","name":"LSA Headers","val":"Type / LS ID / AdvRtr / Seq","hex":"00 01 02 01 ...","desc":"通过三元组唯一标识 LSA，再对比 Seq、Checksum 与 Age 判断新旧。"}],"vrp5":["# 查看本地链路状态数据库（LSDB）摘要","display ospf lsdb"],"vrp8":["# 查看本地链路状态数据库（LSDB）摘要","display ospf lsdb"]},
+      {"short":"5 LSR/LSU/Ack","title":"5. LSR→LSU→LSAck 同步完成 (Full)","status":"Full · LSDB 双向一致","dirLabel":"R2 ⟶ R1 (LSU 完整 LSA)","fromIdx":2,"toIdx":0,"plane":"return","actionPop":"FULL ✓","hex":"02 04 00 68 · Type=3→4→5","wire":"OSPF Type=3 LSR(12B×N) → Type=4 LSU(完整 LSA) → Type=5 LSAck(20B×N Header) · 进入 Full","tfIn":"LSR(12B) 请求缺失 LSA 条目","tfOp":"LSU 泛洪 + LSAck 确认","tfOut":"LSDB 完全同步，触发 SPF 计算最优路由","segments":[{"label":"LSR","layer":"l3"},{"label":"LSU LSA","layer":"proto"},{"label":"ACK","layer":"l4"}],"fields":[{"layer":"OSPF Type=3","cls":"l3","len":"12B×N","name":"LSR 请求","val":"Type + LS ID + AdvRtr","hex":"02 03 ...","desc":"向邻居精准索取缺失或版本落后的 LSA 完整实体。"},{"layer":"OSPF Type=4","cls":"proto","len":"可变","name":"LSU 更新","val":"完整 LSA 实体","hex":"02 04 ...","desc":"承载完整拓扑链路状态，是实际同步 LSDB 的报文。"},{"layer":"OSPF Type=5","cls":"l4","len":"20B×N","name":"LSAck 确认","val":"显式头部确认","hex":"02 05 ...","desc":"回传 LSA Header 确认可靠接收；请求列表清空后进入 Full。"}],"vrp5":["# 验证邻居已稳定进入 Full 状态","display ospf peer brief","# 验证 SPF 计算生成的 OSPF 路由表","display ospf routing"],"vrp8":["# 验证邻居已稳定进入 Full 状态","display ospf peer brief","# 验证 SPF 计算生成的 OSPF 路由表","display ospf routing"]}
     ]
   },
   "mpls": {
@@ -438,225 +50,79 @@
     "faultStep": 3,
     "fullPosterUrl": "/posters/packet-dataflow-poster.html",
     "flowchartPosterUrl": "/posters/datacom-knowledge-poster.html",
-    "nodes": [
-      { "id": "ce1", "role": "CE1", "label": "站点 A", "sub": "192.168.1.0/24", "badge": "纯私网无标签", "faultBadge": "业务中断", "color": "#94a3b8", "focusStep": 0 },
-      { "id": "pe1", "role": "PE1", "label": "边缘 PE1", "sub": "RD 65000:1 · ERT 1:1", "badge": "L:1025 · POP", "faultBadge": "正常发出 1:1", "color": "#38bdf8", "focusStep": 1 },
-      { "id": "p", "role": "CORE", "label": "P 骨干核心", "sub": "无私网路由表", "badge": "PHP 弹 2048", "faultBadge": "无业务流量", "color": "#f59e0b", "focusStep": 4 },
-      { "id": "pe2", "role": "PE2", "label": "远端 PE2", "sub": "VRF: VPN_A", "badge": "IRT 1:1 ✓ PUSH", "faultBadge": "IRT 1:2 ✗ 拒收", "color": "#10b981", "focusStep": 3 }
-    ],
+    "nodes": [{"id":"ce1","role":"CE1","label":"站点 A","sub":"192.168.1.0/24","badge":"纯私网无标签","faultBadge":"业务中断","color":"#94a3b8","focusStep":0},{"id":"pe1","role":"PE1","label":"边缘 PE1","sub":"RD 65000:1 · ERT 1:1","badge":"L:1025 · POP","faultBadge":"正常发出 1:1","color":"#38bdf8","focusStep":1},{"id":"p","role":"CORE","label":"P 骨干核心","sub":"无私网路由表","badge":"PHP 弹 2048","faultBadge":"无业务流量","color":"#f59e0b","focusStep":4},{"id":"pe2","role":"PE2","label":"远端 PE2","sub":"VRF: VPN_A","badge":"IRT 1:1 ✓ PUSH","faultBadge":"IRT 1:2 ✗ 拒收","color":"#10b981","focusStep":3}],
     "steps": [
-      {
-        "short": "1 私网引入",
-        "title": "1. 控制面：CE1 通告私网路由至 PE1",
-        "status": "控制面 · CE1 → PE1 私网路由",
-        "dirLabel": "CE1 ⟶ PE1 (控制面)",
-        "fromIdx": 0,
-        "toIdx": 1,
-        "plane": "ctrl",
-        "actionPop": "VRF VPN_A",
-        "hex": "C0 A8 01 00 / 18 · NextHop=CE1",
-        "wire": "PE-CE 私网路由 | Interface 绑定 VPN_A | Prefix=192.168.1.0/24 | NextHop=CE1",
-        "tfIn": "CE1 纯 IPv4 前缀 192.168.1.0/24",
-        "tfOp": "绑定 VRF VPN_A",
-        "tfOut": "写入 PE1 独立 VPN_A 路由表，与公网隔离",
-        "segments": [
-          { "label": "IPv4", "layer": "l3" },
-          { "label": "192.168.1/24", "layer": "proto" }
-        ],
-        "fields": [
-          { "layer": "私网路由", "cls": "proto", "len": "4B", "name": "Prefix / Mask", "val": "192.168.1.0/24", "hex": "C0 A8 01 00", "desc": "客户站点 A 私网网段，允许不同租户地址空间重叠。" },
-          { "layer": "PE1 实例", "cls": "l3", "len": "本地", "name": "VPN-Instance", "val": "VPN_A", "hex": "--", "desc": "接口绑定 ip binding vpn-instance VPN_A 实现转发表逻辑隔离。" }
-        ],
-        "vrp5": [
-          "# 查看 PE1 实例 VPN_A 是否已学到站点 A 路由",
-          "display ip routing-table vpn-instance VPN_A"
-        ],
-        "vrp8": [
-          "# 查看 PE1 实例 VPN_A 路由表",
-          "display ip routing-table vpn-instance VPN_A"
-        ]
-      },
-      {
-        "short": "2 VPNv4 封装",
-        "title": "2. 控制面：PE1 注入 RD / Export RT 与内层标签",
-        "status": "控制面 · 生成 VPNv4 NLRI",
-        "dirLabel": "PE1 ⟶ P (MP-BGP 穿透)",
-        "fromIdx": 1,
-        "toIdx": 2,
-        "plane": "ctrl",
-        "actionPop": "+RD +1025",
-        "hex": "00 40 11 | 65000:1 | ERT 1:1",
-        "wire": "VPNv4 NLRI(Label=1025, RD=65000:1, Prefix=192.168.1.0/24) | Ext-Community(Export RT=1:1)",
-        "tfIn": "32bit IPv4 (192.168.1.0/24)",
-        "tfOp": "+64bit RD +24bit Lab",
-        "tfOut": "96bit VPNv4 + 标签 1025 + Export RT 1:1",
-        "segments": [
-          { "label": "1025", "layer": "mpls" },
-          { "label": "RD 65000:1", "layer": "l4" }
-        ],
-        "fields": [
-          { "layer": "MPLS 内层", "cls": "mpls", "len": "3B", "name": "Private Label", "val": "1025 (PE1 分配)", "hex": "00 40 11", "desc": "MP-BGP 为该私网路由分配的内层标签，供反向数据面定位 VPN_A。" },
-          { "layer": "BGP NLRI", "cls": "l4", "len": "8B", "name": "RD (区分符)", "val": "65000:1", "hex": "00 00 FD E8 00 00 00 01", "desc": "与 IPv4 前缀拼接成 96bit 全局唯一 VPNv4 地址。" },
-          { "layer": "BGP 扩展团体", "cls": "proto", "len": "8B", "name": "Export RT", "val": "1:1", "hex": "00 02 00 01 00 00 00 01", "desc": "出向染色属性，控制远端哪些 VPN 实例能够接收该路由。" }
-        ],
-        "vrp5": [
-          "# 查看 PE1 发布的 VPNv4 路由、私网标签与 ERT",
-          "display bgp vpnv4 all routing-table 192.168.1.0 verbose"
-        ],
-        "vrp8": [
-          "# 查看 PE1 发布的 VPNv4 路由详情",
-          "display bgp vpnv4 all routing-table 192.168.1.0 verbose"
-        ]
-      },
-      {
-        "short": "3 MP-BGP 传递",
-        "title": "3. 控制面：MP-BGP Update 穿越 P 抵达 PE2",
-        "status": "控制面 · TCP 179 透传 VPNv4",
-        "dirLabel": "P (透传) ⟶ PE2",
-        "fromIdx": 2,
-        "toIdx": 3,
-        "plane": "ctrl",
-        "actionPop": "TCP 179",
-        "hex": "00 01 80 · AFI=1 SAFI=128",
-        "wire": "IPv4(PE1 Lo0 → PE2 Lo0) | TCP(179) | BGP Update(MP_REACH_NLRI: AFI=1, SAFI=128, NH=PE1 Lo0)",
-        "tfIn": "MP-BGP 封装在公网 IPv4 / TCP 179 内",
-        "tfOp": "P 设备透明转发",
-        "tfOut": "骨干 P 设备无需运行 BGP 私网地址族",
-        "segments": [
-          { "label": "BGP", "layer": "l4" },
-          { "label": "1025", "layer": "mpls" },
-          { "label": "ERT 1:1", "layer": "proto" }
-        ],
-        "fields": [
-          { "layer": "L4 TCP", "cls": "l4", "len": "20B", "name": "MP-IBGP 会话", "val": "PE1 Lo0 ↔ PE2 Lo0 (179)", "hex": "00 B3", "desc": "基于 32 位 Loopback0 建邻，保证 LDP 隧道精确迭代。" },
-          { "layer": "BGP 属性", "cls": "proto", "len": "3B", "name": "AFI / SAFI", "val": "1 / 128 (VPNv4)", "hex": "00 01 80", "desc": "标识携带 VPNv4 扩展前缀与下一跳 PE1 Loopback0。" }
-        ],
-        "vrp5": [
-          "# 核查 MP-IBGP VPNv4 对等体状态",
-          "display bgp vpnv4 all peer"
-        ],
-        "vrp8": [
-          "# 核查 MP-IBGP VPNv4 对等体状态",
-          "display bgp vpnv4 all peer"
-        ]
-      },
-      {
-        "short": "4 RT核验·PUSH",
-        "title": "4. PE2 核验 RT 并压入双层标签转发 (数据面)",
-        "status": "数据面 · PE2 PUSH 2048 + 1025",
-        "faultStatus": "DROP · ERT 1:1 ∩ IRT 1:2 = ∅，转发中断",
-        "dirLabel": "PE2 ⟶ P (反向数据面)",
-        "fromIdx": 3,
-        "toIdx": 2,
-        "plane": "data",
-        "actionPop": "PUSH 2048+1025",
-        "hex": "88 47 | 00 80 00 FF | 00 40 11 40",
-        "wire": "Eth(0x8847) | MPLS Outer(2048, S=0, TTL=255) | MPLS Inner(1025, S=1, TTL=64) | Private IPv4(→ 192.168.1.x)",
-        "faultWire": "DROP @ PE2 | Check(ERT 1:1 ∩ IRT 1:2) = ∅ | 拒绝导入 VPN_A，数据面无隧道转发表",
-        "tfIn": "核验 ERT 1:1 ∩ IRT 1:1 ✓ → 迭代 LSP 2048",
-        "tfOp": "PUSH 双层标签",
-        "tfFaultOp": "RT 不匹配拒收",
-        "tfOut": "[0x8847] [Outer 2048 S=0] [Inner 1025 S=1] [IPv4]",
-        "tfFaultOut": "VPN_A 路由表缺失 192.168.1.0/24，转发黑洞",
-        "segments": [
-          { "label": "2048", "layer": "mpls" },
-          { "label": "1025", "layer": "mpls" },
-          { "label": "IPv4", "layer": "l3" }
-        ],
-        "fields": [
-          {
-            "layer": "RT 策略核验", "cls": "proto", "len": "8B", "name": "ERT ∩ IRT",
-            "val": "1:1 ∩ 1:1 (匹配)", "faultVal": "ERT 1:1 ∩ IRT 1:2 = ∅",
-            "hex": "00 01 == 00 01", "faultHex": "00 01 ≠ 00 02", "fault": true,
-            "desc": "PE1 发出的 Export RT 与 PE2 本地的 Import RT 有交集，成功导入 VPN_A 并迭代 LDP 隧道。",
-            "faultDesc": "PE2 的 vpn-target import-extcommunity 错配为 1:2，与 ERT 1:1 无交集，VPNv4 路由被丢弃。"
-          },
-          { "layer": "MPLS 外层", "cls": "mpls", "len": "4B", "name": "Outer LSP Label", "val": "2048 · S=0 · TTL=255", "hex": "00 80 00 FF", "desc": "公网 LDP 隧道标签，S=0 表示非栈底，引导报文穿越 P 核心网。" },
-          { "layer": "MPLS 内层", "cls": "mpls", "len": "4B", "name": "Inner VPN Label", "val": "1025 · S=1 · TTL=64", "hex": "00 40 11 40", "desc": "MP-BGP 分配的私网标签，S=1 标记栈底。" },
-          { "layer": "L2 以太网", "cls": "l2", "len": "2B", "name": "EtherType", "val": "0x8847 (MPLS 单播)", "hex": "88 47", "desc": "标明以太网帧内紧跟 MPLS 标签栈而非纯 IPv4（0x0800）。" }
-        ],
-        "vrp5": [
-          "# 查看 PE2 实例 VPN_A 的 BGP 路由优选状态",
-          "display bgp vpnv4 vpn-instance VPN_A routing-table",
-          "# 核查公网 LDP LSP 隧道",
-          "display mpls lsp"
-        ],
-        "vrp8": [
-          "# 查看 PE2 实例 VPN_A 路由与隧道迭代",
-          "display bgp vpnv4 vpn-instance VPN_A routing-table",
-          "display mpls lsp"
-        ],
-        "faultVrp": [
-          "# 检查 VPN_A 实例的 Export / Import RT",
-          "display ip vpn-instance verbose VPN_A",
-          "# 在 PE2 补齐正确的入向 vpn-target（VRP 8 追加 commit）",
-          "ip vpn-instance VPN_A",
-          " ipv4-family",
-          "  vpn-target 1:1 import-extcommunity"
-        ]
-      },
-      {
-        "short": "5 PHP 弹外层",
-        "title": "5. 数据面：P 设备 PHP 弹出外层公网标签",
-        "status": "数据面 · P 弹出外层 2048",
-        "dirLabel": "P 核心 ⟶ PE1 (单层标签)",
-        "fromIdx": 2,
-        "toIdx": 1,
-        "plane": "data",
-        "actionPop": "−2048 PHP",
-        "hex": "88 47 | 00 40 11 40 | 45 00",
-        "wire": "Eth(0x8847) | MPLS Inner(1025, S=1, TTL=64) | Private IPv4(→ 192.168.1.x)",
-        "tfIn": "[Outer 2048 S=0] [Inner 1025 S=1] [IPv4]",
-        "tfOp": "PHP 弹出 2048 (Imp-Null 3)",
-        "tfOut": "[Inner 1025 S=1] [Private IPv4] 直抵 PE1",
-        "segments": [
-          { "label": "1025*", "layer": "mpls" },
-          { "label": "IPv4", "layer": "l3" }
-        ],
-        "fields": [
-          { "layer": "MPLS 外层", "cls": "mpls", "len": "已弹出", "name": "PHP (Imp-Null=3)", "val": "2048 → POP", "hex": "ACTION: POP", "desc": "次末跳弹出：P 查 LFIB 见出标签为隐式空标签 3，提前剥离外层 2048，减少 PE1 查表开销。" },
-          { "layer": "MPLS 内层", "cls": "mpls", "len": "4B", "name": "Inner VPN Label", "val": "1025 · S=1 (栈底)", "hex": "00 40 11 40", "desc": "P 设备不感知内层标签与私网 IP，直接转发给 PE1。" }
-        ],
-        "vrp5": [
-          "# 在 P 设备核对公网 LSP 标签动作",
-          "display mpls lsp verbose"
-        ],
-        "vrp8": [
-          "# 在 P 设备核对公网 LSP 标签动作",
-          "display mpls lsp verbose"
-        ]
-      },
-      {
-        "short": "6 POP 交付",
-        "title": "6. 数据面：PE1 弹出内层标签交付 CE1",
-        "status": "数据面 · POP 1025 交付站点 A",
-        "dirLabel": "PE1 ⟶ CE1 (纯私网 IPv4)",
-        "fromIdx": 1,
-        "toIdx": 0,
-        "plane": "data",
-        "actionPop": "−1025 POP",
-        "hex": "08 00 | 45 00 ... C0 A8 01 0A",
-        "wire": "Eth(0x0800) | Private IPv4(→ 192.168.1.x)",
-        "tfIn": "[0x8847] [Inner 1025 S=1] [Private IPv4]",
-        "tfOp": "POP 1025 · 查 VPN_A",
-        "tfOut": "[0x0800] [Private IPv4 → 192.168.1.x]",
-        "segments": [
-          { "label": "0x0800", "layer": "l2" },
-          { "label": "IPv4", "layer": "l3" }
-        ],
-        "fields": [
-          { "layer": "MPLS 内层", "cls": "mpls", "len": "已弹出", "name": "Inner Label 1025", "val": "POP → VPN_A", "hex": "ACTION: POP", "desc": "PE1 剥离内层私网标签 1025，直接定位到 VPN_A 实例出接口。" },
-          { "layer": "L2 以太网", "cls": "l2", "len": "2B", "name": "EtherType 还原", "val": "0x8847 → 0x0800", "hex": "08 00", "desc": "CE1 收到标准纯 IPv4 帧，对骨干 MPLS 隧道完全透明。" }
-        ],
-        "vrp5": [
-          "# 从 PE2 指定 VPN_A 实例测试到站点 A 的连通性",
-          "ping -vpn-instance VPN_A 192.168.1.1"
-        ],
-        "vrp8": [
-          "# 从 PE2 指定 VPN_A 实例测试到站点 A 的连通性",
-          "ping -vpn-instance VPN_A 192.168.1.1"
-        ]
-      }
+      {"short":"1 私网引入","title":"1. 控制面：CE1 通告私网路由至 PE1","status":"控制面 · CE1 → PE1 私网路由","dirLabel":"CE1 ⟶ PE1 (控制面)","fromIdx":0,"toIdx":1,"plane":"ctrl","actionPop":"VRF VPN_A","hex":"C0 A8 01 00 / 18 · NextHop=CE1","wire":"PE-CE 私网路由 | Interface 绑定 VPN_A | Prefix=192.168.1.0/24 | NextHop=CE1","tfIn":"CE1 纯 IPv4 前缀 192.168.1.0/24","tfOp":"绑定 VRF VPN_A","tfOut":"写入 PE1 独立 VPN_A 路由表，与公网隔离","segments":[{"label":"IPv4","layer":"l3"},{"label":"192.168.1/24","layer":"proto"}],"fields":[{"layer":"私网路由","cls":"proto","len":"4B","name":"Prefix / Mask","val":"192.168.1.0/24","hex":"C0 A8 01 00","desc":"客户站点 A 私网网段，允许不同租户地址空间重叠。"},{"layer":"PE1 实例","cls":"l3","len":"本地","name":"VPN-Instance","val":"VPN_A","hex":"--","desc":"接口绑定 ip binding vpn-instance VPN_A 实现转发表逻辑隔离。"}],"vrp5":["# 查看 PE1 实例 VPN_A 是否已学到站点 A 路由","display ip routing-table vpn-instance VPN_A"],"vrp8":["# 查看 PE1 实例 VPN_A 路由表","display ip routing-table vpn-instance VPN_A"]},
+      {"short":"2 VPNv4 封装","title":"2. 控制面：PE1 注入 RD / Export RT 与内层标签","status":"控制面 · 生成 VPNv4 NLRI","dirLabel":"PE1 ⟶ P (MP-BGP 穿透)","fromIdx":1,"toIdx":2,"plane":"ctrl","actionPop":"+RD +1025","hex":"00 40 11 | 65000:1 | ERT 1:1","wire":"VPNv4 NLRI(Label=1025, RD=65000:1, Prefix=192.168.1.0/24) | Ext-Community(Export RT=1:1)","tfIn":"32bit IPv4 (192.168.1.0/24)","tfOp":"+64bit RD +24bit Lab","tfOut":"96bit VPNv4 + 标签 1025 + Export RT 1:1","segments":[{"label":"1025","layer":"mpls"},{"label":"RD 65000:1","layer":"l4"}],"fields":[{"layer":"MPLS 内层","cls":"mpls","len":"3B","name":"Private Label","val":"1025 (PE1 分配)","hex":"00 40 11","desc":"MP-BGP 为该私网路由分配的内层标签，供反向数据面定位 VPN_A。"},{"layer":"BGP NLRI","cls":"l4","len":"8B","name":"RD (区分符)","val":"65000:1","hex":"00 00 FD E8 00 00 00 01","desc":"与 IPv4 前缀拼接成 96bit 全局唯一 VPNv4 地址。"},{"layer":"BGP 扩展团体","cls":"proto","len":"8B","name":"Export RT","val":"1:1","hex":"00 02 00 01 00 00 00 01","desc":"出向染色属性，控制远端哪些 VPN 实例能够接收该路由。"}],"vrp5":["# 查看 PE1 发布的 VPNv4 路由、私网标签与 ERT","display bgp vpnv4 all routing-table 192.168.1.0 verbose"],"vrp8":["# 查看 PE1 发布的 VPNv4 路由详情","display bgp vpnv4 all routing-table 192.168.1.0 verbose"]},
+      {"short":"3 MP-BGP 传递","title":"3. 控制面：MP-BGP Update 穿越 P 抵达 PE2","status":"控制面 · TCP 179 透传 VPNv4","dirLabel":"P (透传) ⟶ PE2","fromIdx":2,"toIdx":3,"plane":"ctrl","actionPop":"TCP 179","hex":"00 01 80 · AFI=1 SAFI=128","wire":"IPv4(PE1 Lo0 → PE2 Lo0) | TCP(179) | BGP Update(MP_REACH_NLRI: AFI=1, SAFI=128, NH=PE1 Lo0)","tfIn":"MP-BGP 封装在公网 IPv4 / TCP 179 内","tfOp":"P 设备透明转发","tfOut":"骨干 P 设备无需运行 BGP 私网地址族","segments":[{"label":"BGP","layer":"l4"},{"label":"1025","layer":"mpls"},{"label":"ERT 1:1","layer":"proto"}],"fields":[{"layer":"L4 TCP","cls":"l4","len":"20B","name":"MP-IBGP 会话","val":"PE1 Lo0 ↔ PE2 Lo0 (179)","hex":"00 B3","desc":"基于 32 位 Loopback0 建邻，保证 LDP 隧道精确迭代。"},{"layer":"BGP 属性","cls":"proto","len":"3B","name":"AFI / SAFI","val":"1 / 128 (VPNv4)","hex":"00 01 80","desc":"标识携带 VPNv4 扩展前缀与下一跳 PE1 Loopback0。"}],"vrp5":["# 核查 MP-IBGP VPNv4 对等体会话状态","display bgp vpnv4 all peer"],"vrp8":["# 核查 MP-IBGP VPNv4 对等体会话状态","display bgp vpnv4 all peer"]},
+      {"short":"4 RT核验·PUSH","title":"4. PE2 核验 RT 并压入双层标签转发 (数据面)","status":"数据面 · PE2 PUSH 2048 + 1025","faultStatus":"DROP · ERT 1:1 ∩ IRT 1:2 = ∅，转发中断","dirLabel":"PE2 ⟶ P (反向数据面)","fromIdx":3,"toIdx":2,"plane":"data","actionPop":"PUSH 2048+1025","hex":"88 47 | 00 80 00 FF | 00 40 11 40","wire":"Eth(0x8847) | MPLS Outer(2048, S=0, TTL=255) | MPLS Inner(1025, S=1, TTL=64) | Private IPv4(→ 192.168.1.x)","faultWire":"DROP @ PE2 | Check(ERT 1:1 ∩ IRT 1:2) = ∅ | 拒绝导入 VPN_A，数据面无隧道转发表","tfIn":"核验 ERT 1:1 ∩ IRT 1:1 ✓ → 迭代 LSP 2048","tfOp":"PUSH 双层标签","tfFaultOp":"RT 不匹配拒收","tfOut":"[0x8847] [Outer 2048 S=0] [Inner 1025 S=1] [IPv4]","tfFaultOut":"VPN_A 路由表缺失 192.168.1.0/24，转发黑洞","segments":[{"label":"2048","layer":"mpls"},{"label":"1025","layer":"mpls"},{"label":"IPv4","layer":"l3"}],"fields":[{"layer":"RT 策略核验","cls":"proto","len":"8B","name":"ERT ∩ IRT","val":"1:1 ∩ 1:1 (匹配)","faultVal":"ERT 1:1 ∩ IRT 1:2 = ∅","hex":"00 01 == 00 01","faultHex":"00 01 ≠ 00 02","fault":true,"desc":"PE1 发出的 Export RT 与 PE2 本地的 Import RT 有交集，成功导入 VPN_A 并迭代 LDP 隧道。","faultDesc":"PE2 的 vpn-target import-extcommunity 错配为 1:2，与 ERT 1:1 无交集，VPNv4 路由被丢弃。"},{"layer":"MPLS 外层","cls":"mpls","len":"4B","name":"Outer LSP Label","val":"2048 · S=0 · TTL=255","hex":"00 80 00 FF","desc":"公网 LDP 隧道标签，S=0 表示非栈底，引导报文穿越 P 核心网。"},{"layer":"MPLS 内层","cls":"mpls","len":"4B","name":"Inner VPN Label","val":"1025 · S=1 · TTL=64","hex":"00 40 11 40","desc":"MP-BGP 分配的私网标签，S=1 标记栈底。"},{"layer":"L2 以太网","cls":"l2","len":"2B","name":"EtherType","val":"0x8847 (MPLS 单播)","hex":"88 47","desc":"标明以太网帧内紧跟 MPLS 标签栈而非纯 IPv4（0x0800）。"}],"vrp5":["# 查看 PE2 实例 VPN_A 的 BGP 路由优选状态","display bgp vpnv4 vpn-instance VPN_A routing-table","# 核查去往 PE1 的公网 LDP LSP 隧道","display mpls lsp"],"vrp8":["# 查看 PE2 实例 VPN_A 的 BGP 路由优选状态","display bgp vpnv4 vpn-instance VPN_A routing-table","# 核查公网 LDP LSP 隧道与迭代标签","display mpls lsp"],"faultVrp":["# 检查 VPN_A 实例的 Export / Import RT 配置","display ip vpn-instance verbose VPN_A","# 进入租户 VPN 实例 VPN_A 视图","ip vpn-instance VPN_A"," # 进入 IPv4 地址族视图"," ipv4-family","  # 补齐入向 Import RT 1:1 匹配 PE1 ERT（VRP 8 需追加 commit）","  vpn-target 1:1 import-extcommunity"]},
+      {"short":"5 PHP 弹外层","title":"5. 数据面：P 设备 PHP 弹出外层公网标签","status":"数据面 · P 弹出外层 2048","dirLabel":"P 核心 ⟶ PE1 (单层标签)","fromIdx":2,"toIdx":1,"plane":"data","actionPop":"−2048 PHP","hex":"88 47 | 00 40 11 40 | 45 00","wire":"Eth(0x8847) | MPLS Inner(1025, S=1, TTL=64) | Private IPv4(→ 192.168.1.x)","tfIn":"[Outer 2048 S=0] [Inner 1025 S=1] [IPv4]","tfOp":"PHP 弹出 2048 (Imp-Null 3)","tfOut":"[Inner 1025 S=1] [Private IPv4] 直抵 PE1","segments":[{"label":"1025*","layer":"mpls"},{"label":"IPv4","layer":"l3"}],"fields":[{"layer":"MPLS 外层","cls":"mpls","len":"已弹出","name":"PHP (Imp-Null=3)","val":"2048 → POP","hex":"ACTION: POP","desc":"次末跳弹出：P 查 LFIB 见出标签为隐式空标签 3，提前剥离外层 2048，减少 PE1 查表开销。"},{"layer":"MPLS 内层","cls":"mpls","len":"4B","name":"Inner VPN Label","val":"1025 · S=1 (栈底)","hex":"00 40 11 40","desc":"P 设备不感知内层标签与私网 IP，直接转发给 PE1。"}],"vrp5":["# 在 P 设备核对公网 LSP 标签动作与 PHP 弹出","display mpls lsp verbose"],"vrp8":["# 在 P 设备核对公网 LSP 标签动作与 PHP 弹出","display mpls lsp verbose"]},
+      {"short":"6 POP 交付","title":"6. 数据面：PE1 弹出内层标签交付 CE1","status":"数据面 · POP 1025 交付站点 A","dirLabel":"PE1 ⟶ CE1 (纯私网 IPv4)","fromIdx":1,"toIdx":0,"plane":"data","actionPop":"−1025 POP","hex":"08 00 | 45 00 ... C0 A8 01 0A","wire":"Eth(0x0800) | Private IPv4(→ 192.168.1.x)","tfIn":"[0x8847] [Inner 1025 S=1] [Private IPv4]","tfOp":"POP 1025 · 查 VPN_A","tfOut":"[0x0800] [Private IPv4 → 192.168.1.x]","segments":[{"label":"0x0800","layer":"l2"},{"label":"IPv4","layer":"l3"}],"fields":[{"layer":"MPLS 内层","cls":"mpls","len":"已弹出","name":"Inner Label 1025","val":"POP → VPN_A","hex":"ACTION: POP","desc":"PE1 剥离内层私网标签 1025，直接定位到 VPN_A 实例出接口。"},{"layer":"L2 以太网","cls":"l2","len":"2B","name":"EtherType 还原","val":"0x8847 → 0x0800","hex":"08 00","desc":"CE1 收到标准纯 IPv4 帧，对骨干 MPLS 隧道完全透明。"}],"vrp5":["# 从 PE2 指定 VPN_A 实例测试到站点 A 的连通性","ping -vpn-instance VPN_A 192.168.1.1"],"vrp8":["# 从 PE2 指定 VPN_A 实例测试到站点 A 的连通性","ping -vpn-instance VPN_A 192.168.1.1"]}
+    ],
+    "ctrlPlaneLabel": "▲ 控制面路由发布 (CE1 → PE1 → P → PE2)",
+    "dataPlaneLabel": "▼ 数据面双标签转发 (PE2 → P → PE1 → CE1)"
+  },
+  "vlan": {
+    "id": "vlan",
+    "level": "HCIA",
+    "title": "VLAN、802.1Q 与 VLANIF 跨网段互通",
+    "rfc": "IEEE 802.1Q",
+    "accent": "#38bdf8",
+    "dualPlane": false,
+    "faultSummary": "Trunk 级联口漏配 port trunk allow-pass vlan 20，SW1 路由后带 VID=20 的 Tagged 帧在 Trunk 链路被静默丢弃，跨网段互通中断。",
+    "faultStep": 1,
+    "fullPosterUrl": "/posters/packet-dataflow-poster.html",
+    "flowchartPosterUrl": "/posters/datacom-knowledge-poster.html",
+    "nodes": [{"id":"pc1","role":"HOST · VLAN 10","label":"PC1 终端","sub":"10.1.10.20/24","badge":"UNTAGGED","faultBadge":"PING 超时","color":"#38bdf8","focusStep":0},{"id":"sw1","role":"CORE · L3 GW","label":"SW1 核心交换机","sub":"Vlanif10 / Vlanif20","badge":"ROUTE 10→20","faultBadge":"VID 20 拦截","color":"#818cf8","focusStep":1},{"id":"sw2","role":"ACCESS · L2","label":"SW2 接入交换机","sub":"Trunk 10,20 · PVID 20","badge":"POP TAG 20","faultBadge":"漏放 VLAN 20","color":"#f59e0b","focusStep":2},{"id":"pc2","role":"HOST · VLAN 20","label":"PC2 终端","sub":"10.1.20.20/24","badge":"UNTAGGED","faultBadge":"无收包","color":"#10b981","focusStep":3}],
+    "steps": [
+      {"short":"1 PC1 发帧","title":"Step 1 · PC1 发出跨网段 Untagged 以太网帧","status":"PC1 判定 10.1.20.20 跨网段 · Dst MAC 填 Vlanif10 发出无标签帧","dirLabel":"PC1 → SW1","fromIdx":0,"toIdx":1,"plane":"forward","actionPop":"UNTAG","hex":"4C 1F CC 10 00 01 54 89 98 A1 00 01 08 00 ... 40 01 ... 0A 01 0A 14 0A 01 14 14","wire":"Eth(PC1 → Vlanif10, 0x0800) | IPv4(10.1.10.20 → 10.1.20.20, TTL=64, Proto=1) | ICMP Echo Req","tfIn":"ICMP Echo Request 载荷（目的 10.1.20.20）","tfOp":"与掩码 /24 相与判异网段，封装网关 Vlanif10 MAC，不插 802.1Q Tag","tfOut":"标准 Untagged 以太网帧送入 SW1 Access 口（PVID=10）","segments":[{"label":"Eth (No Tag)","layer":"l2"},{"label":"IP .10.20→.20.20","layer":"l3"},{"label":"ICMP Req","layer":"proto"}],"fields":[{"layer":"L2 以太网","cls":"l2","len":"6B","name":"Dst MAC","val":"4C1F-CC10-0001 (Vlanif10)","hex":"4C 1F CC 10 00 01","desc":"跨网段访问时目的 MAC 填写本网段默认网关接口 MAC，而非 PC2 MAC。"},{"layer":"L2 以太网","cls":"l2","len":"2B","name":"EtherType","val":"0x0800 (IPv4 · 无 Tag)","hex":"08 00","desc":"终端网卡默认发出不带 802.1Q Tag 的标准以太网帧。"},{"layer":"L3 IPv4","cls":"l3","len":"8B","name":"Src / Dst IP","val":"10.1.10.20 → 10.1.20.20","hex":"0A 01 0A 14 0A 01 14 14","desc":"无 NAT 场景下源、目的 IP 在跨三层路由全程保持不变。"},{"layer":"L3 IPv4","cls":"l3","len":"1B","name":"TTL","val":"64","hex":"40","desc":"初始生存时间 64，经过下一跳 Vlanif 路由后将减 1。"}],"vrp5":["# 进入连接 PC1 的接入物理接口视图","interface GigabitEthernet0/0/1"," # 将接口二层链路类型设为 Access"," port link-type access"," # 将接口划入默认 VLAN 10（PVID=10）"," port default vlan 10"],"vrp8":["# 进入连接 PC1 的接入物理接口视图（VRP 8）","interface GE1/0/1"," # 确保接口处于二层交换模式"," portswitch"," # 将接口链路类型设为 Access"," port link-type access"," # 将接口划入 VLAN 10"," port default vlan 10","# 提交候选配置使其生效","commit"]},
+      {"short":"2 路由·Tag 20","title":"Step 2 · Vlanif10→Vlanif20 路由并贴 802.1Q Tag 20","status":"SW1 查路由重写 MAC 且 TTL=63 · Trunk 携带 VID=20 发出","faultStatus":"⚠ 故障拦截：Trunk 漏放行 VLAN 20，Tagged 帧（VID=20）被丢弃！","dirLabel":"SW1 → SW2","fromIdx":1,"toIdx":2,"plane":"forward","actionPop":"+TAG 20","hex":"54 89 98 B2 00 02 4C 1F CC 20 00 01 81 00 00 14 08 00 ... 3F 01","wire":"Eth(Vlanif20 → PC2) | 802.1Q(0x8100, VID=20) | IPv4(.10.20 → .20.20, TTL=63)","faultWire":"DROP @ Trunk GE0/0/24 — allow-pass 仅含 VLAN 10，未放行 VID=20 (0x0014)","tfIn":"内部 VID=10 帧送入 Vlanif10 拆去原二层头","tfOp":"命中直连 10.1.20.0/24 → Vlanif20，重写 MAC、TTL 64→63，插入 4B 802.1Q Tag (VID=20)","tfFaultOp":"查 Trunk GE0/0/24 允许列表：仅 VLAN 10 通过，VID=20 未命中 → 直接丢弃","tfOut":"1522B 上限的 802.1Q Tagged 帧（TPID=0x8100, VID=20）","tfFaultOut":"报文丢弃（PC2 侧抓包完全无帧抵达）","segments":[{"label":"Eth (New MAC)","layer":"l2"},{"label":"802.1Q VID=20","layer":"mpls"},{"label":"IP TTL=63","layer":"l3"},{"label":"ICMP Req","layer":"proto"}],"fields":[{"layer":"L2 以太网","cls":"l2","len":"12B","name":"New Dst / Src MAC","val":"PC2 ← Vlanif20","hex":"54 89 98 B2 00 02 / 4C 1F CC 20 00 01","desc":"经三层虚接口转发后，源 MAC 变为 Vlanif20，目的 MAC 改为 PC2。"},{"layer":"802.1Q Tag","cls":"mpls","len":"2B","name":"TPID","val":"0x8100 (IEEE 802.1Q)","hex":"81 00","desc":"标识紧随其后的 2 字节为标签控制信息 TCI（PCP+DEI+VID）。"},{"layer":"802.1Q Tag","cls":"mpls","len":"12b","name":"VID (VLAN ID)","val":"20 (放行列表允许)","faultVal":"20 (未在 allow-pass 列表!)","hex":"00 14","faultHex":"00 14 [DROP]","fault":true,"desc":"VID=20 不等于 Trunk PVID (1)，保留 4B Tag 跨级联链路透传。","faultDesc":"Trunk 仅放行 VLAN 10 时，携带 VID=20 的帧在出/入接口即被硬件过滤丢弃。"},{"layer":"L3 IPv4","cls":"l3","len":"1B","name":"TTL","val":"63 (已减 1)","hex":"3F","desc":"经过 Vlanif10 → Vlanif20 路由转发，TTL 严格减 1。"}],"vrp5":["# 进入 SW1 连接 SW2 的 Trunk 级联接口视图","interface GigabitEthernet0/0/24"," # 将接口链路类型配置为 Trunk"," port link-type trunk"," # 放行 VLAN 10 与 VLAN 20 透传跨交换机流量"," port trunk allow-pass vlan 10 20"],"vrp8":["# 进入 SW1 连接 SW2 的 Trunk 级联接口视图（VRP 8）","interface GE1/0/24"," # 将接口链路类型配置为 Trunk"," port link-type trunk"," # 放行 VLAN 10 与 VLAN 20"," port trunk allow-pass vlan 10 20","# 提交候选配置使其生效","commit"],"faultVrp":["# 检查两端所有接口的 PVID 与 Tagged/Untagged 放行列表","display port vlan","# 确认交换机已全局创建 VLAN 10 与 VLAN 20","vlan batch 10 20","# 进入级联 Trunk 接口视图","interface GigabitEthernet0/0/24"," # 补齐漏放行的 VLAN 20（VRP 8 需追加 commit）"," port trunk allow-pass vlan 10 20"]},
+      {"short":"3 剥 Tag 交付","title":"Step 3 · SW2 接入口剥离 VLAN 20 Tag 交付 PC2","status":"SW2 查 VLAN 20 MAC 表命中 GE0/0/2 · Access 出向剥 Tag","dirLabel":"SW2 → PC2","fromIdx":2,"toIdx":3,"plane":"forward","actionPop":"−TAG 20","hex":"54 89 98 B2 00 02 4C 1F CC 20 00 01 08 00 ... 3F 01","wire":"Eth(Vlanif20 → PC2, 0x0800) | IPv4(10.1.10.20 → 10.1.20.20, TTL=63)","tfIn":"802.1Q Tagged 帧（VID=20）","tfOp":"Trunk 放行通过，Access GE0/0/2 出向剥离 4 字节 802.1Q Tag","tfOut":"标准 Untagged 以太网帧（0x0800）","segments":[{"label":"Eth (Untagged)","layer":"l2"},{"label":"IP TTL=63","layer":"l3"},{"label":"ICMP Req","layer":"proto"}],"fields":[{"layer":"L2 以太网","cls":"l2","len":"2B","name":"EtherType","val":"0x0800 (已剥 0x8100)","hex":"08 00","desc":"Access 口出向一律移除 4B 802.1Q 标签，还原终端可识别的标准帧。"},{"layer":"ICMP","cls":"proto","len":"2B","name":"Type / Code","val":"8 / 0 (Echo Request)","hex":"08 00","desc":"PC2 校验目的 MAC 与目的 IP 均匹配本机，准备生成应答报文。"}],"vrp5":["# 查看 VLAN 20 内的动态 MAC 地址学习表","display mac-address vlan 20"],"vrp8":["# 查看 VLAN 20 内的动态 MAC 地址学习表","display mac-address vlan 20"]},
+      {"short":"4 PC2 回包","title":"Step 4 · PC2 返回 ICMP Echo Reply 帧","status":"PC2 以 Vlanif20 为目的 MAC 发送无标签回包","dirLabel":"PC2 → SW2","fromIdx":3,"toIdx":2,"plane":"return","actionPop":"REPLY","hex":"4C 1F CC 20 00 01 54 89 98 B2 00 02 08 00 ... 40 01 ... 00 00","wire":"Eth(PC2 → Vlanif20, 0x0800) | IPv4(10.1.20.20 → 10.1.10.20, TTL=64) | ICMP Reply","tfIn":"ICMP Echo Reply（Type=0, Code=0）","tfOp":"SW2 Access 口 GE0/0/2 接收无标签帧并打内部标签 VID=20","tfOut":"内部带 VID=20 帧送往 Trunk GE0/0/24","segments":[{"label":"Eth (No Tag)","layer":"l2"},{"label":"IP .20.20→.10.20","layer":"l3"},{"label":"ICMP Reply","layer":"proto"}],"fields":[{"layer":"L2 以太网","cls":"l2","len":"6B","name":"Dst MAC","val":"4C1F-CC20-0001 (Vlanif20)","hex":"4C 1F CC 20 00 01","desc":"若 PC2 漏配默认网关 10.1.20.1，去包可达但回包无法发往 SW1。"},{"layer":"ICMP","cls":"proto","len":"2B","name":"Type / Code","val":"0 / 0 (Echo Reply)","hex":"00 00","desc":"表示 PC2 正常响应来自 VLAN 10 的连通性探测。"}],"vrp5":["# 查看交换机已创建的 VLAN 及活动成员端口","display vlan"],"vrp8":["# 查看交换机已创建的 VLAN 及活动成员端口","display vlan"]},
+      {"short":"5 跨网段闭环","title":"Step 5 · 经 Trunk 与 Vlanif 反向路由返回 PC1","status":"Trunk 透传 VID=20 → SW1 路由换 VLAN 10 → 剥 Tag 交付 PC1 ✓","dirLabel":"SW2 → SW1 → PC1","fromIdx":2,"toIdx":0,"plane":"return","actionPop":"PING OK ✓","hex":"54 89 98 A1 00 01 4C 1F CC 10 00 01 08 00 ... 3F 01 ... 00 00","wire":"Eth(Vlanif10 → PC1, 0x0800) | IPv4(10.1.20.20 → 10.1.10.20, TTL=63)","tfIn":"SW2 经 Trunk 带 VID=20 发回 SW1","tfOp":"Vlanif20 → Vlanif10 路由重写 MAC、TTL=63，GE0/0/1 剥离 Tag 10","tfOut":"Untagged ICMP Echo Reply 交付 PC1，跨 VLAN 互通成功","segments":[{"label":"Eth (Untagged)","layer":"l2"},{"label":"IP TTL=63","layer":"l3"},{"label":"ICMP Reply ✓","layer":"proto"}],"fields":[{"layer":"L3 IPv4","cls":"l3","len":"1B","name":"TTL","val":"63 (单跳三层网关)","hex":"3F","desc":"PC1 收到 Reply 显示 TTL=63，直观印证报文穿越了一跳三层网关。"}],"vrp5":["# 核查 Vlanif10 与 Vlanif20 是否均为 up/up","display ip interface brief","# 从网关源地址发起到 PC2 的连通性验证","ping -a 10.1.10.1 10.1.20.20"],"vrp8":["# 核查 Vlanif10 与 Vlanif20 是否均为 up/up","display ip interface brief","# 从网关源地址发起到 PC2 的连通性验证","ping -a 10.1.10.1 10.1.20.20"]}
+    ]
+  },
+  "bgp": {
+    "id": "bgp",
+    "level": "HCIP",
+    "title": "BGP 状态机、Next-Hop 与华为选路",
+    "rfc": "RFC 4271 / 4456",
+    "accent": "#818cf8",
+    "dualPlane": false,
+    "faultSummary": "R2 将 EBGP 路由转发给 IBGP 邻居 R3 时默认不修改 NEXT_HOP（仍为外部互联口 10.0.12.1），R3 迭代下一跳失败，路由缺失 *> 标记无法写入 IP 路由表。",
+    "faultStep": 2,
+    "fullPosterUrl": "/posters/packet-dataflow-poster.html",
+    "flowchartPosterUrl": "/posters/datacom-knowledge-poster.html",
+    "nodes": [{"id":"r1","role":"AS 65100 · EBGP","label":"R1 外部边界","sub":"10.0.12.1 · 10.1.1.0/24","badge":"ORIGIN i","faultBadge":"已通告","color":"#38bdf8","focusStep":0},{"id":"r2","role":"AS 65200 · ASBR","label":"R2 本端边界","sub":"Lo0 10.10.2.2/32","badge":"NH-LOCAL","faultBadge":"缺 NH-LOCAL","color":"#818cf8","focusStep":2},{"id":"r3","role":"AS 65200 · IBGP","label":"R3 内部核心","sub":"Lo0 10.10.3.3/32","badge":"*>i BEST","faultBadge":"无 *> 不可达","color":"#10b981","focusStep":3}],
+    "steps": [
+      {"short":"1 Open 建邻","title":"Step 1 · TCP 179 握手与 BGP Open 参数协商","status":"Open (Ver=4, AS=65100, Hold=180s) → 互发 Keepalive 达 Established","dirLabel":"R1 → R2","fromIdx":0,"toIdx":1,"plane":"forward","actionPop":"TCP 179","hex":"FF FF ... FF 00 1D 01 04 FE 4C 00 B4 0A 0A 01 01 00","wire":"IPv4(10.0.12.1 → 10.0.12.2, Proto=6, TTL=1) | TCP(51200 → 179) | BGP Open(AS=65100)","tfIn":"TCP 三次握手就绪（目的端口 179）","tfOp":"校验 BGP 版本、AS 号、Router ID 唯一性与可选能力，取较小 Hold Time","tfOut":"回发 19B Keepalive 确认，状态跃迁至 Established","segments":[{"label":"IP TTL=1","layer":"l3"},{"label":"TCP →179","layer":"l4"},{"label":"BGP Open","layer":"proto"}],"fields":[{"layer":"L4 TCP","cls":"l4","len":"2B","name":"Dst Port","val":"179 (BGP)","hex":"00 B3","desc":"BGP 复用 TCP 可靠传输，无需像 OSPF 一样自行实现确认重传机制。"},{"layer":"BGP Open","cls":"proto","len":"2B","name":"My AS","val":"65100","hex":"FE 4C","desc":"与对端 peer as-number 不一致时发送 Notification (Bad Peer AS) 断邻。"},{"layer":"BGP Open","cls":"proto","len":"2B","name":"Hold Time","val":"180s (Keepalive=60s)","hex":"00 B4","desc":"协商取双方较小值；若为 0 则永不发送 Keepalive 也不超时。"}],"vrp5":["# 查看 BGP 对等体状态（正常为 Established）","display bgp peer"],"vrp8":["# 查看 BGP 对等体状态（正常为 Established）","display bgp peer"]},
+      {"short":"2 EBGP 通告","title":"Step 2 · R1 发送 EBGP Update 通告 10.1.1.0/24","status":"跨 AS 自动改写 NEXT_HOP=10.0.12.1 并压入 AS_PATH=[65100]","dirLabel":"R1 → R2","fromIdx":0,"toIdx":1,"plane":"forward","actionPop":"+AS 65100","hex":"40 01 01 00 40 02 04 02 01 FE 4C 40 03 04 0A 00 0C 01 18 0A 01 01","wire":"BGP Update(ORIGIN=i, AS_PATH=[65100], NEXT_HOP=10.0.12.1, NLRI=10.1.1.0/24)","tfIn":"R1 本地路由表精确匹配 10.1.1.0/24","tfOp":"封装公认必遵属性 ORIGIN / AS_PATH / NEXT_HOP（跨 EBGP 必改下一跳）","tfOut":"R2 学到直连可达的 EBGP 优选路由 *>","segments":[{"label":"TCP 179","layer":"l4"},{"label":"AS [65100]","layer":"mpls"},{"label":"NH 10.0.12.1","layer":"l3"},{"label":"10.1.1.0/24","layer":"proto"}],"fields":[{"layer":"Attr 1","cls":"proto","len":"1B","name":"ORIGIN","val":"0 (IGP · 显示 i)","hex":"00","desc":"network 宣告生成 i，import-route 引入生成 ?，选路 i > e > ?。"},{"layer":"Attr 2","cls":"mpls","len":"4B","name":"AS_PATH","val":"AS_SEQ [65100]","hex":"02 01 FE 4C","desc":"EBGP 防环核心：收到含自身 AS 号的路由直接丢弃。"},{"layer":"Attr 3","cls":"l3","len":"4B","name":"NEXT_HOP","val":"10.0.12.1","hex":"0A 00 0C 01","desc":"跨 EBGP 通告时自动将下一跳置为本端更新源 IP。"}],"vrp5":["# 进入 BGP AS 65100 进程视图","bgp 65100"," # 进入 IPv4 单播地址族视图"," ipv4-family unicast","  # 精确宣告本地已存在的 10.1.1.0/24 网段","  network 10.1.1.0 255.255.255.0"],"vrp8":["# 进入 BGP AS 65100 进程视图","bgp 65100"," # 进入 IPv4 单播地址族视图"," ipv4-family unicast","  # 精确宣告本地已存在的 10.1.1.0/24 网段","  network 10.1.1.0 255.255.255.0","# 提交候选配置使其生效","commit"]},
+      {"short":"3 IBGP 下一跳","title":"Step 3 · R2 经 IBGP 转发并执行 next-hop-local","status":"R2 改写 NEXT_HOP 为 10.10.2.2，保持 AS_PATH=[65100] 不变","faultStatus":"⚠ 故障拦截：缺 next-hop-local，R3 对 10.0.12.1 迭代失败（无 *>）！","dirLabel":"R2 → R3","fromIdx":1,"toIdx":2,"plane":"forward","actionPop":"NH→10.10.2.2","hex":"40 03 04 0A 0A 02 02 40 05 04 00 00 00 64 18 0A 01 01","wire":"IBGP Update(AS=[65100], LP=100, NEXT_HOP=10.10.2.2, NLRI=10.1.1.0/24)","faultWire":"INVALID @ R3 — NEXT_HOP=10.0.12.1 不可达，BGP 表无 *> 标记，不进 RIB","tfIn":"EBGP 优选路由（NEXT_HOP=10.0.12.1）","tfOp":"命中 next-hop-local 改写为 LoopBack0 10.10.2.2，附加 LOCAL_PREF=100","tfFaultOp":"IBGP 默认透传原 NEXT_HOP=10.0.12.1，R3 无外部互联段路由 → 迭代失败","tfOut":"IBGP Update（NEXT_HOP=10.10.2.2，AS 内 IGP 可达）","tfFaultOut":"路由滞留 BGP 表（无 *>），全局 IP 路由表缺失 10.1.1.0/24","segments":[{"label":"TCP 179","layer":"l4"},{"label":"LP=100","layer":"mpls"},{"label":"NH 10.10.2.2","layer":"l3"},{"label":"10.1.1.0/24","layer":"proto"}],"fields":[{"layer":"Attr 3","cls":"l3","len":"4B","name":"NEXT_HOP","val":"10.10.2.2 (R2 Lo0)","faultVal":"10.0.12.1 (R3 不可达!)","hex":"0A 0A 02 02","faultHex":"0A 00 0C 01 [UNREACH]","fault":true,"desc":"配置 next-hop-local 后，R3 可通过底层 IGP 递归到达 10.10.2.2。","faultDesc":"IBGP 转发 EBGP 路由默认不改下一跳；外部互联段未进 IGP 时 R3 无法优选。"},{"layer":"Attr 5","cls":"mpls","len":"4B","name":"LOCAL_PREF","val":"100 (默认值)","hex":"00 00 00 64","desc":"公认任意属性，仅在 AS 内部传递，数值越大越优先作为出口。"},{"layer":"Attr 2","cls":"proto","len":"4B","name":"AS_PATH","val":"[65100] (不追加 65200)","hex":"02 01 FE 4C","desc":"AS 内部 IBGP 传递不修改 AS_PATH，防环依赖 IBGP 水平分割与 RR 属性。"}],"vrp5":["# 进入 BGP AS 65200 进程视图","bgp 65200"," # 进入 IPv4 单播地址族视图"," ipv4-family unicast","  # 向 IBGP 邻居 R3 通告路由时改写下一跳为自身更新源","  peer 10.10.3.3 next-hop-local"],"vrp8":["# 进入 BGP AS 65200 进程视图","bgp 65200"," # 进入 IPv4 单播地址族视图"," ipv4-family unicast","  # 向 IBGP 邻居 R3 通告路由时改写下一跳为自身更新源","  peer 10.10.3.3 next-hop-local","# 提交候选配置使其生效","commit"],"faultVrp":["# 在 R3 查看路由详情确认下一跳不可达原因","display bgp routing-table 10.1.1.0 24","# 在 R2 进入 BGP AS 65200 进程视图","bgp 65200"," # 进入 IPv4 单播地址族视图"," ipv4-family unicast","  # 补齐 next-hop-local 改写下一跳为 10.10.2.2（VRP 8 需追加 commit）","  peer 10.10.3.3 next-hop-local"]},
+      {"short":"4 选路与保活","title":"Step 4 · R3 华为选路写入 RIB 并周期 Keepalive","status":"下一跳可达 → PrefVal / LP / AS_PATH 优选标 *>i → 写路由表 ✓","dirLabel":"R3 → R2","fromIdx":2,"toIdx":1,"plane":"return","actionPop":"*>i BEST ✓","hex":"FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 13 04","wire":"IPv4(10.10.3.3 → 10.10.2.2, Proto=6) | TCP | BGP Keepalive(Len=19, Type=4)","tfIn":"候选有效路由 *>i 10.1.1.0/24","tfOp":"按 PrefVal > LP > 本地始发 > AS_PATH > Origin > MED 选出最优路由并写表","tfOut":"每 60s 互发 19B Keepalive 刷新 180s Hold Timer","segments":[{"label":"TCP 179","layer":"l4"},{"label":"Keepalive 19B ✓","layer":"proto"}],"fields":[{"layer":"BGP 头","cls":"proto","len":"3B","name":"Length / Type","val":"19B / Type=4 (Keepalive)","hex":"00 13 04","desc":"仅包含 19 字节公共头，网络无抖动时仅靠极低开销 Keepalive 维系。"}],"vrp5":["# 查看 R3 BGP 路由表确认 *>i 标记","display bgp routing-table","# 验证去往下一跳 10.10.2.2 的 IGP 迭代路由","display ip routing-table 10.10.2.2"],"vrp8":["# 查看 R3 BGP 路由表确认 *>i 标记","display bgp routing-table","# 验证去往下一跳 10.10.2.2 的 IGP 迭代路由","display ip routing-table 10.10.2.2"]},
+      {"short":"5 软复位刷新","title":"Step 5 · 策略变更后发送 Route-Refresh 软复位","status":"Route-Refresh (Type=5) · 不断开 Established 会话重拉路由","dirLabel":"R2 → R1","fromIdx":1,"toIdx":0,"plane":"return","actionPop":"REFRESH","hex":"FF FF ... FF 00 17 05 00 01 00 01","wire":"BGP Route-Refresh(Len=23, Type=5, AFI=1 IPv4, SAFI=1 Unicast)","tfIn":"管理员调整入向 route-policy（如 apply local-preference 200）","tfOp":"发出 Type=5 请求对端重新发送指定地址族全量路由","tfOut":"新策略无损生效，避免 reset bgp 引发业务闪断","segments":[{"label":"TCP 179","layer":"l4"},{"label":"Route-Refresh","layer":"proto"}],"fields":[{"layer":"BGP 刷新","cls":"proto","len":"4B","name":"AFI / Res / SAFI","val":"1 / 0 / 1 (IPv4 单播)","hex":"00 01 00 01","desc":"要求双方在 Open 阶段均已协商 Route-Refresh 能力（RFC 2918）。"}],"vrp5":["# 在用户视图下对 R1 执行入向软复位（不断开会话）","refresh bgp 10.0.12.1 import"],"vrp8":["# 在用户视图下对 R1 执行入向软复位（不断开会话）","refresh bgp 10.0.12.1 import"]}
+    ]
+  },
+  "vxlan": {
+    "id": "vxlan",
+    "level": "HCIE",
+    "title": "VXLAN 封装与 BGP EVPN 双平面",
+    "rfc": "RFC 7348 / 7432 / 8365",
+    "accent": "#f59e0b",
+    "dualPlane": true,
+    "ctrlPlaneLabel": "▲ 控制面 EVPN Type-2 路由发布 (VM1 → Leaf1 → Spine RR → Leaf2)",
+    "dataPlaneLabel": "▼ 数据面 VXLAN 封装转发 (Leaf2 → Spine → Leaf1 → VM1)",
+    "faultSummary": "Leaf2 的 BD 10 EVPN 入向 vpn-target 错配为 10:20（ERT 10:10 ∩ IRT 10:20 = ∅），Type-2 路由被拒收，远端 MAC 表缺失导致数据面无法封装转发。",
+    "faultStep": 3,
+    "fullPosterUrl": "/posters/packet-dataflow-poster.html",
+    "flowchartPosterUrl": "/posters/datacom-knowledge-poster.html",
+    "nodes": [{"id":"vm1","role":"TENANT · BD 10","label":"VM1 租户主机","sub":"10.1.10.11 · VLAN 10","badge":"ETH FRAME","faultBadge":"无业务流量","color":"#94a3b8","focusStep":0},{"id":"leaf1","role":"VTEP 1 · VRP 8","label":"Leaf1 叶节点","sub":"Nve1 10.10.1.1/32","badge":"VNI 10010","faultBadge":"ERT 10:10","color":"#38bdf8","focusStep":1},{"id":"spine","role":"UNDERLAY · RR","label":"Spine 脊节点","sub":"Lo0 10.10.0.1/32","badge":"RR + ECMP","faultBadge":"正常反射","color":"#f59e0b","focusStep":2},{"id":"leaf2","role":"VTEP 2 · VRP 8","label":"Leaf2 叶节点","sub":"Nve1 10.10.2.2/32","badge":"IRT 10:10","faultBadge":"IRT 10:20 拒收","color":"#10b981","focusStep":3}],
+    "steps": [
+      {"short":"1 本地 MAC 学习","title":"控制面 1 · Leaf1 二层子接口接入学习 VM1 MAC/ARP","status":"VM1 发送 ARP → GE1/0/1.10 剥 VLAN 10 进入 BD 10（VNI 10010）","dirLabel":"VM1 → Leaf1","fromIdx":0,"toIdx":1,"plane":"ctrl","actionPop":"BD 10","hex":"FF FF FF FF FF FF 54 89 98 C1 00 11 81 00 00 0A 08 06","wire":"Eth(5489-98C1-0011 → Broadcast) | 802.1Q(VID=10) | ARP(10.1.10.11)","tfIn":"携带 VLAN 10 的终端以太网 / ARP 帧","tfOp":"GE1/0/1.10 匹配 dot1q vid 10 并 rewrite pop single 接入 BD 10","tfOut":"写入 Leaf1 BD 10 本地 MAC 与主机 ARP 表项","segments":[{"label":"Eth + VID 10","layer":"l2"},{"label":"ARP 10.1.10.11","layer":"proto"}],"fields":[{"layer":"L2 以太网","cls":"l2","len":"6B","name":"VM1 MAC","val":"5489-98C1-0011","hex":"54 89 98 C1 00 11","desc":"作为后续生成 BGP EVPN Type-2 MAC/IP 路由的核心键。"},{"layer":"802.1Q Tag","cls":"mpls","len":"2B","name":"Access VID","val":"10 → BD 10","hex":"00 0A","desc":"接入 VLAN 仅在本地 Leaf 有效，进入 BD 10 后统一映射为 VNI 10010。"}],"vrp5":["# 查看园区支持款 BD 10 本地学习到的 MAC 表项","display mac-address bridge-domain 10"],"vrp8":["# 查看 Leaf1 BD 10 本地学习到的 MAC 表项","display mac-address bridge-domain 10"]},
+      {"short":"2 EVPN Type-2","title":"控制面 2 · Leaf1 封装 BGP EVPN Type-2 路由发布","status":"AFI=25/SAFI=70 · RD 10.10.1.1:10 · L2VNI=10010 · ERT 10:10","dirLabel":"Leaf1 → Spine","fromIdx":1,"toIdx":2,"plane":"ctrl","actionPop":"TYPE-2 +10010","hex":"00 19 46 ... 02 ... 54 89 98 C1 00 11 ... 00 27 1A ... 00 0A","wire":"MP-BGP EVPN Type-2(MAC=5489-98C1-0011, IP=10.1.10.11, VNI=10010, ERT=10:10, NH=10.10.1.1)","tfIn":"BD 10 本地 MAC/ARP 表项","tfOp":"附加 RD 10.10.1.1:10、L2VNI=10010、Encap=VXLAN(8) 与 ERT 10:10","tfOut":"经 TCP 179 发往 Spine EVPN 路由反射器","segments":[{"label":"TCP 179","layer":"l4"},{"label":"AFI25/SAFI70","layer":"mpls"},{"label":"Type-2 VNI10010","layer":"proto"}],"fields":[{"layer":"BGP EVPN","cls":"mpls","len":"3B","name":"AFI / SAFI","val":"25 (L2VPN) / 70 (EVPN)","hex":"00 19 46","desc":"需在 l2vpn-family evpn 视图激活对等体才能协商该地址族。"},{"layer":"EVPN 扩展","cls":"proto","len":"3B","name":"L2VNI","val":"10010","hex":"00 27 1A","desc":"随 Type-2 路由传递的 24-bit 租户二层网络标识。"}],"vrp5":["# 查看 Leaf1 本地发布的 EVPN Type-2 MAC/IP 路由","display bgp evpn all routing-table mac-route"],"vrp8":["# 查看 Leaf1 本地发布的 EVPN Type-2 MAC/IP 路由","display bgp evpn all routing-table mac-route"]},
+      {"short":"3 Spine RR 反射","title":"控制面 3 · Spine 反射器透传 EVPN 路由给 Leaf2","status":"Spine 关闭 policy vpn-target · 保持 NextHop=10.10.1.1 反射","dirLabel":"Spine → Leaf2","fromIdx":2,"toIdx":3,"plane":"ctrl","actionPop":"RR REFLECT","hex":"0A 0A 01 01 ... 00 19 46 ... 00 08","wire":"EVPN Type-2 Reflected(NextHop=10.10.1.1, Encap=VXLAN 8, ERT=10:10)","tfIn":"来自客户端 Leaf1 的 Type-2 / Type-3 路由","tfOp":"附加 Originator_ID 与 Cluster_List 防环，不修改 NextHop 与 VNI","tfOut":"反射至远端客户端 Leaf2","segments":[{"label":"IP 0.1→2.2","layer":"l3"},{"label":"RR Reflect","layer":"mpls"},{"label":"NH=10.10.1.1","layer":"proto"}],"fields":[{"layer":"BGP EVPN","cls":"l3","len":"4B","name":"NextHop (VTEP)","val":"10.10.1.1 (Leaf1 Nve1)","hex":"0A 0A 01 01","desc":"Spine 不改下一跳，因此数据面隧道直接在 Leaf2 与 Leaf1 间建立。"},{"layer":"EVPN 扩展","cls":"mpls","len":"2B","name":"Tunnel Encap","val":"8 (VXLAN)","hex":"00 08","desc":"RFC 8365 声明该前缀对应的 Overlay 数据面采用 VXLAN 封装。"}],"vrp5":["# 核查 BGP EVPN 对等体状态是否为 Established","display bgp evpn peer"],"vrp8":["# 核查 Spine 与各 Leaf 的 BGP EVPN 对等体状态","display bgp evpn peer","# 核查 EVPN Type-3 IMET 自动发现路由表","display bgp evpn all routing-table inclusive-route"]},
+      {"short":"4 RT核验·封装","title":"数据面 4 · Leaf2 核验 RT 并封装 50B VXLAN 头","status":"ERT 10:10 ∩ IRT 10:10 ✓ · 追加 UDP 4789 + VNI 10010 发出","faultStatus":"⚠ 故障拦截：Leaf2 IRT=10:20 与 ERT=10:10 无交集，Type-2 路由被拒收！","dirLabel":"Leaf2 → Spine","fromIdx":3,"toIdx":2,"plane":"data","actionPop":"+50B VXLAN","hex":"0A 0A 02 02 0A 0A 01 01 C0 00 12 B5 08 00 00 00 00 27 1A 00","wire":"Outer Eth | IP(10.10.2.2→10.10.1.1) | UDP(49152→4789) | VXLAN(0x08, VNI=10010) | Inner Eth","faultWire":"REJECT @ Leaf2 EVPN — ERT 10:10 ∩ IRT 10:20 = ∅，远端 MAC 与隧道表项缺失","tfIn":"VM2 发往 VM1（5489-98C1-0011）的原始以太网帧","tfOp":"命中远端 EVPN MAC（VTEP 10.10.1.1, VNI 10010），封装 50B 外层头","tfFaultOp":"入向 policy vpn-target 校验失败（10:10 ≠ 10:20），丢弃 Type-2/Type-3 路由","tfOut":"MAC-in-UDP 封装帧（总开销 +50B，需 Underlay MTU ≥ 1600）","tfFaultOut":"Leaf2 无法学习 VM1 远端 MAC，跨 Leaf 通信中断","segments":[{"label":"Out IP 2.2→1.1","layer":"l3"},{"label":"UDP →4789","layer":"l4"},{"label":"VNI 10010","layer":"mpls"},{"label":"Inner Eth","layer":"proto"}],"fields":[{"layer":"EVPN RT","cls":"proto","len":"8B","name":"ERT ∩ IRT","val":"10:10 ∩ 10:10 (匹配)","faultVal":"10:10 ∩ 10:20 = ∅ (拒收!)","hex":"00 0A == 00 0A","faultHex":"00 0A != 00 14","fault":true,"desc":"控制面扩展团体交集匹配后，路由才导入 BD 10 生成远端 MAC 与 VXLAN 隧道。","faultDesc":"Leaf2 入向 IRT 错配为 10:20，开启 policy vpn-target 时直接丢弃远端 EVPN 路由。"},{"layer":"外层 UDP","cls":"l4","len":"4B","name":"Sport / Dport","val":"49152 (哈希) → 4789","hex":"C0 00 12 B5","desc":"目的端口固定 4789；源端口由内层流哈希生成，驱动 Spine ECMP 负载分担。"},{"layer":"VXLAN 头","cls":"mpls","len":"8B","name":"Flags + VNI","val":"Flags=0x08 (I=1), VNI=10010","hex":"08 00 00 00 00 27 1A 00","desc":"I 位置 1 标识 24-bit VNI 有效，10010 对应十六进制 0x00271A。"}],"vrp5":["# 核查 BD 模式 EVPN 实例的 RD 与 RT 交集","display evpn vpn-instance bd-mode","# 核查动态建立的 VXLAN 隧道状态","display vxlan tunnel"],"vrp8":["# 核查 BD 模式 EVPN 实例的 RD 与 RT 交集","display evpn vpn-instance bd-mode","# 核查动态建立的 VXLAN 隧道状态","display vxlan tunnel"],"faultVrp":["# 检查 Leaf2 BD EVPN 的 Export / Import RT","display evpn vpn-instance bd-mode","# 进入广播域 BD 10 视图","bridge-domain 10"," # 进入关联 EVPN 实例视图"," evpn","  # 修正入向 Import RT 为 10:10 匹配 Leaf1 ERT","  vpn-target 10:10 import-extcommunity","# 提交候选配置使其在 VRP 8 生效（VRP 5 省略此行）","commit"]},
+      {"short":"5 Underlay 转发","title":"数据面 5 · Spine 依据外层 IP 与 UDP 哈希 ECMP 转发","status":"Spine 无须感知租户 MAC · 仅查 10.10.1.1/32 转发","dirLabel":"Spine → Leaf1","fromIdx":2,"toIdx":1,"plane":"data","actionPop":"ECMP IP","hex":"0A 0A 02 02 0A 0A 01 01 11 C0 00 12 B5","wire":"Outer IPv4(10.10.2.2 → 10.10.1.1, Proto=17 UDP) | VXLAN Payload","tfIn":"Leaf2 发出的 MAC-in-UDP 封装帧","tfOp":"外层查 IPv4 路由表，依据外层五元组（含动态 UDP 源端口）做等价负载分担","tfOut":"无修改内层载荷，透传至 Leaf1 互联接口","segments":[{"label":"Out IP 2.2→1.1","layer":"l3"},{"label":"UDP Hash","layer":"l4"},{"label":"Opaque VXLAN","layer":"mpls"}],"fields":[{"layer":"外层 L3","cls":"l3","len":"8B","name":"Src / Dst VTEP","val":"10.10.2.2 → 10.10.1.1","hex":"0A 0A 02 02 0A 0A 01 01","desc":"Underlay 仅维护少量 Leaf LoopBack0 路由，解耦核心扩容与租户规模。"}],"vrp5":["# 验证 Spine 去往 Leaf1 VTEP 的 /32 Underlay 路由","display ip routing-table 10.10.1.1"],"vrp8":["# 验证 Spine 去往 Leaf1 VTEP 的 /32 Underlay 路由","display ip routing-table 10.10.1.1"]},
+      {"short":"6 解封装交付","title":"数据面 6 · Leaf1 剥离 50B 外层头交付 VM1","status":"识别 UDP 4789 → 按 VNI 10010 映射 BD 10 → 还原帧交付 VM1 ✓","dirLabel":"Leaf1 → VM1","fromIdx":1,"toIdx":0,"plane":"data","actionPop":"DECAP ✓","hex":"54 89 98 C1 00 11 ... 81 00 00 0A 08 06","wire":"Eth(VM2 → 5489-98C1-0011) | 802.1Q(VID=10) | Inner IPv4","tfIn":"目的为本地 VTEP 10.10.1.1 且 UDP Dport=4789 的帧","tfOp":"剥离 50B 外层头，据 VNI 10010 定位 BD 10，查 MAC 表从 GE1/0/1.10 还原 VLAN 10","tfOut":"原始租户以太网帧交付 VM1，跨 Leaf 大二层互通完成","segments":[{"label":"Eth + VID 10","layer":"l2"},{"label":"Inner IP ✓","layer":"proto"}],"fields":[{"layer":"L2 以太网","cls":"proto","len":"6B","name":"Inner Dst MAC","val":"5489-98C1-0011 (VM1)","hex":"54 89 98 C1 00 11","desc":"终端全程感知不到 VXLAN 封装与 Underlay 三层跳数。"}],"vrp5":["# 查看 VNI 10010 关联 BD 与头端复制列表","display vxlan vni 10010 verbose"],"vrp8":["# 查看 VNI 10010 关联 BD 与头端复制列表","display vxlan vni 10010 verbose","# 核查 BD 10 中 VM1 的本地出接口 MAC 表项","display mac-address bridge-domain 10"]}
     ]
   }
 }
