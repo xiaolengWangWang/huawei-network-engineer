@@ -43,3 +43,6 @@
 6. **复验：** 正向、回程、业务端口和故障恢复后都要验证。
 
 [返回首页](../README.md) · [HCIA 短课目录](../HCIA/lessons/README.md) · [HCIP 短课目录](../HCIP/lessons/README.md) · [HCIE 短课目录](../HCIE/lessons/README.md)
+
+
+| 终端拿到错误网关，或抓包发现多个 DHCP Offer | 合法 DHCP Server 的应答是否从可信端口进入；是否有非法服务器或错误信任配置 | [DHCP Snooping 排障与绑定表](../HCIA/lessons/dhcp-snooping.md) |
