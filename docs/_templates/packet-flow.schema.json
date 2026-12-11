@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Huawei Datacom Packet Flow Definition",
+  "description": "docs/.vitepress/data/packets.json 中单个协议对象的数据结构约束。",
+  "type": "object",
+  "required": ["id", "level", "title", "rfc", "faultSummary", "faultStep", "nodes", "steps"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "level": { "type": "string", "enum": ["HCIA", "HCIP", "HCIE"] },
+    "title": { "type": "string" },
+    "rfc": { "type": "string" },
+    "accent": { "type": "string" },
+    "dualPlane": { "type": "boolean" },
+    "faultSummary": { "type": "string" },
+    "faultStep": { "type": "integer", "minimum": 0 },
+    "fullPosterUrl": { "type": "string" },
+    "flowchartPosterUrl": { "type": "string" },
+    "nodes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "label", "sub", "color"],
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "type": "string" },
+          "label": { "type": "string" },
+          "sub": { "type": "string" },
+          "badge": { "type": "string" },
+          "faultBadge": { "type": "string" },
+          "color": { "type": "string" },
+          "focusStep": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["short", "title", "status", "dirLabel", "fromIdx", "toIdx", "plane", "hex", "wire", "tfIn", "tfOp", "tfOut", "segments", "fields", "vrp5", "vrp8"],
+        "properties": {
+          "short": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "type": "string" },
+          "faultStatus": { "type": "string" },
+          "dirLabel": { "type": "string" },
+          "fromIdx": { "type": "integer", "minimum": 0 },
+          "toIdx": { "type": "integer", "minimum": 0 },
+          "plane": { "type": "string", "enum": ["forward", "return", "ctrl", "data"] },
+          "actionPop": { "type": "string" },
+          "hex": { "type": "string" },
+          "wire": { "type": "string" },
+          "faultWire": { "type": "string" },
+          "tfIn": { "type": "string" },
+          "tfOp": { "type": "string" },
+          "tfFaultOp": { "type": "string" },
+          "tfOut": { "type": "string" },
+          "tfFaultOut": { "type": "string" },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["label", "layer"],
+              "properties": {
+                "label": { "type": "string" },
+                "layer": { "type": "string", "enum": ["l2", "l3", "l4", "mpls", "proto", "rose"] }
+              }
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["layer", "cls", "len", "name", "val", "hex", "desc"],
+              "properties": {
+                "layer": { "type": "string" },
+                "cls": { "type": "string", "enum": ["l2", "l3", "l4", "mpls", "proto"] },
+                "len": { "type": "string" },
+                "name": { "type": "string" },
+                "val": { "type": "string" },
+                "faultVal": { "type": "string" },
+                "hex": { "type": "string" },
+                "faultHex": { "type": "string" },
+                "fault": { "type": "boolean" },
+                "desc": { "type": "string" },
+                "faultDesc": { "type": "string" }
+              }
+            }
+          },
+          "vrp5": { "type": "array", "items": { "type": "string" } },
+          "vrp8": { "type": "array", "items": { "type": "string" } },
+          "faultVrp": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}
