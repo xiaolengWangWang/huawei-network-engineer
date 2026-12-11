@@ -43,8 +43,11 @@ FENCE_RE = re.compile(
 )
 LINK_RE = re.compile(r"!?\[[^\]]*\]\((?:<([^>]+)>|([^)]+))\)")
 HTML_PATH_RE = re.compile(r"""(?:src|href)\s*=\s*["']([^"']+)["']""", re.I)
+MERMAID_QUOTED_NODE_RE = re.compile(
+    r"""\b[A-Za-z][A-Za-z0-9_-]*\s*[\[\(\{]\s*([\"'])(.*?)\1\s*[\]\)\}]"""
+)
 MERMAID_NODE_RE = re.compile(
-    r"\b[A-Za-z][A-Za-z0-9_-]*\s*[\[\(\{]\s*([^]\)\}\n]+)[\]\)\}]"
+    r"""\b[A-Za-z][A-Za-z0-9_-]*\s*[\[\(\{]\s*([^\"'\]\)\}\n][^\]\}\n]*)[\]\}\)]"""
 )
 CISCO_COMMANDS = (
     (re.compile(r"^\s*(?:[\w./()-]+[>#]\s*)?show\s+ip\s+route\b", re.I), "show ip route"),
@@ -280,7 +283,10 @@ def check_mermaid_and_cli(paths: list[Path], report: Report) -> None:
             body = block.group("body")
             if language == "mermaid":
                 for line_number, line in enumerate(body.splitlines(), start=1):
-                    for node in MERMAID_NODE_RE.finditer(line):
+                    # Remove correctly quoted node labels first. This also handles
+                    # round nodes such as A("label (with parentheses)").
+                    line_without_quoted_nodes = MERMAID_QUOTED_NODE_RE.sub("", line)
+                    for node in MERMAID_NODE_RE.finditer(line_without_quoted_nodes):
                         label = node.group(1).strip()
                         if (":" in label or "(" in label or ")" in label) and not (
                             len(label) >= 2 and label[0] in {'"', "'"} and label[-1] == label[0]
