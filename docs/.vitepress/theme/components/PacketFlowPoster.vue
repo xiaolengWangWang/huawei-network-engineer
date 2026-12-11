@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { withBase } from "vitepress";
-import packetsData from "../../data/packets.json";
+import packetsData from "../../data/packets.js";
 
 const props = defineProps({
   protocol: {
