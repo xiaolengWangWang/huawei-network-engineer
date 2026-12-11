@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from validate_docs import parse_frontmatter
+from validate_docs import parse_frontmatter, should_skip_doc
 
 TRACK_TITLES = {
     "hcia": "HCIA · 基础接入与服务",
@@ -31,11 +31,7 @@ def collect_docs(root: Path) -> list[dict[str, object]]:
     for md in sorted(docs_dir.rglob("*.md")):
         rel_doc = md.relative_to(docs_dir)
         parts = rel_doc.parts
-        if any(p.startswith(".vitepress") or p in {"public", "superpowers"} for p in parts):
-            continue
-        if len(parts) == 1 and md.name == "VITEPRESS-KIT.md":
-            continue
-        if parts[0] == "_templates" and md.name == "topic-template.md":
+        if should_skip_doc(parts):
             continue
         text = md.read_text(encoding="utf-8")
         meta, _, err = parse_frontmatter(text)
@@ -152,7 +148,7 @@ def main() -> int:
     poster_ids = sorted(json.loads(packets_path.read_text(encoding="utf-8")).keys()) if packets_path.exists() else []
 
     catalog = {
-        "schema_version": "3.0.0",
+        "schema_version": "3.1.0",
         "repository": "xiaolengWangWang/huawei-network-engineer",
         "stats": {
             "total_indexed_docs": len(records),

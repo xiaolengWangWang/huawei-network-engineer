@@ -1,6 +1,6 @@
 {
   "name": "huawei-network-engineer-docs",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "description": "Huawei Datacom 知识文档站（动态报文数据流 + 逐字段解析 + 华为 VRP 5/8 注释命令）",
