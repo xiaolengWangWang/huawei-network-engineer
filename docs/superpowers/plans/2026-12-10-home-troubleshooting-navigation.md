@@ -129,7 +129,7 @@
 - [x] **Step 3: 检查三个首页入口仍然唯一、顺序不变**
 - [x] **Step 4: 检查 Mermaid 代码围栏配对、命令块与中文说明分离**
 - [x] **Step 5: 检查内容变更仅涉及上述六个文件（README、排障索引和四份短课）；另允许新增本设计文档与实施计划**
-- [ ] **Step 6: 创建 PR 到 main，不在本轮自动合并**
+- [x] **Step 6: 创建 PR 到 main，不在本轮自动合并**
 
 
 ## Execution record
@@ -142,4 +142,5 @@
 - Task 5 verification: 54 relative Markdown links resolved; all 8 fragment links matched explicit anchors; all code fences paired; four decision graphs present with branch edges.
 - No real device output or packet capture was supplied. All CLI examples are diagnostic guidance and are not reported as live-tested results.
 - Final review: self-review (no subagent tool available); no Critical/Important issues remain after checking the plan, all changed files, links, anchors, and command references.
+- Pull request created: [#6](https://github.com/xiaolengWangWang/huawei-network-engineer/pull/6), base `main`; the PR remains open and unmerged.
 - No main-branch merge performed.
