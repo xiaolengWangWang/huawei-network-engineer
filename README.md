@@ -27,6 +27,7 @@
 | 本端接口正常，上网仍中断 | [验证双出口的故障探测和切换](HCIP/lessons/dual-egress-failover.md) |
 | PE 收到 VPNv4 路由，VRF 里却没有 | [检查 VPN 路由的导入条件](HCIE/lessons/vpn-route-import.md#vpn-route-import-troubleshooting) |
 | VXLAN 小包能通，大包失败 | [检查整条路径的 MTU](HCIE/lessons/vxlan-mtu.md) |
+| 终端拿到错误网关，或网络里出现多个 DHCP Offer | [用 DHCP Snooping 识别可信服务器端口](HCIA/lessons/dhcp-snooping.md) |
 
 ## 找实验和命令
 
@@ -56,3 +57,7 @@
 3. 实验内容需包含拓扑、地址规划、设备配置、验证命令和故障恢复。
 4. 生产变更必须提供影响评估、验证标准和回退方案。
 5. 官方考试范围与设备命令以华为当前官方文档为准。
+
+
+
+
