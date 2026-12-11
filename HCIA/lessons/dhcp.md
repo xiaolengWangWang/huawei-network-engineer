@@ -136,11 +136,13 @@ display arp all
 display ip pool
 display dhcp server statistics
 display dhcp relay statistics
+display dhcp relay configuration
 ```
 
 - `display ip pool`：查看地址池网段、地址使用情况和剩余地址；重点确认目标客户端网段对应的池。
 - `display dhcp server statistics`：若设备角色和 VRP 版本支持，检查服务器收到请求、发送应答及丢弃计数是否增长。
-- `display dhcp relay statistics`：若该型号/版本支持，检查 Relay 收到请求、转发请求、收到应答和转发应答的计数。命令不支持时，使用该版本命令帮助或设备手册确认等效统计项，不要把“不支持该命令”误判为 Relay 故障。
+- `display dhcp relay statistics`：检查 Relay 收到客户端请求、发往服务器的请求、收到服务器应答和发往客户端的应答计数；部分交换机版本还支持按 server-group 过滤。
+- `display dhcp relay configuration`：在支持该命令的设备上查看已启用 Relay 的接口和服务器地址。若设备不支持该命令，进入对应接口视图用 `display this` 检查 Relay 配置；不要把“不支持该命令”误判为 Relay 故障。
 
 **连通性辅助检查**
 
@@ -165,3 +167,9 @@ Discover/Offer 正常后，继续核对后两步：
 
 复验时记录同一客户端的一轮完整 DORA：Discover 到达预期位置、Offer 返回客户端、Request 到达服务器、ACK 返回客户端；再核对租约中的 IP/掩码/网关/DNS，并测试实际业务。没有真实抓包和设备输出时，只能记录为“待现场验证”，不能标记为已通过。
 
+
+
+### 官方参考
+
+- [华为：检查 DHCP 报文是否正确收发（含 Server / Relay 统计命令）](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_security/en/content/security/56_Firewall_DHCP_allocation_IP_address_error_V5R1/edesk_Firewall_DHCP_allocation_IP_address_error_edesk004.html)
+- [华为：检查 DHCP 设备配置（地址池与 Relay 配置）](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_security/en/content/security/56_Firewall_DHCP_allocation_IP_address_error_V5R1/edesk_Firewall_DHCP_allocation_IP_address_error_edesk003.html)
