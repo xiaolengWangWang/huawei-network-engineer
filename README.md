@@ -47,7 +47,7 @@
 
 ## 图表与素材
 
-- `assets/diagrams/`：HCIA、HCIP、HCIE 网络拓扑和协议原理图。
+- assets/diagrams/：HCIA、HCIP、HCIE 网络拓扑和协议原理图。
 - 各认证目录中的 README 提供对应图表入口和学习顺序。
 
 ## 使用原则
@@ -58,6 +58,7 @@
 4. 生产变更必须提供影响评估、验证标准和回退方案。
 5. 官方考试范围与设备命令以华为当前官方文档为准。
 
+## 原子知识库（自动生成）
 
-
-
+<!-- AUTO-INDEX:START -->
+<!-- AUTO-INDEX:END -->
