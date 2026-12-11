@@ -72,7 +72,7 @@ display bgp routing-table peer <Peer-IP> advertised-routes
 ```
 
 - `display bgp peer`：确认目标邻居是 Established，并记录邻居地址、对端 AS 和会话状态。还要核对目标 IPv4 单播地址族是否对该邻居启用；会话建立不等于每个地址族都在交换路由。
-- `advertised-routes`：查看本机实际向指定 Peer 发布的路由。重点查 192.0.2.0/24 是否出现在该邻居的发布清单中，而不是只看本机 BGP 表有无该路由。
+- `advertised-routes`：在该 VRP 版本支持此查询时，查看本机实际向指定 Peer 发布的路由。重点查 192.0.2.0/24 是否出现在该邻居的发布清单中，而不是只看本机 BGP 表有无该路由。部分版本也可在目标前缀的 `display bgp routing-table` 输出中查看 `Advertised to such peers` 字段。
 
 若本机 BGP 表有前缀，但发布清单没有，重点检查：
 
@@ -151,3 +151,9 @@ ping -a <本端业务源地址> <目标地址>
 
 记录应附设备型号、VRP 版本、邻居地址、地址族、命令原始输出和抓包时间。没有现场证据时标记为“待验证”，不要把示例流程当作设备实测结论。
 
+
+
+### 官方参考
+
+- [华为：检查 BGP 路由是否处于活动状态及是否已发布给 Peer](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_ne/en/content/ne/24_edesk_ne_bgp_routing_oscillation_failure/edesk_ne_bgp_routing_oscillation_failure_edesk004.html)
+- [华为：检查 VPNv4 路由是否已到达接收 PE，以及接收端策略方向](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_ne/cn/content/ne/16_edesk_ne_vpn_traffic_fails/edesk_ne_vpn_traffic_fails_edesk002.html)
