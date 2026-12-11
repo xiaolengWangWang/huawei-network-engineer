@@ -78,3 +78,7 @@ python HCIA/tools/grade_exam.py --exam HCIA/exams/01-模拟考试-questions.json
 - 本目录是原创学习资料，不等同于某一考试版本的完整官方考纲。当前考试范围和设备命令应以华为官方公布信息及对应设备版本为准。
 - [参考资料与版本说明](参考资料与版本说明.md)记录官方入口、资料时效和设备验证边界。
 - HCIP/HCIE 的后续学习方向见 [网络运维与自动化](06-网络运维与自动化.md) 中的进阶衔接部分。
+
+
+
+- [实验 10：DHCP Snooping 与非法 DHCP Server 防护](labs/10-DHCP-Snooping.md)
