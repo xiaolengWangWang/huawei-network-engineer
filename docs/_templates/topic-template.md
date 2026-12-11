@@ -30,7 +30,7 @@ legacy_sources:
 
 ## 2. 报文数据流动与封装演变
 
-<!-- 若已在 docs/.vitepress/data/packets.json 注册协议键，替换下方的 protocol 值 -->
+<!-- 若已在 docs/.vitepress/data/flows/<id>.json 注册协议键，替换下方的 protocol 值 -->
 <PacketFlowPoster protocol="dhcp" />
 
 ```mermaid

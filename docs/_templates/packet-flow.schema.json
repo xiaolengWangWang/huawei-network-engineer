@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Huawei Datacom Packet Flow Definition",
-  "description": "docs/.vitepress/data/packets.json 中单个协议对象的数据结构约束。",
+  "description": "docs/.vitepress/data/flows/<id>.json 中单个协议对象的数据结构约束（由 docs/.vitepress/data/packets.js 自动聚合）。",
   "type": "object",
   "required": [
     "id",

@@ -24,7 +24,7 @@ tags: [schema, frontmatter, vrp, mermaid]
 | `status` | 是 | `draft` \| `review` \| `stable` \| `archived` | 发布生命周期状态 |
 | `rfc` | 否 | 字符串数组 | 关联协议标准，如 `["RFC 2131", "RFC 2132"]` |
 | `tags` | 否 | 字符串数组 | 检索与聚合标签，建议 3–6 个 |
-| `poster` | 否 | 字符串 | 对应 `docs/.vitepress/data/packets.json` 中的协议键（如 `dhcp`） |
+| `poster` | 否 | 字符串 | 对应 `docs/.vitepress/data/flows/<id>.json`（经 `packets.js` 自动聚合）中的协议键（如 `dhcp`） |
 | `legacy_sources` | 否 | 字符串数组 | 已融合或归档的旧仓库相对路径清单 |
 
 ## 二、五段式深度专题结构（强制契约）
@@ -42,6 +42,6 @@ tags: [schema, frontmatter, vrp, mermaid]
 ## 三、华为 VRP 与 Mermaid 编写红线
 
 - **零 Cisco IOS 泄露**：禁止出现 `show ip route`、`show ip ospf`、`show running-config`、`conf t`、`router ospf`、`no shutdown` 等思科 IOS 命令（对比说明段落除外，但建议统一使用华为 `display` / `system-view` / `undo shutdown`）。
-- **命令注释规范**：采用**逐行 1:1 `# 中文注释` 强制门禁**：`docs/` 专题 CLI 块、`topic-template.md` 与 `packets.json` 中每条非空命令行（含 `system-view`、`interface`、`quit`、`commit`、`display` 等）正上方必须紧跟一行非空 `# 中文注释`，禁止在命令末尾追加行尾 `#`，确保复制工具按行过滤 `#` 后直接产出可执行纯华为 VRP 命令。
+- **命令注释规范**：采用**逐行 1:1 `# 中文注释` 强制门禁**：`docs/` 专题 CLI 块、`topic-template.md` 与 `docs/.vitepress/data/flows/*.json` 中每条非空命令行（含 `system-view`、`interface`、`quit`、`commit`、`display` 等）正上方必须紧跟一行非空 `# 中文注释`，禁止在命令末尾追加行尾 `#`，确保复制工具按行过滤 `#` 后直接产出可执行纯华为 VRP 命令。
 - **Mermaid 节点安全引号**：凡节点文本包含圆括号 `()`、方括号 `[]` 或冒号 `:` 时，必须使用双引号包裹，例如 `R1["SW / 网关 (Vlanif10)"]`，禁止裸写 `R1[SW / 网关 (Vlanif10)]`。
 - **封装层级语义色（与动态海报统一）**：L2 帧头 `#94a3b8`、L3 IPv4 `#38bdf8`、L4 UDP/TCP `#818cf8`、MPLS 标签 `#f59e0b`、协议载荷 `#10b981`、故障/拦截 `#fb7185`。
