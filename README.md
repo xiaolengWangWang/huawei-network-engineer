@@ -61,4 +61,5 @@
 ## 原子知识库（自动生成）
 
 <!-- AUTO-INDEX:START -->
+_当前处于迁移准备阶段，尚无原子文档迁入。现有 HCIA、HCIP、HCIE 学习入口保持不变。_
 <!-- AUTO-INDEX:END -->
