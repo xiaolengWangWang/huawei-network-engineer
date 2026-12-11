@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency quality gate validator for Huawei Datacom VitePress docs (v3.1)."""
+"""Zero-dependency quality gate validator for Huawei Datacom VitePress docs (v3.2)."""
 
 from __future__ import annotations
 
@@ -170,31 +170,137 @@ def check_doc_command_comments(body: str, rel: str, errors: list[str]) -> int:
     return total
 
 
+
+REQUIRED_FLOW_KEYS = ("id", "level", "title", "rfc", "faultSummary", "faultStep", "nodes", "steps")
+REQUIRED_NODE_KEYS = ("id", "role", "label", "sub", "color")
+REQUIRED_STEP_KEYS = (
+    "short", "title", "status", "dirLabel", "fromIdx", "toIdx", "plane",
+    "hex", "wire", "tfIn", "tfOp", "tfOut", "segments", "fields", "vrp5", "vrp8",
+)
+ALLOWED_PLANES = {"forward", "return", "ctrl", "data"}
+ALLOWED_SEG_LAYERS = {"l2", "l3", "l4", "mpls", "proto", "rose"}
+ALLOWED_FIELD_CLS = {"l2", "l3", "l4", "mpls", "proto"}
+
+
+def load_packets(docs_dir: Path, errors: list[str] | None = None) -> tuple[dict[str, dict[str, object]], dict[str, str]]:
+    """Load protocol packet flows from docs/.vitepress/data/flows/*.json (falling back to legacy packets.json)."""
+    flows_dir = docs_dir / ".vitepress" / "data" / "flows"
+    packets: dict[str, dict[str, object]] = {}
+    sources: dict[str, str] = {}
+    if flows_dir.is_dir():
+        flow_files = sorted(flows_dir.glob("*.json"))
+        if flow_files:
+            for fp in flow_files:
+                rel = f"docs/.vitepress/data/flows/{fp.name}"
+                try:
+                    spec = json.loads(fp.read_text(encoding="utf-8"))
+                except json.JSONDecodeError as exc:
+                    if errors is not None:
+                        errors.append(f"{rel}: JSON 解析失败: {exc}")
+                    continue
+                if not isinstance(spec, dict):
+                    if errors is not None:
+                        errors.append(f"{rel}: 顶层必须是 JSON 对象")
+                    continue
+                proto_id = str(spec.get("id") or fp.stem)
+                if spec.get("id") and spec["id"] != fp.stem and errors is not None:
+                    errors.append(f"{rel}: 文件名 `{fp.stem}` 与 `id: {spec['id']}` 不一致")
+                packets[proto_id] = spec
+                sources[proto_id] = rel
+            return packets, sources
+
+    legacy_path = docs_dir / ".vitepress" / "data" / "packets.json"
+    if legacy_path.exists():
+        try:
+            raw = json.loads(legacy_path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                for proto_id, spec in raw.items():
+                    if isinstance(spec, dict):
+                        packets[proto_id] = spec
+                        sources[proto_id] = "docs/.vitepress/data/packets.json"
+        except json.JSONDecodeError as exc:
+            if errors is not None:
+                errors.append(f"docs/.vitepress/data/packets.json JSON 解析失败: {exc}")
+    return packets, sources
+
+
+def validate_flow_schema(proto_id: str, spec: dict[str, object], src_file: str, errors: list[str]) -> None:
+    """Validate packet flow object structure against packet-flow.schema.json essentials."""
+    for key in REQUIRED_FLOW_KEYS:
+        if key not in spec:
+            errors.append(f"{src_file} [{proto_id}]: 缺少必填字段 `{key}`")
+    level = spec.get("level")
+    if level is not None and level not in {"HCIA", "HCIP", "HCIE"}:
+        errors.append(f"{src_file} [{proto_id}]: 非法 `level` `{level}`")
+    nodes = spec.get("nodes")
+    node_count = len(nodes) if isinstance(nodes, list) else 0
+    if not isinstance(nodes, list) or not (2 <= node_count <= 4):
+        errors.append(f"{src_file} [{proto_id}]: `nodes` 必须为 2–4 个节点数组")
+    else:
+        for ni, node in enumerate(nodes):
+            for nk in REQUIRED_NODE_KEYS:
+                if not isinstance(node, dict) or nk not in node:
+                    errors.append(f"{src_file} [{proto_id}.nodes[{ni}]]: 缺少字段 `{nk}`")
+    steps = spec.get("steps")
+    if not isinstance(steps, list) or len(steps) < 2:
+        errors.append(f"{src_file} [{proto_id}]: `steps` 必须至少包含 2 个步骤")
+        return
+    fault_step = spec.get("faultStep")
+    if not isinstance(fault_step, int) or not (0 <= fault_step < len(steps)):
+        errors.append(f"{src_file} [{proto_id}]: `faultStep` 越界 -> `{fault_step}`")
+    for si, step in enumerate(steps):
+        if not isinstance(step, dict):
+            errors.append(f"{src_file} [{proto_id}.steps[{si}]]: 步骤必须是对象")
+            continue
+        for sk in REQUIRED_STEP_KEYS:
+            if sk not in step:
+                errors.append(f"{src_file} [{proto_id}.steps[{si}]]: 缺少字段 `{sk}`")
+        if step.get("plane") not in ALLOWED_PLANES:
+            errors.append(f"{src_file} [{proto_id}.steps[{si}]]: 非法 `plane` `{step.get('plane')}`")
+        for idx_key in ("fromIdx", "toIdx"):
+            iv = step.get(idx_key)
+            if node_count and (not isinstance(iv, int) or not (0 <= iv < node_count)):
+                errors.append(f"{src_file} [{proto_id}.steps[{si}]]: `{idx_key}` 越界 -> `{iv}`")
+        for seg_i, seg in enumerate(step.get("segments", [])):
+            if not isinstance(seg, dict) or "label" not in seg or seg.get("layer") not in ALLOWED_SEG_LAYERS:
+                errors.append(f"{src_file} [{proto_id}.steps[{si}].segments[{seg_i}]]: 字段或 layer 非法")
+        for fld_i, fld in enumerate(step.get("fields", [])):
+            if not isinstance(fld, dict) or fld.get("cls") not in ALLOWED_FIELD_CLS:
+                errors.append(f"{src_file} [{proto_id}.steps[{si}].fields[{fld_i}]]: cls 非法 -> `{fld.get('cls') if isinstance(fld, dict) else fld}`")
+            else:
+                for fk in ("layer", "cls", "len", "name", "val", "hex", "desc"):
+                    if fk not in fld:
+                        errors.append(f"{src_file} [{proto_id}.steps[{si}].fields[{fld_i}]]: 缺少字段 `{fk}`")
+
+
 def validate_repo(root: Path) -> tuple[list[str], list[str], int, int]:
     docs_dir = root / "docs"
-    packets_path = docs_dir / ".vitepress" / "data" / "packets.json"
     poster_keys: set[str] = set()
     errors: list[str] = []
     warnings: list[str] = []
     total_cmds = 0
 
-    if packets_path.exists():
-        try:
-            packets = json.loads(packets_path.read_text(encoding="utf-8"))
-            poster_keys = set(packets.keys())
-            for proto_id, spec in packets.items():
-                for s_idx, step in enumerate(spec.get("steps", [])):
-                    for field in ("vrp5", "vrp8", "faultVrp"):
-                        if field not in step:
-                            continue
-                        lines = step[field]
-                        src = f"docs/.vitepress/data/packets.json [{proto_id}.steps[{s_idx}].{field}]"
-                        total_cmds += check_line_comments(lines, src, errors)
-                        check_cisco_lines(lines, src, errors)
-        except json.JSONDecodeError as exc:
-            errors.append(f"docs/.vitepress/data/packets.json JSON 解析失败: {exc}")
-    else:
-        warnings.append("未找到 docs/.vitepress/data/packets.json，跳过 poster 键校验")
+    packets, packet_sources = load_packets(docs_dir, errors)
+    if packets:
+        poster_keys = set(packets.keys())
+        for proto_id, spec in packets.items():
+            src_file = packet_sources[proto_id]
+            validate_flow_schema(proto_id, spec, src_file, errors)
+            steps = spec.get("steps", [])
+            if not isinstance(steps, list):
+                continue
+            for s_idx, step in enumerate(steps):
+                if not isinstance(step, dict):
+                    continue
+                for field in ("vrp5", "vrp8", "faultVrp"):
+                    if field not in step:
+                        continue
+                    lines = step[field]
+                    src = f"{src_file} [{proto_id}.steps[{s_idx}].{field}]"
+                    total_cmds += check_line_comments(lines, src, errors)
+                    check_cisco_lines(lines, src, errors)
+    elif not errors:
+        warnings.append("未找到 docs/.vitepress/data/flows/*.json 或 packets.json，跳过 poster 键校验")
 
     template_path = docs_dir / "_templates" / "topic-template.md"
     if template_path.exists():
@@ -245,13 +351,13 @@ def validate_repo(root: Path) -> tuple[list[str], list[str], int, int]:
 
         poster = meta.get("poster")
         if isinstance(poster, str) and poster and poster_keys and poster not in poster_keys:
-            errors.append(f"{rel}: `poster: {poster}` 未在 packets.json 中注册（可用: {sorted(poster_keys)}）")
+            errors.append(f"{rel}: `poster: {poster}` 未在报文流数据中注册（可用: {sorted(poster_keys)}）")
 
         body_no_code = re.sub(r"```[\s\S]*?```|`[^`]+`", "", body)
         for pm in re.finditer(r'<PacketFlowPoster\s+[^>]*protocol=["\']([^"\']+)["\']', body_no_code):
             proto = pm.group(1)
             if poster_keys and proto not in poster_keys:
-                errors.append(f"{rel}: <PacketFlowPoster protocol=\"{proto}\"> 未在 packets.json 中注册")
+                errors.append(f"{rel}: <PacketFlowPoster protocol=\"{proto}\"> 未在报文流数据中注册")
 
         if doc_type == "topic":
             for pat, msg in TOPIC_SECTIONS:

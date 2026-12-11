@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from validate_docs import parse_frontmatter, should_skip_doc
+from validate_docs import load_packets, parse_frontmatter, should_skip_doc
 
 TRACK_TITLES = {
     "hcia": "HCIA · 基础接入与服务",
@@ -144,11 +144,11 @@ def main() -> int:
         if p.name not in {"README.md", "MANIFEST.md"}
     ) if archive_dir.exists() else 0
 
-    packets_path = root / "docs" / ".vitepress" / "data" / "packets.json"
-    poster_ids = sorted(json.loads(packets_path.read_text(encoding="utf-8")).keys()) if packets_path.exists() else []
+    packets_map, _ = load_packets(root / "docs")
+    poster_ids = sorted(packets_map.keys())
 
     catalog = {
-        "schema_version": "3.1.0",
+        "schema_version": "3.2.0",
         "repository": "xiaolengWangWang/huawei-network-engineer",
         "stats": {
             "total_indexed_docs": len(records),
