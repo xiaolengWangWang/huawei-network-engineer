@@ -98,87 +98,132 @@ flowchart LR
 ::: code-group
 
 ```text [VRP 5（PE1 核心配置 · AR / NE）]
+# === 1. 全局配置 MPLS 与 LDP 并激活公网接口 ===
+# 进入系统视图
 system-view
-# 1. 全局配置 MPLS LSR ID（必须与 32 位 Loopback0 一致）并启用 LDP
+# 配置全局 MPLS LSR ID（必须与 32 位 Loopback0 地址一致）
 mpls lsr-id 10.10.1.1
+# 全局使能 MPLS 转发能力并进入 MPLS 视图
 mpls
+# 退出 MPLS 全局视图
 quit
+# 全局使能 LDP 标签分发协议并进入 LDP 视图
 mpls ldp
+# 退出 MPLS LDP 全局视图
 quit
-# 在面向 P 设备的公网接口启用 MPLS 与 LDP
+# 进入面向骨干 P 设备的公网互联接口视图
 interface GigabitEthernet0/0/1
+ # 在公网接口使能 MPLS 基本能力
  mpls
+ # 在公网接口使能 LDP 会话发现与标签分发
  mpls ldp
+# 退出公网接口视图
 quit
 
-# 2. 创建租户 VPN 实例，配置 RD 与进出口 RT
+# === 2. 创建租户 VPN 实例并配置 RD 与 RT ===
+# 创建并进入租户 VPN 实例 VPN_A 视图
 ip vpn-instance VPN_A
+ # 使能 VPN 实例的 IPv4 地址族视图
  ipv4-family
-  # RD 仅用于区分重叠私网路由
+  # 配置路由区分符 RD（仅用于区分重叠私网前缀，不控制互访）
   route-distinguisher 65000:1
-  # ERT 与 IRT 均设为 1:1（对端 PE2 需有对应交集）
+  # 配置出向扩展团体属性 ERT 为 1:1，随 VPNv4 路由向外通告
   vpn-target 1:1 export-extcommunity
+  # 配置入向扩展团体属性 IRT 为 1:1，仅接收匹配 ERT 的远端路由
   vpn-target 1:1 import-extcommunity
+ # 退出 VPN 实例 IPv4 地址族视图
  quit
+# 退出 VPN 实例视图
 quit
 
-# 3. 将面向 CE1 的私网接口绑定至 VPN_A（绑定后需重新配 IP）
+# === 3. 将私网接口绑定至 VPN_A 并配置 IP ===
+# 进入面向客户 CE1 的私网接口视图
 interface GigabitEthernet0/0/0
+ # 将接口绑定至 VPN_A 实例（绑定会清除原三层地址）
  ip binding vpn-instance VPN_A
+ # 重新配置与 CE1 互联的私网 IPv4 地址与掩码
  ip address 192.168.12.1 255.255.255.252
+# 退出私网接口视图
 quit
 
-# 4. 建立基于 Loopback0 的 MP-IBGP VPNv4 对等体并引入私网路由
+# === 4. 建立 MP-IBGP VPNv4 对等体并引入私网路由 ===
+# 进入 BGP AS 65000 进程视图
 bgp 65000
+ # 指定远端 PE2 的 Loopback0 作为 IBGP 对等体
  peer 10.10.2.2 as-number 65000
+ # 指定使用 LoopBack0 作为 TCP 179 更新源保障会话稳定
  peer 10.10.2.2 connect-interface LoopBack0
+ # 进入 MP-BGP VPNv4 单播地址族视图
  ipv4-family vpnv4
+  # 开启入向 VPN-Target 策略过滤（默认开启，无匹配 IRT 直接丢弃）
   policy vpn-target
+  # 在 VPNv4 地址族下激活对等体 PE2 以协商 AFI=1/SAFI=128 能力
   peer 10.10.2.2 enable
+ # 退出 VPNv4 地址族视图
  quit
+ # 进入 VPN 实例 VPN_A 专属 BGP IPv4 地址族视图
  ipv4-family vpn-instance VPN_A
-  # 示例：将与 CE1 交互学到的直连/静态私网路由引入 MP-BGP
+  # 引入 VPN_A 实例内的直连私网网段
   import-route direct
+  # 引入 VPN_A 实例内指向 CE1 业务网段的静态路由
   import-route static
+ # 退出 VPN 实例 BGP 地址族视图
  quit
+# 退出 BGP 进程视图
 quit
 ```
 
-```text [VRP 8（PE2 入向 RT 与隧道 · CE / NE）]
+```text [VRP 8（PE2 入向 RT 与对等体 · CE / NE）]
+# 进入系统视图
 system-view
+# 创建并进入对端租户 VPN 实例 VPN_A 视图
 ip vpn-instance VPN_A
+ # 使能 VPN 实例的 IPv4 地址族视图
  ipv4-family
+  # 配置 PE2 本地 RD（可与 PE1 不同，建议按设备区分）
   route-distinguisher 65000:2
-  # 核对入向 Import RT 必须与 PE1 的 Export RT (1:1) 存在交集
+  # 配置出向 Export RT 为 1:1，供 PE1 接收回程路由
   vpn-target 1:1 export-extcommunity
+  # 配置入向 Import RT 为 1:1，确保与 PE1 的 ERT 1:1 存在交集
   vpn-target 1:1 import-extcommunity
+ # 退出 VPN 实例 IPv4 地址族视图
  quit
+# 退出 VPN 实例视图
 quit
+# 进入 BGP AS 65000 进程视图
 bgp 65000
+ # 指定 PE1 的 Loopback0 作为 IBGP 对等体
  peer 10.10.1.1 as-number 65000
+ # 指定使用 LoopBack0 作为 BGP 建邻更新源
  peer 10.10.1.1 connect-interface LoopBack0
+ # 进入 MP-BGP VPNv4 地址族视图
  ipv4-family vpnv4
+  # 启用 VPN-Target 扩展团体入向过滤策略
   policy vpn-target
+  # 激活与 PE1 的 VPNv4 路由交换能力
   peer 10.10.1.1 enable
+ # 退出 VPNv4 地址族视图
  quit
+# 退出 BGP 进程视图
 quit
-# VRP 8 配置需执行 commit 后下发至转发面
+# 提交候选配置使其下发至 VRP 8 控制面与转发面
 commit
 ```
 
 ```text [四步分层验证与排障命令]
-# 第 1 步：核查 PE 间 MP-IBGP VPNv4 会话是否 Established
+# 第 1 步：核查 PE 间 MP-IBGP VPNv4 会话是否达到 Established
 display bgp vpnv4 all peer
-# 第 2 步：核对本端 VPN_A 的 RD 及 Export / Import RT（排查 ERT∩IRT）
+# 第 2 步：核对本端 VPN_A 的 RD 及 Export / Import RT 交集
 display ip vpn-instance verbose VPN_A
 # 第 3 步：查看 VPNv4 路由详情、私网标签（In/Out Label）与迭代隧道 ID
 display bgp vpnv4 all routing-table 192.168.1.0 verbose
-# 查看 PE2 实例 VPN_A 实际优选进入 BGP 表的路由
+# 查看 PE2 实例 VPN_A 实际接收并优选的 BGP 私网路由
 display bgp vpnv4 vpn-instance VPN_A routing-table
-# 第 4 步：核查去往 PE1 Loopback0 的 /32 公网路由与 LDP LSP 隧道
+# 第 4 步：核查去往 PE1 Loopback0 的 /32 公网主机路由
 display ip routing-table 10.10.1.1
+# 查看公网 LDP LSP 隧道建立与入/出标签详情
 display mpls lsp verbose
-# 指定 VPN 实例发起端到端业务连通性测试
+# 指定 VPN_A 实例发起端到端私网连通性测试
 ping -vpn-instance VPN_A 192.168.1.1
 ```
 
