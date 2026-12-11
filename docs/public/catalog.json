@@ -1,0 +1,224 @@
+{
+  "schema_version": "3.0.0",
+  "repository": "xiaolengWangWang/huawei-network-engineer",
+  "stats": {
+    "total_indexed_docs": 10,
+    "published_topics": 3,
+    "interactive_packet_posters": 3,
+    "archived_legacy_stubs": 0
+  },
+  "posters": [
+    "dhcp",
+    "mpls",
+    "ospf"
+  ],
+  "docs": [
+    {
+      "id": "doc-schema-v3",
+      "title": "知识文档规范与五段式写作契约",
+      "track": "meta",
+      "type": "reference",
+      "status": "stable",
+      "rfc": [],
+      "tags": [
+        "schema",
+        "frontmatter",
+        "vrp",
+        "mermaid"
+      ],
+      "poster": null,
+      "legacy_sources": [],
+      "path": "docs/_templates/doc-schema.md",
+      "route": "/_templates/doc-schema",
+      "bytes": 3977
+    },
+    {
+      "id": "hcia-dhcp-dora-relay",
+      "title": "DHCP DORA 跨网段地址获取与中继深度解析",
+      "track": "hcia",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 2131",
+        "RFC 2132",
+        "RFC 3046"
+      ],
+      "tags": [
+        "hcia",
+        "dhcp",
+        "dhcp-relay",
+        "dhcp-snooping",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "dhcp",
+      "legacy_sources": [
+        "HCIA/lessons/dhcp.md",
+        "HCIA/lessons/dhcp-relay.md",
+        "HCIA/lessons/dhcp-snooping.md",
+        "HCIP/lessons/dhcp-snooping.md"
+      ],
+      "path": "docs/hcia/dhcp-dora-relay.md",
+      "route": "/hcia/dhcp-dora-relay",
+      "bytes": 12594
+    },
+    {
+      "id": "hcia-index",
+      "title": "HCIA 专题总览",
+      "track": "hcia",
+      "type": "index",
+      "status": "stable",
+      "rfc": [],
+      "tags": [
+        "hcia",
+        "index"
+      ],
+      "poster": null,
+      "legacy_sources": [],
+      "path": "docs/hcia/index.md",
+      "route": "/hcia/",
+      "bytes": 1706
+    },
+    {
+      "id": "hcie-index",
+      "title": "HCIE 专题总览",
+      "track": "hcie",
+      "type": "index",
+      "status": "stable",
+      "rfc": [],
+      "tags": [
+        "hcie",
+        "index"
+      ],
+      "poster": null,
+      "legacy_sources": [],
+      "path": "docs/hcie/index.md",
+      "route": "/hcie/",
+      "bytes": 1521
+    },
+    {
+      "id": "hcie-mpls-bgp-vpn-labels",
+      "title": "MPLS BGP VPN 路由引入与双层标签转发深度解析",
+      "track": "hcie",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 4364",
+        "RFC 3032",
+        "RFC 5036"
+      ],
+      "tags": [
+        "hcie",
+        "mpls",
+        "bgp-vpn",
+        "vpnv4",
+        "ldp",
+        "php",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "mpls",
+      "legacy_sources": [
+        "HCIE/lessons/vpn-route-import.md",
+        "HCIE/labs/01-MPLS-BGP-VPN综合实验.md"
+      ],
+      "path": "docs/hcie/mpls-bgp-vpn-labels.md",
+      "route": "/hcie/mpls-bgp-vpn-labels",
+      "bytes": 12063
+    },
+    {
+      "id": "hcip-index",
+      "title": "HCIP 专题总览",
+      "track": "hcip",
+      "type": "index",
+      "status": "stable",
+      "rfc": [],
+      "tags": [
+        "hcip",
+        "index"
+      ],
+      "poster": null,
+      "legacy_sources": [],
+      "path": "docs/hcip/index.md",
+      "route": "/hcip/",
+      "bytes": 1805
+    },
+    {
+      "id": "hcip-ospfv2-adjacency-lsdb",
+      "title": "OSPFv2 邻接建立 7 状态机与 LSDB 同步深度解析",
+      "track": "hcip",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 2328"
+      ],
+      "tags": [
+        "hcip",
+        "ospf",
+        "fsm",
+        "mtu",
+        "lsdb",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "ospf",
+      "legacy_sources": [
+        "guides/ospf-neighbor.md",
+        "HCIP/01-核心路由协议与策略.md"
+      ],
+      "path": "docs/hcip/ospfv2-adjacency-lsdb.md",
+      "route": "/hcip/ospfv2-adjacency-lsdb",
+      "bytes": 11224
+    },
+    {
+      "id": "home",
+      "title": "首页",
+      "track": "meta",
+      "type": "index",
+      "status": "stable",
+      "rfc": [],
+      "tags": [],
+      "poster": null,
+      "legacy_sources": [],
+      "path": "docs/index.md",
+      "route": "/",
+      "bytes": 1657
+    },
+    {
+      "id": "posters-gallery",
+      "title": "动态报文海报画廊",
+      "track": "meta",
+      "type": "index",
+      "status": "stable",
+      "rfc": [],
+      "tags": [
+        "poster",
+        "animation",
+        "packet-flow"
+      ],
+      "poster": null,
+      "legacy_sources": [],
+      "path": "docs/posters/index.md",
+      "route": "/posters/",
+      "bytes": 1744
+    },
+    {
+      "id": "runbooks-index",
+      "title": "高频排障速查索引",
+      "track": "runbook",
+      "type": "index",
+      "status": "stable",
+      "rfc": [],
+      "tags": [
+        "runbook",
+        "troubleshooting",
+        "vrp"
+      ],
+      "poster": null,
+      "legacy_sources": [],
+      "path": "docs/runbooks/index.md",
+      "route": "/runbooks/",
+      "bytes": 1773
+    }
+  ]
+}

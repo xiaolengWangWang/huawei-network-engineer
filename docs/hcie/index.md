@@ -1,0 +1,30 @@
+---
+id: hcie-index
+title: HCIE 专题总览
+track: hcie
+type: index
+status: stable
+tags: [hcie, index]
+---
+
+# HCIE · 高级协议、骨干隧道与割接排错
+
+本路线整合原仓库 `HCIE/01–03` 主文档与 `HCIE/lessons/`（1 篇深度微课 `vpn-route-import.md` + 89 篇待归档短卡片）。首批已完成 **MPLS BGP VPN 路由引入与双层标签转发** 标杆专题。
+
+## 已发布文档
+
+<!-- AUTO:INDEX:HCIE:START -->
+| 专题名称 | 关联 RFC | 动态海报 | 状态 |
+| :--- | :--- | :--- | :--- |
+| [MPLS BGP VPN 路由引入与双层标签转发深度解析](/hcie/mpls-bgp-vpn-labels) | RFC 4364, RFC 3032, RFC 5036 | `mpls` | 已发布 |
+<!-- AUTO:INDEX:HCIE:END -->
+
+## 后续合并规划
+
+| 规划专题路径 | 拟融合原深度内容 | 短卡片归档来源前缀 | 状态 |
+| :--- | :--- | :--- | :--- |
+| `docs/hcie/mpls-bgp-vpn-labels.md` | `vpn-route-import.md` + `01-MPLS-BGP-VPN综合实验.md` | `mpls*`, `ldp*`, `vpn*`, `rd-*`, `rt-*` | 已建标杆 |
+| `docs/hcie/vxlan-evpn-fabric.md` | `01-高级协议与网络架构.md`（EVPN 章节） | `evpn*`（11 篇）, `vxlan*` | 待迁入 |
+| `docs/hcie/sr-and-srv6.md` | `01-高级协议与网络架构.md`（SRv6 章节） | `srv6*`（8 篇）, `sr-mpls*` | 待迁入 |
+| `docs/hcie/automation-and-nextgen.md` | `02-专项配置模板.md` | `telemetry*`, `netconf*`, `yang*`, `sd-wan*` | 待迁入 |
+| `docs/hcie/troubleshooting-and-cutover.md` | `03-故障排错与割接.md` | `cutover*`, `tshoot*`, `blackhole*` | 待迁入 |
