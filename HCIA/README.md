@@ -36,6 +36,7 @@
 - [实验 07：DHCP、ACL 与 Easy-IP NAT](labs/07-DHCP-ACL-NAT.md)
 - [实验 08：STP/RSTP 与 Eth-Trunk](labs/08-STP与Eth-Trunk.md)
 - [实验 09：IPv6 与 WLAN 验证](labs/09-IPv6与WLAN验证.md)
+- [实验 10：DHCP Snooping 与非法 DHCP Server 防护](labs/10-DHCP-Snooping.md)
 
 ## 模拟考试与实操验收
 
@@ -81,4 +82,4 @@ python HCIA/tools/grade_exam.py --exam HCIA/exams/01-模拟考试-questions.json
 
 
 
-- [实验 10：DHCP Snooping 与非法 DHCP Server 防护](labs/10-DHCP-Snooping.md)
+
