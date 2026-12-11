@@ -60,12 +60,14 @@ flowchart TD
 ```text
 display bgp peer
 display bgp vpnv4 all routing-table
-display ip vpn-instance verbose
+display ip vpn-instance
+display current-configuration configuration bgp
 ```
 
 - `display bgp peer`：确认 PE 间 BGP 邻居状态。普通 IPv4 单播邻居 Established 不等于 VPNv4 地址族也已正常交换。
 - `display bgp vpnv4 all routing-table`：在支持该命令的 VRP 路由器上查看 VPNv4 路由，按客户前缀查找并核对 RD、下一跳、路径属性及可见的扩展团体信息。
-- `display ip vpn-instance verbose`：查看本机 VPN 实例信息，核对实例名称、RD、IPv4 地址族和 RT 等参数。具体字段随设备系列和版本变化。
+- `display ip vpn-instance`：查看本机 VPN 实例信息，核对实例名称、RD、IPv4 地址族和 RT 等参数。具体字段随设备系列和版本变化。
+- `display current-configuration configuration bgp`：只查看 BGP 配置，核对 VPNv4 地址族、邻居激活状态和相关路由策略绑定。
 
 若 VPNv4 表没有目标前缀，先不要排查 VRF Import RT。回到 MP-BGP 链路检查：两端 VPNv4 地址族是否激活、邻居是否在该地址族下交换路由、远端 PE 是否从 CE 学到该前缀并允许导出，以及本端是否能递归到远端 PE 的下一跳。
 
@@ -77,7 +79,7 @@ RT（Route Target，路由目标）是 VPN 路由导入/导出的扩展团体属
 
 ```text
 display current-configuration
-display ip vpn-instance verbose
+display ip vpn-instance
 ```
 
 在输出中定位目标 VPN 实例的 `ip vpn-instance` 配置，并逐项记录：
@@ -104,11 +106,13 @@ RT 匹配只是必要条件之一。继续检查：
 
 ```text
 display ip routing-table vpn-instance <VPN-INSTANCE>
-display ip vpn-instance verbose
+display bgp vpnv4 vpn-instance <VPN-INSTANCE> routing-table <目标地址>
+display ip vpn-instance
 ```
 
 - 第一条查看指定 VPN 实例的 IPv4 路由表，确认客户前缀是否安装，以及下一跳和出接口是否符合预期。
-- 第二条再次确认实例名称、RD、RT 和地址族，避免把相似名称的 VRF 查错。
+- 第二条从指定 VPN 实例的 BGP VPNv4 路由表核对目标前缀。
+- 第三条再次确认实例名称、RD、RT 和地址族，避免把相似名称的 VRF 查错。
 
 如果该版本支持按前缀过滤，可在命令后增加目标地址和掩码长度；参数顺序请先通过设备命令帮助确认。VPNv4 表中存在而 VRF 路由表中没有时，回到 RT、导入策略、下一跳有效性和优选条件，不要直接清空 BGP 或重建 VPN 实例。
 
@@ -145,3 +149,9 @@ display mpls ldp session
 
 记录设备型号、VRP 版本、VPN 实例、客户前缀和原始命令输出。RT 修改涉及租户路由泄漏风险，生产变更前必须确认导入范围、隔离边界和回退配置。没有现场输出时只记录为“待验证”。
 
+
+
+### 官方参考
+
+- [华为：检查 PE 是否存在到故障目的地址的 VPN 路由（含 VPNv4 接收路由检查命令）](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_ne/cn/content/ne/16_edesk_ne_vpn_traffic_fails/edesk_ne_vpn_traffic_fails_edesk002.html)
+- [华为：检查到远端的路由是否可用（含 VPN 实例路由表命令）](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_ne/en/content/ne/12_edesk_vrp_direct_routers_cannot_ping/edesk_vrp_direct_routers_cannot_ping_edesk003.html)
