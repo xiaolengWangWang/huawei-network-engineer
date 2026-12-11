@@ -60,16 +60,18 @@ flowchart TD
 ```text
 display bgp peer
 display bgp vpnv4 all routing-table
+display bgp vpnv4 all routing-table peer <Peer-IP> received-routes network <目标前缀> <掩码长度>
 display ip vpn-instance
 display current-configuration configuration bgp
 ```
 
 - `display bgp peer`：确认 PE 间 BGP 邻居状态。普通 IPv4 单播邻居 Established 不等于 VPNv4 地址族也已正常交换。
 - `display bgp vpnv4 all routing-table`：在支持该命令的 VRP 路由器上查看 VPNv4 路由，按客户前缀查找并核对 RD、下一跳、路径属性及可见的扩展团体信息。
+- `display bgp vpnv4 all routing-table peer ... received-routes network ...`：按指定 Peer 检查本端实际收到的 VPNv4 路由。将占位符替换为邻居地址、目标前缀和掩码长度；此命令适合判断“对端是否把该 VPN 路由发到本端”，但仍需继续核对本端导入策略和 VRF 路由表。
 - `display ip vpn-instance`：查看本机 VPN 实例信息，核对实例名称、RD、IPv4 地址族和 RT 等参数。具体字段随设备系列和版本变化。
 - `display current-configuration configuration bgp`：只查看 BGP 配置，核对 VPNv4 地址族、邻居激活状态和相关路由策略绑定。
 
-若 VPNv4 表没有目标前缀，先不要排查 VRF Import RT。回到 MP-BGP 链路检查：两端 VPNv4 地址族是否激活、邻居是否在该地址族下交换路由、远端 PE 是否从 CE 学到该前缀并允许导出，以及本端是否能递归到远端 PE 的下一跳。
+若 VPNv4 表没有目标前缀，先用 Peer 级 `received-routes` 查询确认本端是否收到该路由。若未收到，检查两端 VPNv4 地址族、邻居、RR/远端 PE 发布和骨干可达；若已收到但没有进入目标 VRF，再检查本端导入策略、RT 匹配、下一跳和路由优选。
 
 ### 三、核对 RT：路由带来的 RT 是否被目标 VRF 接受？
 
