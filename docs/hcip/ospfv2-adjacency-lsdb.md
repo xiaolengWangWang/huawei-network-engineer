@@ -110,51 +110,69 @@ sequenceDiagram
 ::: code-group
 
 ```text [VRP 5（R1 示例 · AR / S5700）]
+# 进入系统视图
 system-view
-# 配置互联接口 IP 并按需显式开启 MTU 校验（默认不校验）
+# 进入面向 R2 的互联接口视图
 interface GigabitEthernet0/0/0
+ # 配置接口 IPv4 地址与子网掩码
  ip address 10.0.12.1 255.255.255.0
- # 两端互通（尤其跨厂商对接时）建议保持实际 MTU 一致并开启校验
+ # 显式统一接口 IP MTU 为 1500 字节（跨厂商对接时尤为关键）
  mtu 1500
+ # 开启空 DD 报文 MTU 校验（华为默认发送 MTU=0 且不校验）
  ospf mtu-enable
+# 退出互联接口视图
 quit
-# 创建 OSPF 进程 1 并手工指定稳定 Router ID
+# 创建 OSPF 进程 1 并手工指定稳定的 Router ID
 ospf 1 router-id 1.1.1.1
+ # 进入骨干区域 Area 0.0.0.0 视图
  area 0.0.0.0
-  # 采用精确反掩码在 Area 0 宣告直连互联接口
+  # 使用全零反掩码精确宣告直连互联接口地址 10.0.12.1
   network 10.0.12.1 0.0.0.0
+ # 退出区域视图
  quit
+# 退出 OSPF 进程视图
 quit
 ```
 
 ```text [VRP 8（R1 示例 · CE / NE）]
+# 进入系统视图
 system-view
+# 进入面向 R2 的互联接口视图（VRP 8 命名规范）
 interface GE1/0/0
+ # 配置接口 IPv4 地址与子网掩码
  ip address 10.0.12.1 255.255.255.0
+ # 显式统一接口 IP MTU 为 1500 字节
  mtu 1500
+ # 开启空 DD 报文 MTU 校验
  ospf mtu-enable
+# 退出互联接口视图
 quit
+# 创建 OSPF 进程 1 并手工指定 Router ID
 ospf 1 router-id 1.1.1.1
+ # 进入骨干区域 Area 0.0.0.0 视图
  area 0.0.0.0
+  # 使用精确反掩码在 Area 0 宣告接口 10.0.12.1
   network 10.0.12.1 0.0.0.0
+ # 退出区域视图
  quit
+# 退出 OSPF 进程视图
 quit
-# VRP 8 修改 OSPF 参数后必须 commit 才会触发重新协商
+# 提交候选配置使其生效并触发 OSPF 协商（VRP 8 必需）
 commit
 ```
 
 ```text [验证与排障命令]
-# 快速确认邻居状态、Router ID 与接口
+# 快速确认邻居状态（正常邻接为 Full）、Router ID 与接口
 display ospf peer brief
-# 查看主从角色、DR/BDR、Dead 倒计时与重传队列
+# 查看主从角色、DR/BDR、Dead 倒计时与重传队列详情
 display ospf peer
 # 核查接口 Area ID、网络类型、Cost、MTU 校验开关及计时器
 display ospf interface GigabitEthernet0/0/0
-# 核心排障命令：统计各类错包（Area/Mask/Auth/MTU mismatch）
+# 统计各类错包（Area / Mask / Auth / MTU mismatch 等）定位卡滞根因
 display ospf error
 # 查看本地链路状态数据库摘要（LSRefreshTime=1800s, MaxAge=3600s）
 display ospf lsdb
-# 查看经 SPF 计算优选后的 OSPF 路由
+# 查看经 SPF 计算优选后的 OSPF 路由表项
 display ospf routing
 ```
 

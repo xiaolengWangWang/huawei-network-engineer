@@ -107,73 +107,96 @@ sequenceDiagram
 
 ```text [VRP 5（中继网关与服务器 · AR / S5700）]
 # === 1. 在三层网关 SW 上配置 DHCP Relay ===
+# 进入系统视图
 system-view
-# 全局使能 DHCP 功能
+# 全局使能 DHCP 服务
 dhcp enable
+# 创建并进入 VLAN 10 三层网关接口视图
 interface Vlanif10
- # 配置终端默认网关地址（将作为 giaddr 填入中继报文）
+ # 配置终端默认网关 IP 与掩码（同时作为中继报文的 giaddr）
  ip address 10.1.10.1 255.255.255.0
- # 将接口 DHCP 工作模式切换为中继
+ # 将接口 DHCP 工作模式切换为中继代理
  dhcp select relay
- # 指定远端 DHCP 服务器 IP 地址
+ # 指定远端 DHCP 服务器单播 IP 地址
  dhcp relay server-ip 10.1.100.10
+# 退出 Vlanif10 接口视图
 quit
 
 # === 2. 在远端 DHCP 服务器上配置全局地址池 ===
+# 进入系统视图
+system-view
+# 全局使能 DHCP 服务
 dhcp enable
+# 创建名为 pool-vlan10 的全局 IPv4 地址池
 ip pool pool-vlan10
- # 宣告与 giaddr (10.1.10.1) 匹配的网段
+ # 宣告与网关 giaddr（10.1.10.1）匹配的客户端网段
  network 10.1.10.0 mask 255.255.255.0
- # 下发终端默认网关与 DNS
+ # 指定下发给客户端的默认网关地址
  gateway-list 10.1.10.1
+ # 指定下发给客户端的主备 DNS 服务器地址
  dns-list 223.5.5.5 114.114.114.114
- # 配置租期为 1 天（86400 秒）
+ # 配置地址租期为 1 天（86400 秒）
  lease day 1 hour 0 minute 0
+# 退出全局地址池视图
 quit
+# 进入服务器面向核心网的互联接口视图
 interface GigabitEthernet0/0/1
+ # 配置 DHCP 服务器接口 IP 地址与掩码
  ip address 10.1.100.10 255.255.255.0
- # 接口启用全局地址池响应模式
+ # 接口启用全局地址池分配模式以响应中继报文
  dhcp select global
+# 退出互联接口视图
 quit
-# 补齐服务器去往终端网段的回程路由（示例下一跳按现网替换）
+# 添加去往客户端网段 10.1.10.0/24 的回程静态路由（示例下一跳按现网替换）
 ip route-static 10.1.10.0 255.255.255.0 10.1.100.1
 ```
 
 ```text [VRP 8（中继网关 · CE / NE）]
-# 进入系统视图并开启全局 DHCP 服务
+# 进入系统视图
 system-view
+# 全局使能 DHCP 服务
 dhcp enable
+# 进入 VLAN 10 三层网关接口视图
 interface Vlanif10
- # 配置网关地址并开启 DHCP 中继指向
+ # 配置终端默认网关 IP 与掩码（将写入中继报文 giaddr 字段）
  ip address 10.1.10.1 255.255.255.0
+ # 将接口 DHCP 工作模式切换为中继代理
  dhcp select relay
+ # 指定远端 DHCP 服务器单播 IP 地址
  dhcp relay server-ip 10.1.100.10
+# 退出 Vlanif10 接口视图
 quit
-# VRP 8 候选配置必须执行 commit 后才生效
+# 提交候选配置使其在 VRP 8 运行态生效
 commit
 ```
 
 ```text [接入侧安全 · DHCP Snooping]
-# 在二层接入交换机开启 Snooping，防止私接伪造 DHCP 服务器
+# 进入系统视图
 system-view
+# 全局使能 DHCP 基础服务（Snooping 依赖项）
 dhcp enable
+# 全局使能 DHCP Snooping 监听功能，防止私接伪造服务器
 dhcp snooping enable
+# 进入用户接入所在的 VLAN 10 视图
 vlan 10
- # 仅对用户接入 VLAN 启用监听
+ # 在 VLAN 10 内启用 DHCP Snooping 报文监听
  dhcp snooping enable
+# 退出 VLAN 10 视图
 quit
+# 进入上联合法网关/服务器方向的物理接口视图
 interface GigabitEthernet0/0/24
- # 将上联合法网关/服务器方向端口设为信任口（默认所有端口为 untrusted）
+ # 将该上联口设为信任口以放行合法 Offer/ACK（默认所有端口为非信任口）
  dhcp snooping trusted
+# 退出上联接口视图
 quit
 ```
 
 ```text [验证与排障命令]
-# 查看 Vlanif10 的中继模式与服务器指向
+# 查看 Vlanif10 的 DHCP 中继模式与服务器指向
 display dhcp relay interface Vlanif10
 # 核查中继收发各类型报文与错包丢弃计数
 display dhcp relay statistics
-# 查看服务器端地址池已分配与空闲数量
+# 查看服务器端地址池已分配地址与剩余租约
 display ip pool name pool-vlan10 used
 # 验证服务器是否具备去往 10.1.10.0/24 的回程路由
 display ip routing-table 10.1.10.0
