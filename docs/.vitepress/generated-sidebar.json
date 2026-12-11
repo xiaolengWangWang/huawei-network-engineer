@@ -1,0 +1,62 @@
+[
+  {
+    "text": "HCIA · 基础接入与服务",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "专题总览与合并规划",
+        "link": "/hcia/"
+      },
+      {
+        "text": "DHCP DORA 跨网段地址获取与中继深度解析",
+        "link": "/hcia/dhcp-dora-relay"
+      }
+    ]
+  },
+  {
+    "text": "HCIP · 核心路由与高可用",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "专题总览与合并规划",
+        "link": "/hcip/"
+      },
+      {
+        "text": "OSPFv2 邻接建立 7 状态机与 LSDB 同步深度解析",
+        "link": "/hcip/ospfv2-adjacency-lsdb"
+      }
+    ]
+  },
+  {
+    "text": "HCIE · 骨干隧道与高级排错",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "专题总览与合并规划",
+        "link": "/hcie/"
+      },
+      {
+        "text": "MPLS BGP VPN 路由引入与双层标签转发深度解析",
+        "link": "/hcie/mpls-bgp-vpn-labels"
+      }
+    ]
+  },
+  {
+    "text": "可视化与规范",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "动态报文海报画廊",
+        "link": "/posters/"
+      },
+      {
+        "text": "高频排障速查索引",
+        "link": "/runbooks/"
+      },
+      {
+        "text": "文档规范（v3）",
+        "link": "/_templates/doc-schema"
+      }
+    ]
+  }
+]
