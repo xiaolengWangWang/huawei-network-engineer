@@ -61,24 +61,31 @@ sequenceDiagram
 ::: code-group
 
 ```text [VRP 5（AR / S5700）]
-# 进入系统视图并启用目标特性
+# 进入系统视图
 system-view
-# 进入互联接口完成核心参数配置
+# 进入目标互联物理接口视图
 interface GigabitEthernet0/0/0
+ # 配置接口 IPv4 地址与子网掩码
  ip address 10.0.12.1 255.255.255.0
+# 退出互联接口视图
+quit
 ```
 
 ```text [VRP 8（CE / NE）]
-# 进入系统视图并完成配置（VRP 8 需显式 commit 生效）
+# 进入系统视图
 system-view
+# 进入目标互联物理接口视图（VRP 8 命名规范）
 interface GE1/0/0
+ # 配置接口 IPv4 地址与子网掩码
  ip address 10.0.12.1 255.255.255.0
-# 提交候选配置使其在运行态生效
+# 退出互联接口视图
+quit
+# 提交候选配置使其在运行态生效（VRP 8 必需）
 commit
 ```
 
 ```text [通用验证与抓包核查]
-# 查看协议邻居/接口运行摘要
+# 查看设备软件版本与运行平台摘要（替换为协议专属 display 命令）
 display version
 ```
 
