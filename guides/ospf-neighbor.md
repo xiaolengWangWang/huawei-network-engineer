@@ -107,11 +107,12 @@ display ospf error
 ```text
 display ospf lsdb
 display ospf lsdb router
-display ospf lsdb network
+display ospf lsdb summary <目标前缀>
 ```
 
 - `display ospf lsdb`：查看本区域及相关 LSDB 条目，先确认目标前缀对应的 LSA 类型和通告者。
-- `display ospf lsdb router`、`display ospf lsdb network`：在设备支持对应参数时，进一步查看 Router-LSA 或 Network-LSA。不同 VRP 版本的详细查询参数可能不同，先用命令帮助确认。
+- `display ospf lsdb router`：查看 Router-LSA，重点核对 Link ID、Link Type、Adv Router 和通告区域。
+- `display ospf lsdb summary <目标前缀>`：针对区域间路由查看对应的 Summary LSA。若查的是其他 LSA 类型，按目标 VRP 版本命令帮助选择相应的 LSDB 查询参数。
 
 如果目标 LSA 不存在，沿路由来源追查：源接口是否参与 OSPF、源网段是否匹配 network、源路由是否被引入、是否配置了区域边界或路由过滤。跨区域路由还要确认 ABR 和区域间 LSA 是否按设计发布；外部路由则检查 ASBR 是否产生相应外部 LSA。
 
@@ -151,3 +152,8 @@ ping -a <业务源地址> <目标地址>
 
 没有现场设备输出或抓包时，本文内容只作为排查流程，结论标记为“待验证”，不能写成已在设备上复现或修复。
 
+
+
+### 官方参考
+
+- [华为：检查 OSPF 进程 LSDB 是否包含目标路由的 LSA](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_s/cn/content/s/46_edesk_ospf_cannot_learn/edesk_ospf_cannot_learn_edesk005.html)
