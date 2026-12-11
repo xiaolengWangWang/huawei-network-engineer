@@ -143,7 +143,7 @@ function toggleLock() {
 }
 
 function copyCommands() {
-  const pure = cliLines.value.filter((line) => !line.trim().startsWith("#")).join("\n");
+  const pure = cliLines.value.filter((line) => line.trim() !== "" && !line.trim().startsWith("#")).join("\n");
   if (!pure) return;
   const markCopied = () => {
     copied.value = true;
@@ -212,10 +212,10 @@ onBeforeUnmount(() => {
           {{ isFaultStep && activeStep.faultStatus ? activeStep.faultStatus : activeStep.status }}
         </text>
         <text v-if="spec.dualPlane" x="430" y="66" text-anchor="middle" fill="#a5b4fc" font-size="9.5" font-family="monospace">
-          ▲ 控制面路由发布 (CE1 → PE2)
+          {{ spec.ctrlPlaneLabel || '▲ 控制面路由发布 (CE1 → PE2)' }}
         </text>
         <text v-if="spec.dualPlane" x="430" y="148" text-anchor="middle" fill="#fcd34d" font-size="9.5" font-family="monospace">
-          ▼ 数据面双标签转发 (PE2 → CE1)
+          {{ spec.dataPlaneLabel || '▼ 数据面双标签转发 (PE2 → CE1)' }}
         </text>
 
         <template v-for="(node, idx) in nodeLayouts.slice(0, -1)" :key="node.id + '-link'">
