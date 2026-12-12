@@ -1,14 +1,28 @@
 import { escHtml } from "../lib/dom.js";
 import { formatPlainInline, getPlainGuide } from "../lib/plainGuides.js";
+import { formatPlainRich, getPlainTopicDetail } from "../lib/plainTopicDetails.js";
+import { renderPlainAnalogyAnim } from "./plainAnalogyAnim.js";
 import { renderCliViewer } from "./packetInspector.js";
 
-export function renderBlocks(blocks) {
+function renderPlainLead(kicker, text, extraCls = "") {
+  if (!text) return "";
+  return `<div class="plain-sec-lead ${extraCls}"><span class="plain-mini-kicker">${escHtml(kicker)}</span><span>${formatPlainRich(text)}</span></div>`;
+}
+
+export function renderBlocks(blocks, opts = {}) {
   if (!Array.isArray(blocks) || !blocks.length) return "";
+  const headingNotes = opts.headingNotes || null;
+  const rowNotes = Array.isArray(opts.rowNotes) ? opts.rowNotes : null;
+  let rowNotesUsed = false;
   return `<div class="prose-blocks">${blocks
-    .map((b) => {
+    .map((b, bIdx) => {
+      const hNote = headingNotes ? headingNotes[String(bIdx)] : "";
+      const hNoteHtml = hNote
+        ? `<div class="plain-mini-note"><span class="plain-mini-kicker">说人话</span><span>${formatPlainRich(hNote)}</span></div>`
+        : "";
       if (b.t === "p") return `<p>${b.v}</p>`;
-      if (b.t === "h2") return `<h2 class="prose-h2">${b.v}</h2>`;
-      if (b.t === "h") return `<h3 class="prose-h">${b.v}</h3>`;
+      if (b.t === "h2") return `<h2 class="prose-h2">${b.v}</h2>${hNoteHtml}`;
+      if (b.t === "h") return `<h3 class="prose-h">${b.v}</h3>${hNoteHtml}`;
       if (b.t === "q") {
         return `<div class="prose-quote ${b.k === "wire" ? "is-wire" : ""}">${b.v}</div>`;
       }
@@ -16,16 +30,23 @@ export function renderBlocks(blocks) {
         return `<${b.t} class="prose-list">${b.items.map((it) => `<li>${it}</li>`).join("")}</${b.t}>`;
       }
       if (b.t === "tbl") {
+        const useNotes = rowNotes && !rowNotesUsed;
+        if (useNotes) rowNotesUsed = true;
         const alignStyle = (idx) => {
           const a = (b.a || [])[idx];
           return a === "c" ? ' style="text-align:center"' : a === "r" ? ' style="text-align:right"' : "";
         };
         const thead = b.h.map((h, i) => `<th${alignStyle(i)}>${h}</th>`).join("");
         const tbody = b.r
-          .map(
-            (row) =>
-              `<tr>${row.map((cell, i) => `<td${alignStyle(i)}>${cell}</td>`).join("")}</tr>`
-          )
+          .map((row, rIdx) => {
+            const rn = useNotes ? rowNotes[rIdx] : "";
+            return `<tr>${row
+              .map((cell, i) => {
+                const sub = i === 0 && rn ? `<div class="plain-cell-note">白话：${formatPlainRich(rn)}</div>` : "";
+                return `<td${alignStyle(i)}>${cell}${sub}</td>`;
+              })
+              .join("")}</tr>`;
+          })
           .join("");
         return `<div class="table-scroll"><table class="data-table"><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table></div>`;
       }
@@ -267,6 +288,7 @@ export function renderDiagnosticTree(topic, state) {
           <button type="button" class="cli-act-btn" data-action="diag-reset">重置诊断</button>
         </div>
       </div>
+      ${renderPlainLead("排障思路", getPlainTopicDetail(topic.id)?.sec?.diag, "is-diag")}
       <div class="diag-grid">
         <div class="diag-stepper">
           <div class="diag-trail">${trailHtml}</div>
@@ -320,6 +342,7 @@ function renderPlainGuideBox(topic) {
           <p>${formatPlainInline(g.analogy)}</p>
         </div>
       </div>
+      ${renderPlainAnalogyAnim(topic.id)}
       ${jargonHtml}
       ${
         g.pitfall
@@ -332,6 +355,7 @@ function renderPlainGuideBox(topic) {
 
 export function renderTheorySections(topic, state) {
   const f = state.sectionFilter;
+  const detail = getPlainTopicDetail(topic.id);
   const parts = [];
 
   if (f === "all" || f === "theory") {
@@ -346,8 +370,13 @@ export function renderTheorySections(topic, state) {
         </div>
         <div class="card-body">
           ${renderPlainGuideBox(topic)}
-          ${renderBlocks(topic.theory)}
-          ${topic.transitions.length ? `<div style="height:14px"></div>${renderBlocks(topic.transitions)}` : ""}
+          ${renderPlainLead("理论速懂", detail?.sec?.theory)}
+          ${renderBlocks(topic.theory, { headingNotes: detail?.th })}
+          ${
+            topic.transitions.length
+              ? `${renderPlainLead("演变速懂", detail?.sec?.transitions, "is-sub")}${renderBlocks(topic.transitions, { headingNotes: detail?.tr })}`
+              : ""
+          }
         </div>
       </section>
     `);
@@ -363,7 +392,10 @@ export function renderTheorySections(topic, state) {
           </div>
           <span class="card-sub">字段长度 · 典型值 · HEX 片段 · 排障含义</span>
         </div>
-        <div class="card-body">${renderBlocks(topic.fieldsDoc)}</div>
+        <div class="card-body">
+          ${renderPlainLead("报文速懂", detail?.sec?.fields)}
+          ${renderBlocks(topic.fieldsDoc, { headingNotes: detail?.fi })}
+        </div>
       </section>
     `);
   }
@@ -376,7 +408,9 @@ export function renderTheorySections(topic, state) {
       code: t.code,
       echo: t.echo,
     }));
-    const activeKey = String(state.fullCliTabByTopic[topic.id] ?? 0);
+    const activeIdx = Number(state.fullCliTabByTopic[topic.id] ?? 0);
+    const activeKey = String(activeIdx);
+    const activeCliPlain = detail?.cli?.[activeIdx] || "";
     parts.push(`
       <section class="card">
         <div class="card-head">
@@ -387,6 +421,8 @@ export function renderTheorySections(topic, state) {
           <span class="card-sub">${topic.cmdCount} 条主配置命令 · 逐行 1:1 # 中文注释</span>
         </div>
         <div class="card-body">
+          ${renderPlainLead("命令总览", detail?.sec?.cli)}
+          ${renderPlainLead("本页干嘛用", activeCliPlain, "is-cli")}
           ${renderCliViewer({
             groupId: "full-cli",
             tabs: cliTabs,
@@ -405,13 +441,17 @@ export function renderTheorySections(topic, state) {
     const qaHtml = topic.qa
       .map((item, idx) => {
         const isOpen = openSet.has(idx);
+        const qaPlain = detail?.qa?.[idx] || "";
+        const qaPlainHtml = qaPlain
+          ? `<div class="plain-qa-tldr"><span class="plain-mini-kicker">先记大白话</span><span>${formatPlainRich(qaPlain)}</span></div>`
+          : "";
         return `
           <div class="qa-item ${isOpen ? "open" : ""}">
             <button type="button" class="qa-q" data-action="toggle-qa" data-qa="${idx}" aria-expanded="${isOpen}">
               <span>${idx + 1}. ${item.q}</span>
               <span class="qa-chev" aria-hidden="true">▾</span>
             </button>
-            ${isOpen ? `<div class="qa-a">${item.a}</div>` : ""}
+            ${isOpen ? `<div class="qa-a">${qaPlainHtml}${item.a}</div>` : ""}
           </div>
         `;
       })
@@ -427,10 +467,11 @@ export function renderTheorySections(topic, state) {
           <span class="card-sub">点击分支节点交互定位根因</span>
         </div>
         <div class="card-body">
-          ${renderBlocks(topic.faultDoc)}
+          ${renderPlainLead("故障速懂", detail?.sec?.fault)}
+          ${renderBlocks(topic.faultDoc, { rowNotes: detail?.faults })}
           ${renderDiagnosticTree(topic, state)}
           <div class="qa-head">
-            <h3 class="prose-h" style="margin:0">考证与面试自测（${topic.qa.length} 题）</h3>
+            <h3 class="prose-h" style="margin:0">考证与面试自测（${topic.qa.length} 题）<span class="plain-qa-badge">含大白话结论</span></h3>
             <button type="button" class="ctrl-btn" style="height:27px;font-size:11.5px" data-action="toggle-all-qa">
               ${allOpen ? "收起全部" : "展开全部答案"}
             </button>
