@@ -21,6 +21,7 @@ import {
   saveNote,
   saveShowComments,
   saveTheme,
+  THEME_ORDER,
 } from "../lib/storage.js";
 import { renderFlowCard, startPacketFlight } from "../components/flowDiagram.js";
 import { getStepCliTabs, renderPacketInspector } from "../components/packetInspector.js";
@@ -1083,9 +1084,12 @@ function _bootStudioApp(ctx) {
   document.getElementById("btn-home-brand")?.addEventListener("click", goHome);
 
   document.getElementById("btn-theme")?.addEventListener("click", () => {
-    state.theme = state.theme === "dark" ? "light" : "dark";
+    const idx = THEME_ORDER.indexOf(state.theme);
+    state.theme = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
     saveTheme(state.theme);
     applyThemeToDom(state.theme);
+    const names = { dark: "深色", light: "浅色", soft: "柔色" };
+    showToast(`已切换为${names[state.theme] || "深色"}主题`);
   });
 
   const searchInput = document.getElementById("topic-search");
