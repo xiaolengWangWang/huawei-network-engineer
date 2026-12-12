@@ -1,4 +1,5 @@
 import { escHtml } from "../lib/dom.js";
+import { formatPlainInline, getPlainGuide } from "../lib/plainGuides.js";
 import { renderCliViewer } from "./packetInspector.js";
 
 export function renderBlocks(blocks) {
@@ -277,6 +278,58 @@ export function renderDiagnosticTree(topic, state) {
   `;
 }
 
+function renderPlainGuideBox(topic) {
+  const g = getPlainGuide(topic.id);
+  if (!g) return "";
+  const jargonHtml = Array.isArray(g.jargon) && g.jargon.length
+    ? `
+      <div class="plain-jargon-wrap">
+        <div class="plain-guide-label">常见黑话翻译</div>
+        <div class="plain-jargon-grid">
+          ${g.jargon
+            .map(
+              ([term, def]) => `
+                <div class="plain-jargon-item">
+                  <span class="plain-jargon-term">${escHtml(term)}</span>
+                  <span class="plain-jargon-arrow" aria-hidden="true">→</span>
+                  <span class="plain-jargon-def">${formatPlainInline(def)}</span>
+                </div>
+              `
+            )
+            .join("")}
+        </div>
+      </div>
+    `
+    : "";
+  return `
+    <div class="plain-guide-box" aria-label="大白话导读">
+      <div class="plain-guide-head">
+        <div class="plain-guide-title">
+          <span class="plain-guide-dot" aria-hidden="true"></span>
+          <span>先说人话，再看协议</span>
+        </div>
+        <span class="plain-guide-badge">零黑话导读</span>
+      </div>
+      <div class="plain-guide-grid">
+        <div class="plain-guide-panel">
+          <div class="plain-guide-label">它是干嘛的</div>
+          <p>${formatPlainInline(g.why)}</p>
+        </div>
+        <div class="plain-guide-panel">
+          <div class="plain-guide-label">打个比方</div>
+          <p>${formatPlainInline(g.analogy)}</p>
+        </div>
+      </div>
+      ${jargonHtml}
+      ${
+        g.pitfall
+          ? `<div class="plain-pitfall"><span class="plain-pitfall-kicker">最容易踩的坑</span><span>${formatPlainInline(g.pitfall)}</span></div>`
+          : ""
+      }
+    </div>
+  `;
+}
+
 export function renderTheorySections(topic, state) {
   const f = state.sectionFilter;
   const parts = [];
@@ -292,6 +345,7 @@ export function renderTheorySections(topic, state) {
           <span class="card-sub">协议定位 · 设备角色 · 逐跳变化表</span>
         </div>
         <div class="card-body">
+          ${renderPlainGuideBox(topic)}
           ${renderBlocks(topic.theory)}
           ${topic.transitions.length ? `<div style="height:14px"></div>${renderBlocks(topic.transitions)}` : ""}
         </div>

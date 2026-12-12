@@ -1,4 +1,5 @@
 import { escHtml } from "../lib/dom.js";
+import { formatPlainInline, getPlainGuide } from "../lib/plainGuides.js";
 
 const LAYER_LABELS = {
   l2: "L2",
@@ -316,8 +317,19 @@ export function renderPacketInspector(topic, state) {
     compact: true,
   });
 
+  const plainGuide = getPlainGuide(topic.id);
+  const stepPlainText = plainGuide
+    ? faultActive && plainGuide.faultStep
+      ? plainGuide.faultStep
+      : (plainGuide.steps && plainGuide.steps[state.stepIdx]) || ""
+    : "";
+  const plainStepHtml = stepPlainText
+    ? `<div class="plain-step-banner ${faultActive ? "is-fault" : ""}"><span class="plain-step-kicker">${faultActive ? "⚠ 故障说人话" : "这一步说人话"}</span><span class="plain-step-text">${formatPlainInline(stepPlainText)}</span></div>`
+    : "";
+
   return `
     <div class="inspector-body">
+      ${plainStepHtml}
       <div class="wire-banner ${faultActive ? "is-fault" : ""}">
         <span class="wire-label">${faultActive ? "⚠ 异常线速帧" : "线速帧摘要"}</span>
         <span>${escHtml(wireText)}</span>
