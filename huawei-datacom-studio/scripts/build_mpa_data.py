@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compile all 26 indexed Huawei Datacom v3.2 documents into split per-page ESM modules."""
+from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone

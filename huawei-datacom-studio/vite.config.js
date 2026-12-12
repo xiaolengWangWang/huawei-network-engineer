@@ -1,5 +1,8 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
+import { writeFileSync } from "node:fs";
+
+const COURSES_REDIRECT_HTML = "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n  <title>正在跳转到课程中心 · 华为数通一站式学习中心</title>\n  <script>location.replace(\"index.html\" + (location.hash || \"#catalog\"));</script>\n  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#070c17;color:#e6edf7;font:14px/1.6 system-ui,-apple-system,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}a{color:#38bdf8;text-decoration:none}a:hover{text-decoration:underline}</style>\n</head>\n<body>\n  <p>课程中心已与首页知识总览合并，正在跳转… <a href=\"index.html#catalog\">立即打开首页课程中心 →</a></p>\n</body>\n</html>\n";
 
 function adjustFileFallbackForDist() {
   return {
@@ -10,6 +13,9 @@ function adjustFileFallbackForDist() {
       return html
         .replace('__HDS_OFFLINE_PREFIX__="../offline-pages/"', '__HDS_OFFLINE_PREFIX__="../../offline-pages/"')
         .replace('__HDS_OFFLINE_PREFIX__="./offline-pages/"', '__HDS_OFFLINE_PREFIX__="../offline-pages/"');
+    },
+    closeBundle() {
+      writeFileSync(resolve(__dirname, "dist/courses.html"), COURSES_REDIRECT_HTML, "utf-8");
     },
   };
 }

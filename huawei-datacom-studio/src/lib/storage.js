@@ -2,6 +2,8 @@ const KEY_MASTERED = "huawei_datacom_studio_mastered_v1";
 const KEY_THEME = "huawei_datacom_studio_theme_v1";
 const KEY_NOTES = "huawei_datacom_studio_notes_v1";
 const KEY_COMMENTS = "huawei_datacom_studio_comments_v1";
+const KEY_AUTO_REFRESH = "huawei_datacom_studio_auto_refresh_24h_v1";
+const KEY_LAST_REFRESH = "huawei_datacom_studio_last_refresh_ts_v1";
 
 export function loadMastered() {
   try {
@@ -49,6 +51,45 @@ export function loadShowComments() {
 export function saveShowComments(flag) {
   try {
     localStorage.setItem(KEY_COMMENTS, flag ? "1" : "0");
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadAutoRefresh24h() {
+  try {
+    const v = localStorage.getItem(KEY_AUTO_REFRESH);
+    return v === null ? true : v === "1";
+  } catch {
+    return true;
+  }
+}
+
+export function saveAutoRefresh24h(flag) {
+  try {
+    localStorage.setItem(KEY_AUTO_REFRESH, flag ? "1" : "0");
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadLastRefreshAt() {
+  const now = Date.now();
+  try {
+    const raw = Number(localStorage.getItem(KEY_LAST_REFRESH));
+    if (Number.isFinite(raw) && raw > 0 && raw <= now + 60_000) {
+      return raw;
+    }
+    localStorage.setItem(KEY_LAST_REFRESH, String(now));
+  } catch {
+    // Ignore
+  }
+  return now;
+}
+
+export function saveLastRefreshAt(ts) {
+  try {
+    localStorage.setItem(KEY_LAST_REFRESH, String(Math.floor(ts)));
   } catch {
     // Ignore
   }

@@ -58,10 +58,19 @@ log() {
 }
 
 if ! mkdir "$LOCK_DIR" 2>/dev/null; then
-  log "已有同步任务正在运行，本次跳过。"
-  exit 0
+  LOCK_PID="$(cat "$LOCK_DIR/pid" 2>/dev/null || true)"
+  if [[ -n "$LOCK_PID" ]] && kill -0 "$LOCK_PID" 2>/dev/null; then
+    log "已有同步任务正在运行 (PID ${LOCK_PID})，本次跳过。"
+    exit 0
+  fi
+  rm -rf "$LOCK_DIR" 2>/dev/null || true
+  if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+    log "已有同步任务正在运行，本次跳过。"
+    exit 0
+  fi
 fi
-trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
+printf '%s\n' "$$" > "$LOCK_DIR/pid" 2>/dev/null || true
+trap 'rm -rf "$LOCK_DIR" 2>/dev/null || true' EXIT
 
 resolve_branch() {
   local flows="docs/.vitepress/data/flows"
@@ -110,7 +119,11 @@ else
   WORK_REPO="$UPSTREAM_DIR"
 fi
 
-STAMP_KEY="${ACTIVE_BRANCH}:${ACTIVE_SHA}"
+COURSES_BLOB=""
+if [[ "$WORK_REPO" == "$UPSTREAM_DIR" && "$BRANCH" == "main" ]]; then
+  COURSES_BLOB="$(git -C "$UPSTREAM_DIR" rev-parse "origin/main:huawei-datacom-studio/public/courses.html" 2>/dev/null || true)"
+fi
+STAMP_KEY="${ACTIVE_BRANCH}:${ACTIVE_SHA}${COURSES_BLOB:+:courses=${COURSES_BLOB}}"
 PREV_STAMP=""
 if [[ -f "$STAMP_FILE" ]]; then
   PREV_STAMP="$(cat "$STAMP_FILE" 2>/dev/null || true)"
@@ -137,6 +150,67 @@ if [[ ! -d "$WORK_REPO/docs/.vitepress/data/flows" ]]; then
   log "错误: 分支 ${ACTIVE_BRANCH} (${ACTIVE_SHA:0:7}) 中尚未包含 docs/.vitepress/data/flows。"
   log "请先将 PR #9 合并到 main 分支；如需临时同步特性分支，可执行: ./scripts/sync-and-build.sh --branch feat/docs-vitepress-v3"
   exit 2
+fi
+
+UPSTREAM_STUDIO="${WORK_REPO}/huawei-datacom-studio"
+if [[ -d "$UPSTREAM_STUDIO/src" && -f "$UPSTREAM_STUDIO/src/components/courseCenter.js" && "$UPSTREAM_STUDIO" != "$STUDIO_ROOT" ]]; then
+  log "0/3 同步上游 huawei-datacom-studio 前端源码与脚本..."
+  python3 - "$UPSTREAM_STUDIO" "$STUDIO_ROOT" <<'PYEOF'
+from __future__ import annotations
+import fnmatch, os, shutil, sys, tempfile
+
+src_root, dst_root = sys.argv[1], sys.argv[2]
+SKIP_DIRS = {"node_modules", "dist", "offline-pages", ".upstream-repo", ".offline-pages-staging", ".git", ".vite", "__pycache__"}
+SKIP_PATS = {".DS_Store", "*.pyc", ".last-sync*"}
+EXEC_REL = {
+    "serve.py",
+    "scripts/build_mpa_data.py",
+    "scripts/build_mpa_dist.py",
+    "scripts/sync-and-build.sh",
+    "scripts/install-mac-launchd.sh",
+}
+
+updated = 0
+for dirpath, dirnames, filenames in os.walk(src_root):
+    dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+    rel_dir = os.path.relpath(dirpath, src_root)
+    target_dir = dst_root if rel_dir == "." else os.path.join(dst_root, rel_dir)
+    os.makedirs(target_dir, exist_ok=True)
+    for fname in filenames:
+        if any(fnmatch.fnmatch(fname, p) for p in SKIP_PATS):
+            continue
+        sfile = os.path.join(dirpath, fname)
+        dfile = os.path.join(target_dir, fname)
+        rel = os.path.relpath(sfile, src_root).replace(os.sep, "/")
+        with open(sfile, "rb") as fh:
+            data = fh.read()
+        same = False
+        if os.path.isfile(dfile):
+            with open(dfile, "rb") as fh:
+                same = fh.read() == data
+        if not same:
+            fd, tmp_name = tempfile.mkstemp(dir=target_dir, prefix=".sync-")
+            try:
+                with os.fdopen(fd, "wb") as out:
+                    out.write(data)
+                os.chmod(tmp_name, 0o755 if rel in EXEC_REL else (os.stat(sfile).st_mode & 0o777))
+                os.replace(tmp_name, dfile)
+            except Exception:
+                try:
+                    os.unlink(tmp_name)
+                except OSError:
+                    pass
+                raise
+            updated += 1
+        elif rel in EXEC_REL:
+            os.chmod(dfile, 0o755)
+
+print(f"[sync] 已原子更新 {updated} 个前端/脚本文件")
+PYEOF
+elif [[ -n "$COURSES_BLOB" ]]; then
+  log "0/3 同步 main 分支最新课程中心 public/courses.html (${COURSES_BLOB:0:7})..."
+  mkdir -p "$STUDIO_ROOT/public"
+  git -C "$UPSTREAM_DIR" show "$COURSES_BLOB" > "$STUDIO_ROOT/public/courses.html"
 fi
 
 log "1/3 编译上游 Markdown 与报文流数据..."

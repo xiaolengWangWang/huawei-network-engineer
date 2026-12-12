@@ -13,7 +13,7 @@ SYNC_LABEL="com.xiaoleng.huawei-datacom-studio.sync"
 WEB_PLIST="${AGENTS_DIR}/${WEB_LABEL}.plist"
 SYNC_PLIST="${AGENTS_DIR}/${SYNC_LABEL}.plist"
 PORT=8080
-INTERVAL=600
+INTERVAL=86400
 BRANCH="main"
 REPO_URL="https://github.com/xiaolengWangWang/huawei-network-engineer.git"
 UNINSTALL=0
@@ -29,7 +29,7 @@ while [[ $# -gt 0 ]]; do
       cat <<'USAGE'
 用法: ./scripts/install-mac-launchd.sh [选项]
   --port <端口>       本地常驻服务端口（默认 8080）
-  --interval <秒>     自动检查 GitHub 仓库更新的间隔秒数（默认 600，即每 10 分钟）
+  --interval <秒>     自动检查 GitHub 仓库更新的间隔秒数（默认 86400，即每 24 小时）
   --branch <分支名>   同步分支（默认 main）
   --repo <地址>       上游仓库 URL 或本地路径
   --uninstall         停止并卸载后台服务与自动同步任务
