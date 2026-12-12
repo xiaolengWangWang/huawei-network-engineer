@@ -2,7 +2,7 @@
 
 从业务问题进入课程。每章列出配套短课，点击标题可查看原理、流程图和练习。短课标签代表原始课程难度，可跨级选读。
 
-[课程中心下载](../huawei-datacom-studio/public/courses.html) · [课程设计与依据](course-design.md) · [按现象排查](troubleshooting-index.md)
+[考点与专题自测](exam-points.md) · [课程中心下载](../huawei-datacom-studio/public/courses.html) · [课程设计与依据](course-design.md) · [按现象排查](troubleshooting-index.md)
 
 ## HCIA · [追踪报表的第一个包](../curriculum/hcia/packet-path.md)
 

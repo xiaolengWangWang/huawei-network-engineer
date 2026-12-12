@@ -6,7 +6,7 @@
 
 从总部电脑发出第一个包，到异地机房收齐文件。课程中心把短课、协议实验、情境题和复验记录放在同一条学习路径上。
 
-- [打开课程与知识点地图](guides/course-map.md) · [课程设计与大纲对照](guides/course-design.md)
+- [考点辨析与专题自测](guides/exam-points.md) · [打开课程与知识点地图](guides/course-map.md) · [课程设计与大纲对照](guides/course-design.md)
 - [下载课程中心 HTML](huawei-datacom-studio/public/courses.html) 后用浏览器打开。完整实验室可在本地站点的 `/courses.html` 进入。
 - 从一件故障开始，依次看[跨 VLAN 的回包](curriculum/hcia/office-vlan.md)、[分支回程路由](curriculum/hcip/branch-routing.md)和[异地机房的包长边界](curriculum/hcie/dc-fabric.md)。
 

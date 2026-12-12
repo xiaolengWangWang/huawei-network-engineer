@@ -1,4 +1,4 @@
-const { courses, faults } = JSON.parse(document.querySelector("#course-data").textContent);
+const { courses, faults, interviews } = JSON.parse(document.querySelector("#course-data").textContent);
 const main = document.querySelector("main");
 if (location.protocol === "file:" && location.pathname.endsWith("/public/courses.html")) {
   document.querySelector(".studio").href = "../offline-pages/index.html";
@@ -122,7 +122,7 @@ function search() {
     if (matches(heading)) hits.push(renderCard(c));
     c.chapters.forEach((ch, i) => {
       const link = `#${c.id}/${i + 1}`;
-      if (matches([c.level, ch.title, ch.text].join(" "))) {
+      if (matches([c.level, ch.title, ch.text, ch.point.title, ch.point.prompt, ch.point.why].join(" "))) {
         hits.push(`<a class="hit" href="${link}"><strong>${rich(ch.title)}</strong><span>${c.level} · ${rich(c.title)} / 第 ${i + 1} 章</span></a>`);
       }
       ch.lessons.forEach((item, index) => {
@@ -137,9 +137,87 @@ function search() {
       }
     }
   }
+  if (terms.length) {
+    interviews.forEach((topic, i) => {
+      if (!list.some(c => c.topics.some(t => t.title === topic.title))) return;
+      for (const item of topic.items) {
+        if (matches([topic.title, item.prompt, item.why].join(" "))) {
+          hits.push(`<a class="hit" href="#review/oral/${i}"><strong>${rich(item.prompt)}</strong><span>专题问答 · ${rich(topic.title)}</span></a>`);
+        }
+      }
+    });
+  }
   document.querySelector("#results").innerHTML = hits.length
     ? `<div class="${terms.length ? "tiles" : "grid"}">${hits.join("")}</div>`
     : '<p class="box">没有匹配结果。试试其他关键词，或将主课等级切换到「全部」。</p>';
+}
+
+function pointCard(course, index, retry = false) {
+  const point = course.chapters[index].point;
+  const selected = retry ? undefined : read(course).picks?.[point.prompt];
+  const answered = typeof selected === "boolean";
+  const correct = selected === point.answer;
+  return `<section class="point" data-course="${course.id}" data-chapter="${index}">
+    <div class="foot"><strong>${rich(point.title)}</strong>
+      <a class="sub" href="#${course.id}/${index+1}">${course.level} · ${rich(course.chapters[index].title)} ↗</a></div>
+    <p>${rich(point.prompt)}</p>
+    <div class="row">${[true, false].map(value => `<button class="btn ${selected === value ? "" : "secondary"}"
+      aria-pressed="${selected === value}" data-choice="${value}">${value ? "正确" : "错误"}</button>`).join("")}</div>
+    <div role="status">${answered ? `<p><b class="${correct ? "good" : "bad"}">${correct ? "答对了" : "再想一想"}。</b>${rich(point.why)}</p>` : ""}</div>
+  </section>`;
+}
+
+main.addEventListener("click", event => {
+  const button = event.target.closest("[data-choice]");
+  if (!button) return;
+  const section = button.closest(".point");
+  const course = courses.find(c => c.id === section.dataset.course);
+  const index = Number(section.dataset.chapter);
+  const progress = read(course);
+  progress.picks ??= {};
+  progress.picks[course.chapters[index].point.prompt] = button.dataset.choice === "true";
+  save(course, progress);
+  section.outerHTML = pointCard(course, index);
+});
+
+function reviewPage(mode, selectedTopic) {
+  const tabs = [["points", "考点辨析"], ["wrong", "错题重练"], ["oral", "专题问答"]];
+  const current = tabs.some(([id]) => id === mode) ? mode : "points";
+  main.innerHTML = `<h1>考点复习</h1><div class="bar"><div class="row">
+    ${tabs.map(([id,name]) => `<a class="btn ${current === id ? "" : "secondary"}" href="#review/${id}">${name}</a>`).join("")}
+    </div><input class="search" type="search" placeholder="搜索本组考点或解析" aria-label="搜索本组考点或解析"></div>
+    <div class="box" id="review-items"></div>`;
+  const input = main.querySelector(".search");
+  function list() {
+    const terms = input.value.toLowerCase().trim().split(/\s+/);
+    const matches = text => terms.every(term => text.toLowerCase().includes(term));
+    const rows = [];
+    if (current === "oral") {
+      interviews.forEach((topic, i) => {
+        const items = topic.items.filter(q => matches([topic.title, q.prompt, q.why].join(" ")));
+        if (!items.length) return;
+        rows.push(`<section id="topic-${i}"><h3>${original(topic)}</h3>${items.map(item =>
+          `<details><summary>${rich(item.prompt)}</summary><p>${rich(item.why)}</p></details>`).join("")}</section>`);
+      });
+    } else {
+      for (const course of courses) {
+        const picks = read(course).picks || {};
+        course.chapters.forEach((chapter, index) => {
+          const point = chapter.point;
+          const retry = current === "wrong";
+          if (retry && (picks[point.prompt] === undefined || picks[point.prompt] === point.answer)) return;
+          if (matches([course.level, chapter.title, point.title, point.prompt, point.why].join(" "))) {
+            rows.push(pointCard(course,index,retry));
+          }
+        });
+      }
+    }
+    main.querySelector("#review-items").innerHTML = rows.join("") ||
+      (current === "wrong" && !input.value ? "暂无待重练的辨析题。" : "没有匹配结果。");
+  }
+  list();
+  input.oninput = list;
+  if (current === "oral") document.getElementById("topic-" + selectedTopic)?.scrollIntoView();
 }
 
 function mine() {
@@ -189,6 +267,8 @@ function study(course, step, lesson) {
       <h1>${rich(chapter.title)}</h1>
       ${number === 1 ? `<div class="intro">${rich(course.intro)}</div>` : ""}
       ${paragraphs(chapter.text)}
+      <h2>考点辨析</h2>
+      ${pointCard(course, number - 1)}
       <div class="actions">
         ${number > 1 ? `<a href="${link(number-1)}">← 上一章</a>` : "<span></span>"}
         <button class="btn" id="complete">${progress.done.includes(number-1) ? "" : "标为已读，"}${number === course.chapters.length ? "进入实验" : "下一章"} →</button>
@@ -281,7 +361,7 @@ function showResult(article, course, progress) {
 function render() {
   const [page,step,lesson] = location.hash.slice(1).split("/");
   const course = courses.find(c => c.id === page);
-  const active = ["faults","mine"].includes(page) ? page : "catalog";
+  const active = ["faults","mine","review"].includes(page) ? page : "catalog";
   for (const a of document.querySelectorAll("nav a")) {
     if (a.hash === "#" + active) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
@@ -290,6 +370,7 @@ function render() {
   window.scrollTo(0,0);
   main.focus({preventScroll:true});
   if (course) study(course,step,lesson);
+  else if (active === "review") reviewPage(step,lesson);
   else if (active === "mine") mine();
   else if (active === "faults") troubleshooting();
   else catalog();

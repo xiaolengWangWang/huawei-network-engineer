@@ -97,6 +97,53 @@ def read_faults(owner):
     return rows
 
 
+def exam_material(courses, topics):
+    checkpoints = yaml.safe_load(read(ROOT / "curriculum/checkpoints.yml"))
+    if set(checkpoints) != {course["id"] for course in courses}:
+        raise ValueError("主课与考点目录不一致")
+    for course in courses:
+        rows = checkpoints[course["id"]]
+        if len(rows) != len(course["chapters"]):
+            raise ValueError(f"{course['id']} 每章需要一个考点")
+        for chapter, (title, prompt, answer, why) in zip(course["chapters"], rows):
+            if not isinstance(answer, bool) or not all((title, prompt, why)):
+                raise ValueError(f"{title} 判断题字段不完整")
+            chapter["point"] = dict(title=title, prompt=prompt, answer=answer, why=why)
+
+    interviews = []
+    for topic in topics.values():
+        path = Path("docs") / Path(topic["route"]).with_suffix(".md")
+        text = read(ROOT / path).partition("### 考证与面试自测")[2].split("\n## ")[0]
+        items = re.findall(r"^\d+\. \*\*(.+?)\*\* *\n +(.+)$", text, re.M)
+        if not items or len(items) != len(re.findall(r"^\d+\. ", text, re.M)):
+            raise ValueError(f"{path} 自测题格式需要检查")
+        interviews.append({"title": topic["title"], "path": path.as_posix(),
+                           "items": [{"prompt": q, "why": a} for q, a in items]})
+    return interviews
+
+
+def review_guide(data):
+    lines = ["# 数通考点与专题自测", "",
+             "先判断每条陈述，再展开解析。判断题为课程原创，专题问答提取自仓库原文。"
+             "设备行为与命令需结合具体型号及版本核对。", "",
+             "[知识点地图](course-map.md) · [大纲对照](course-design.md)", ""]
+    for course in data["courses"]:
+        lines.extend([f"## {course['level']} · [{course['title']}](../{course['path']})", ""])
+        for chapter in course["chapters"]:
+            point = chapter["point"]
+            verdict = "正确" if point["answer"] else "错误"
+            lines.extend([f"**{point['title']}**　{point['prompt']}", "",
+                          "<details><summary>查看解析</summary>", "",
+                          f"{verdict}。{point['why']}", "", "</details>", ""])
+    lines.extend(["## 专题口述练习", ""])
+    for topic in data["interviews"]:
+        lines.extend([f"### [{topic['title']}](../{topic['path']}#考证与面试自测)", ""])
+        for item in topic["items"]:
+            lines.extend([item["prompt"], "", "<details><summary>专题参考答案</summary>", "",
+                          item["why"], "", "</details>", ""])
+    return "\n".join(lines)
+
+
 def assemble():
     routes = yaml.safe_load(read(OUTLINE))
     docs = {doc["id"]: doc for doc in collect_documents()}
@@ -123,7 +170,7 @@ def assemble():
             owner.setdefault(item["path"], course["id"] + "/lab")
     if sorted(item["id"] for c in courses for item in c["review"]) != sorted(questions):
         raise ValueError("请按题号逐一关联 HCIA 复习题")
-    return {"courses": courses, "faults": read_faults(owner)}
+    return {"courses": courses, "faults": read_faults(owner), "interviews": exam_material(courses, topics)}
 
 
 def course_map(courses):
@@ -131,7 +178,7 @@ def course_map(courses):
         "# 数通课程与知识点地图", "",
         "从业务问题进入课程。每章列出配套短课，点击标题可查看原理、流程图和练习。"
         "短课标签代表原始课程难度，可跨级选读。", "",
-        "[课程中心下载](../huawei-datacom-studio/public/courses.html) · "
+        "[考点与专题自测](exam-points.md) · [课程中心下载](../huawei-datacom-studio/public/courses.html) · "
         "[课程设计与依据](course-design.md) · [按现象排查](troubleshooting-index.md)", "",
     ]
     for course in courses:
@@ -161,7 +208,8 @@ def main():
     source = ROOT / "scripts/course-center"
     html = read(source / "index.html").replace("/* STYLE */", read(source / "style.css"))
     html = html.replace("/* SCRIPT */", read(source / "app.js")).replace("/* CONTENT */", payload)
-    for path, text in ((GUIDE, course_map(courses)), (CENTER, html)):
+    outputs = {GUIDE: course_map(courses), GUIDE.with_name("exam-points.md"): review_guide(data), CENTER: html}
+    for path, text in outputs.items():
         if args.check:
             if not path.exists() or read(path) != text:
                 raise SystemExit(f"{path.name} 需要更新，请运行 python3 scripts/build_courses.py")
