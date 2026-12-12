@@ -1873,7 +1873,7 @@ function _bootStudioApp(ctx) {
       rerenderFlowOnly();
     } else if (e.key === "v" || e.key === "V") {
       e.preventDefault();
-      state.flowView = state.flowView === "seq" ? "seq" : "topo";
+      state.flowView = state.flowView === "seq" ? "topo" : "seq";
       rerenderFlowOnly();
     } else if (e.key === "p" || e.key === "P") {
       e.preventDefault();
