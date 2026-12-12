@@ -17,6 +17,7 @@ from pathlib import Path
 JS_ORDER = [
     "src/lib/storage.js",
     "src/lib/dom.js",
+    "src/lib/plainGuides.js",
     "src/components/flowDiagram.js",
     "src/components/packetInspector.js",
     "src/components/theoryPanel.js",
