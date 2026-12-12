@@ -2,6 +2,59 @@ import { escHtml, makeRouteHref } from "../lib/dom.js";
 import { renderMiniFlowSvg } from "./flowDiagram.js";
 import { renderBlocks } from "./theoryPanel.js";
 import { filterManifestTopics, matchesSearch } from "./shell.js";
+import {
+  ccCountGlobalMatches,
+  ccGetCourses,
+  ccGetFaults,
+  ccGetSummaryStats,
+  ccHasData,
+  ccRenderCard,
+  ccRenderStoryBanner,
+  ccRenderUnifiedNav,
+} from "./courseCenter.js";
+
+const HDS_AUTO_REFRESH_MS = 24 * 60 * 60 * 1000;
+
+function hdsPad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function hdsFmtClock(ts) {
+  const d = new Date(ts);
+  return `${hdsPad2(d.getMonth() + 1)}-${hdsPad2(d.getDate())} ${hdsPad2(d.getHours())}:${hdsPad2(d.getMinutes())}`;
+}
+
+export function buildHomeRefreshCopy(state) {
+  const sync = state.sync || {};
+  const enabled = state.autoRefresh24h !== false;
+  const lastTs = Number(state.lastRefreshAt) || Date.now();
+  const nextTs = lastTs + HDS_AUTO_REFRESH_MS;
+  const remMs = Math.max(0, nextTs - Date.now());
+  const totalMin = Math.ceil(remMs / 60000);
+  const hrs = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  const remLabel = remMs <= 0 ? "即将刷新" : hrs > 0 ? `${hrs} 小时 ${mins} 分` : `${Math.max(1, mins)} 分钟`;
+
+  let dotCls = enabled ? "is-on" : "is-off";
+  let title = enabled ? "24 小时自动刷新已开启" : "24 小时自动刷新已暂停";
+  if (sync.running) {
+    dotCls = "is-running";
+    title = "正在检查并刷新内容…";
+  } else if (sync.status === "updated") {
+    dotCls = "is-on";
+    title = "已获取最新内容，点击刷新加载";
+  } else if (sync.status === "error") {
+    dotCls = "is-err";
+    title = "最近一次同步未完成（点击「分支与日志」查看原因）";
+  }
+
+  const branchTag = (sync.branch || sync.defaultBranch || "main").trim() || "main";
+  const meta = enabled
+    ? `分支：${branchTag} · 上次刷新：${hdsFmtClock(lastTs)} · 下次自动刷新：${hdsFmtClock(nextTs)}（剩余 ${remLabel}）`
+    : `分支：${branchTag} · 上次刷新：${hdsFmtClock(lastTs)} · 仅在点击「手动刷新」时更新`;
+
+  return { dotCls, title, meta, enabled, running: Boolean(sync.running) };
+}
 
 function renderTopicCard(ctx, state, t, { withThumb = false } = {}) {
   const done = state.masteredIds.has(t.id);
@@ -29,7 +82,7 @@ function renderTopicCard(ctx, state, t, { withThumb = false } = {}) {
   `;
 }
 
-export function renderHomeView(ctx, state) {
+export function renderHomeLabsSection(ctx, state) {
   const m = ctx.manifest;
   const list = filterManifestTopics(m, state);
   const tokens = state.searchQuery.toLowerCase().split(/\s+/).filter(Boolean);
@@ -37,9 +90,8 @@ export function renderHomeView(ctx, state) {
     if (state.trackFilter !== "ALL" && r.track !== state.trackFilter) return false;
     return matchesSearch(`${r.track} ${r.label} ${r.symptom} ${r.breakpoint} ${r.cmd}`, tokens);
   });
-
-  const subHubs = m.pages.filter((p) =>
-    p.type !== "home" && matchesSearch(`${p.short} ${p.title} ${p.route} ${p.sourceDoc}`, tokens)
+  const subHubs = m.pages.filter(
+    (p) => p.type !== "home" && matchesSearch(`${p.short} ${p.title} ${p.route} ${p.sourceDoc}`, tokens)
   );
   const hubDescs = {
     "hcia-index": "7 篇基础接入与服务专题 · 全部带交互式 5 步报文流",
@@ -49,37 +101,38 @@ export function renderHomeView(ctx, state) {
     "posters-index": "19 套微缩拓扑交互海报卡片 · 支持单/双平面与级别筛选",
     "doc-schema": "v3.2 五段式知识文档元数据、报文流 Schema 与质量契约",
   };
-
-  const hubsGridHtml = `
-    <div class="ov-section-title">
-      <span>文档导航与功能专页</span>
-      <span class="card-sub">${subHubs.length} 个入口</span>
-    </div>
-    <div class="hub-card-grid">
-      ${subHubs
-        .map((p) => {
-          const href = makeRouteHref(ctx, p.route);
-          const accent =
-            p.track === "HCIA"
-              ? "var(--hcia)"
-              : p.track === "HCIP"
-                ? "var(--hcip)"
-                : p.track === "HCIE"
-                  ? "var(--hcie)"
-                  : "var(--accent)";
-          return `
-            <a class="hub-card" href="${escHtml(href)}" data-route-link="${escHtml(p.route)}" style="--hub-accent:${accent}">
-              <div class="hub-card-top">
-                <strong>${escHtml(p.short)}</strong>
-                <span class="mono-sm" style="color:var(--text-3)">${escHtml(p.route)}</span>
-              </div>
-              <div class="hub-card-desc">${escHtml(hubDescs[p.id] || p.title)}</div>
-            </a>
-          `;
-        })
-        .join("")}
-    </div>
-  `;
+  const hubsGridHtml = subHubs.length
+    ? `
+      <div class="ov-section-title">
+        <span>文档导航与功能专页</span>
+        <span class="card-sub">${subHubs.length} 个入口</span>
+      </div>
+      <div class="hub-card-grid">
+        ${subHubs
+          .map((p) => {
+            const href = makeRouteHref(ctx, p.route);
+            const accent =
+              p.track === "HCIA"
+                ? "var(--hcia)"
+                : p.track === "HCIP"
+                  ? "var(--hcip)"
+                  : p.track === "HCIE"
+                    ? "var(--hcie)"
+                    : "var(--accent)";
+            return `
+              <a class="hub-card" href="${escHtml(href)}" data-route-link="${escHtml(p.route)}" style="--hub-accent:${accent}">
+                <div class="hub-card-top">
+                  <strong>${escHtml(p.short)}</strong>
+                  <span class="mono-sm" style="color:var(--text-3)">${escHtml(p.route)}</span>
+                </div>
+                <div class="hub-card-desc">${escHtml(hubDescs[p.id] || p.title)}</div>
+              </a>
+            `;
+          })
+          .join("")}
+      </div>
+    `
+    : "";
 
   const sectionsHtml = m.tracks
     .map((tr) => {
@@ -100,53 +153,19 @@ export function renderHomeView(ctx, state) {
 
   const runbooksHref = makeRouteHref(ctx, "runbooks/index.html");
   const topicFaultStep = new Map(m.topics.map((t) => [t.id, t.faultStep]));
-
-  const intro = tokens.length ? `
-    <div class="ov-section-title" role="status">匹配 ${list.length} 个专题 · ${subHubs.length} 个导航页 · ${matrixRows.length} 条排障记录</div>
-  ` : `
-    <div class="ov-hero">
-      <div class="hero-meta" style="margin-bottom:8px">
-        <span class="track-badge track-HCIA">MPA v${escHtml(m.version)}</span>
-        <span class="rfc-tag">Docs v${escHtml(m.docsVersion)}</span>
-        <span class="rfc-tag">一文档一页面</span>
-        ${m.syncedCommit ? `<span class="rfc-tag mono-sm" title="同步时间：${escHtml(m.syncedAt || "")}">${escHtml(m.syncedBranch || "main")}@${escHtml(m.syncedCommit)}</span>` : ""}
-      </div>
-      <h1>华为数通交互式协议实验室</h1>
-      <p>初学者可以从 HCIA 的 TCP/IP 与 ARP 开始，逐跳观察报文，点击字段查看对应的十六进制字节。熟悉基础后，在 HCIP 练习 OSPF 路由分析，或进入 HCIE 学习 VXLAN。排障时，先预测故障位置，再对照 VRP 配置验证判断。</p>
-      <p>${ctx.mode === "mpa" ? `<a class="section-more-link" href="${escHtml(ctx.basePath)}courses.html">进入课程中心 · 分章学习与实验考核 →</a>　` : ""}<a class="section-more-link" href="https://github.com/xiaolengWangWang/huawei-network-engineer" target="_blank" rel="noopener noreferrer">查看上游文档仓库（GitHub）</a></p>
-      <div class="kpi-row">
-        <div class="kpi-box">
-          <div class="kpi-val" style="color:var(--hcia)">${m.pageCount}</div>
-          <div class="kpi-lbl">独立 HTML 文档页面</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-val" style="color:var(--ok)">${m.stepCount}</div>
-          <div class="kpi-lbl">交互式报文演变步骤</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-val" style="color:var(--proto)">${m.dualPlaneCount}</div>
-          <div class="kpi-lbl">控制面 / 数据面双平面图</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-val" style="color:var(--hcie)">${m.validatedCommandCount.toLocaleString("en-US")}</div>
-          <div class="kpi-lbl">校验 VRP 命令总数</div>
-        </div>
-      </div>
-    </div>
-
-  `;
   return `
-    ${intro}
-    ${subHubs.length ? hubsGridHtml : ""}
+    ${hubsGridHtml}
     ${sectionsHtml || '<div class="nav-empty">当前筛选条件下无匹配专题。</div>'}
-
     <div class="card" style="margin-top:24px">
       <div class="card-head">
         <div class="card-title-group">
           <span class="card-step-num" style="background:var(--fault-soft);color:var(--fault)">⚠</span>
-          <h2 class="card-title">故障速查（${matrixRows.length}）</h2>
+          <h2 class="card-title">协议故障速查矩阵（${matrixRows.length}）</h2>
         </div>
-        <a class="section-more-link" href="${escHtml(runbooksHref)}" data-route-link="runbooks/index.html">进入排障速查专页 →</a>
+        <div style="display:flex;gap:14px;flex-wrap:wrap">
+          ${ccHasData(ctx) ? '<a class="section-more-link" href="#faults">统一排障中心（含课程现象引导） →</a>' : ""}
+          <a class="section-more-link" href="${escHtml(runbooksHref)}" data-route-link="runbooks/index.html">排障速查专页 →</a>
+        </div>
       </div>
       <div class="card-body">
         <div class="table-scroll">
@@ -185,6 +204,271 @@ export function renderHomeView(ctx, state) {
         </div>
       </div>
     </div>
+  `;
+}
+
+export function renderHomeView(ctx, state) {
+  const m = ctx.manifest;
+  const list = filterManifestTopics(m, state);
+  const tokens = state.searchQuery.toLowerCase().split(/\s+/).filter(Boolean);
+  const hasCourses = ccHasData(ctx);
+  const ccStats = hasCourses ? ccGetSummaryStats(ctx) : null;
+  const courses = hasCourses ? ccGetCourses(ctx) : [];
+  const ccFaults = hasCourses ? ccGetFaults(ctx) : [];
+
+  if (tokens.length) {
+    const ccSearchHits = hasCourses
+      ? ccCountGlobalMatches(ctx, state, state.searchQuery, state.trackFilter)
+      : { count: 0, html: "", truncated: false };
+    const matchedFaults = ccFaults.filter((f) =>
+      matchesSearch(`${f.symptom} ${f.check} ${f.target} ${f.path}`, tokens)
+    );
+    const matrixRows = m.runbookMatrix.filter((r) => {
+      if (state.trackFilter !== "ALL" && r.track !== state.trackFilter) return false;
+      return matchesSearch(`${r.track} ${r.label} ${r.symptom} ${r.breakpoint} ${r.cmd}`, tokens);
+    });
+    const subHubs = m.pages.filter(
+      (p) => p.type !== "home" && matchesSearch(`${p.short} ${p.title} ${p.route} ${p.sourceDoc}`, tokens)
+    );
+    return `
+      ${hasCourses ? ccRenderUnifiedNav(ctx, state, "overview") : ""}
+      <div class="ov-section-title" role="status">
+        <span>匹配 ${ccSearchHits.count} 条课程/短课 · ${list.length} 个协议专题 · ${subHubs.length} 个导航页 · ${matchedFaults.length + matrixRows.length} 条排障记录</span>
+      </div>
+      ${
+        ccSearchHits.count
+          ? `<div class="ov-section-title" style="margin-top:10px">
+              <span>课程、章节与延伸短课</span>
+              <a class="section-more-link" href="#catalog">在课程目录中筛选（${ccSearchHits.count} 条${ccSearchHits.truncated ? "，显示前 14 条" : ""}）→</a>
+            </div>
+            <div class="cc-global-hits">${ccSearchHits.html}</div>`
+          : ""
+      }
+      ${
+        matchedFaults.length
+          ? `<div class="ov-section-title" style="margin-top:10px">
+              <span>匹配现象排障引导</span>
+              <a class="section-more-link" href="#faults">全部 ${ccFaults.length} 条 →</a>
+            </div>
+            <div class="cc-tiles cc-global-hits">
+              ${matchedFaults
+                .map(
+                  (f) => `<a class="cc-hit" href="#${escHtml(f.target)}"><strong>${escHtml(f.symptom)}</strong><span>${escHtml(f.check)}</span></a>`
+                )
+                .join("")}
+            </div>`
+          : ""
+      }
+      ${renderHomeLabsSection(ctx, state)}
+    `;
+  }
+
+  const hr = buildHomeRefreshCopy(state);
+  const heroHtml = `
+    <div class="ov-hero">
+      <div class="hero-meta" style="margin-bottom:8px">
+        <span class="track-badge track-HCIA">MPA v${escHtml(m.version)}</span>
+        <span class="rfc-tag">Docs v${escHtml(m.docsVersion)}</span>
+        ${ccStats ? `<span class="rfc-tag">${ccStats.courseCount} 门主课 · ${ccStats.totalChapters} 章 · ${ccStats.totalLessons} 短课</span>` : ""}
+        <span class="rfc-tag">一文档一页面</span>
+        ${m.syncedCommit ? `<span class="rfc-tag mono-sm" title="同步时间：${escHtml(m.syncedAt || "")}">${escHtml(m.syncedBranch || "main")}@${escHtml(m.syncedCommit)}</span>` : ""}
+      </div>
+      <h1>华为数通一站式学习中心</h1>
+      <p>将 <strong>${ccStats ? ccStats.courseCount : 12} 门场景主课</strong>（分章阅读、${ccStats ? ccStats.totalLessons : 229} 个延伸短课与实验考核）与 <strong>${m.topicCount} 个交互式协议实验室</strong>（动态报文流、十六进制字段高亮与 VRP 排障）按 HCIA / HCIP / HCIE 融为一体，从读懂概念到抓包验证无缝切换。</p>
+      <p class="hero-quick-links">
+        ${hasCourses ? `<a class="section-more-link" href="#packet-path/1">开始第一课：追踪报表的第一个包 →</a>` : ""}
+        <a class="section-more-link" href="https://github.com/xiaolengWangWang/huawei-network-engineer" target="_blank" rel="noopener noreferrer">上游文档仓库（GitHub） ↗</a>
+      </p>
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <div class="kpi-val" style="color:var(--hcia)">${ccStats ? ccStats.courseCount : m.pageCount}</div>
+          <div class="kpi-lbl">${ccStats ? `场景主课 · ${ccStats.totalLessons} 短课` : "独立 HTML 文档页面"}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" style="color:var(--ok)">${m.topicCount}</div>
+          <div class="kpi-lbl">交互式协议实验室（共 ${m.pageCount} 页）</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" style="color:var(--proto)">${m.stepCount}</div>
+          <div class="kpi-lbl">报文演变步骤 · ${m.dualPlaneCount} 双平面</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" style="color:var(--hcie)">${m.validatedCommandCount.toLocaleString("en-US")}</div>
+          <div class="kpi-lbl">校验 VRP 命令总数</div>
+        </div>
+      </div>
+      <div id="home-refresh-bar" class="home-refresh-bar">
+        <div class="home-refresh-info">
+          <div class="home-refresh-head">
+            <span id="home-refresh-dot" class="hr-dot ${hr.dotCls}" aria-hidden="true"></span>
+            <strong id="home-refresh-title">${escHtml(hr.title)}</strong>
+          </div>
+          <div id="home-refresh-meta" class="home-refresh-meta">${escHtml(hr.meta)}</div>
+        </div>
+        <div class="home-refresh-actions">
+          <button id="btn-toggle-auto-refresh" type="button" class="ctrl-btn hr-toggle ${hr.enabled ? "active" : ""}" data-action="toggle-auto-refresh" aria-pressed="${hr.enabled ? "true" : "false"}">
+            ${hr.enabled ? "24h 自动刷新：开" : "24h 自动刷新：关"}
+          </button>
+          <button type="button" class="ctrl-btn" data-action="open-sync-modal">分支与日志</button>
+          <button id="btn-home-refresh" type="button" class="ctrl-btn primary hr-refresh-btn ${hr.running ? "is-syncing" : ""}" data-action="home-manual-refresh" ${hr.running ? "disabled" : ""}>
+            <svg class="sync-ico" viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15.2 9a6.2 6.2 0 1 1-1.5-4.05"/>
+              <path d="M15.4 2.8v2.9h-2.9"/>
+            </svg>
+            <span class="hr-refresh-lbl">${hr.running ? "刷新中…" : "手动刷新"}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (!hasCourses) {
+    return heroHtml + renderHomeLabsSection(ctx, state);
+  }
+
+  const filterBarHtml = `
+    <div class="cc-bar">
+      <div class="cc-filters" role="group" aria-label="按认证级别筛选融合知识">
+        ${["ALL", "HCIA", "HCIP", "HCIE"]
+          .map(
+            (tr) =>
+              `<button type="button" data-action="cc-home-track" data-track="${tr}" aria-pressed="${state.trackFilter === tr}">${tr === "ALL" ? "全部级别" : tr}</button>`
+          )
+          .join("")}
+      </div>
+      <label class="cc-search-wrap">
+        <input id="cc-home-search" class="cc-search" type="search" value="${escHtml(state.searchQuery)}"
+          aria-label="统一搜索课程、短课、协议专题、RFC 与故障" placeholder="搜课程、短课、协议、VRP 或故障..." autocomplete="off" />
+      </label>
+    </div>
+  `;
+
+  const unifiedTracksHtml = m.tracks
+    .filter((tr) => state.trackFilter === "ALL" || state.trackFilter === tr.id)
+    .map((tr) => {
+      const trCourses = courses.filter((c) => c.level === tr.id);
+      const trTopics = m.topics.filter((t) => t.track === tr.id);
+      const trHref = makeRouteHref(ctx, tr.route);
+      const masteredInTrack = trTopics.filter((t) => state.masteredIds.has(t.id)).length;
+      const trLessonSum = trCourses.reduce(
+        (sum, c) => sum + (c.chapters || []).reduce((s2, ch) => s2 + (ch.lessons || []).length, 0),
+        0
+      );
+      return `
+        <section class="ut-track-section" style="--ut-accent:${tr.color}" aria-label="${escHtml(tr.label)}">
+          <div class="ut-track-head">
+            <div class="ut-track-title-row">
+              <span class="nav-dot" style="background:${tr.color};width:10px;height:10px"></span>
+              <h2>${escHtml(tr.label)}</h2>
+              <span class="rfc-tag">${trCourses.length} 门主课 · ${trLessonSum} 短课</span>
+              <span class="rfc-tag">${trTopics.length} 个协议实验室${masteredInTrack ? `（已掌握 ${masteredInTrack}）` : ""}</span>
+            </div>
+            <a class="section-more-link" href="${escHtml(trHref)}" data-route-link="${escHtml(tr.route)}">打开 ${escHtml(tr.short)} 路线页 →</a>
+          </div>
+          <div class="cc-grid ut-course-grid">
+            ${trCourses.map((c) => ccRenderCard(ctx, state, c, { showChapters: true })).join("")}
+          </div>
+          <div class="ut-lab-subhead">
+            <span>${escHtml(tr.short)} 全部交互式协议实验室（点击直接演练动态报文与抓包）</span>
+            <small>${trTopics.length} 专题</small>
+          </div>
+          <div class="cc-lab-mini-grid">
+            ${trTopics
+              .map((t) => {
+                const done = state.masteredIds.has(t.id);
+                const hasNote = Boolean(state.notes && state.notes[t.id] && state.notes[t.id].trim());
+                const href = makeRouteHref(ctx, t.route);
+                const fQuery = `mode=fault&step=${t.faultStep}`;
+                const fHref = makeRouteHref(ctx, t.route, fQuery);
+                return `<div class="cc-lab-mini-card">
+                  <a class="cc-lab-mini-body" href="${escHtml(href)}" data-route-link="${escHtml(t.route)}">
+                    <div class="ov-card-top">
+                      <span class="track-badge track-${t.track}">${t.track} · #${String(t.num).padStart(2, "0")}</span>
+                      <span class="ov-card-flags">
+                        ${hasNote ? '<span class="nav-note-dot" title="已有学习笔记">✎</span>' : ""}
+                        ${t.dualPlane ? '<span class="nav-dual">双平面</span>' : ""}
+                        ${done ? '<span class="nav-check">✓</span>' : ""}
+                      </span>
+                    </div>
+                    <div class="cc-lab-mini-title">${escHtml(t.navLabel)}</div>
+                    <div class="cc-lab-mini-sub">${escHtml(t.flowTitle)}</div>
+                  </a>
+                  <div class="cc-lab-mini-foot">
+                    <span>${t.nodeCount} 节点 · ${t.stepCount} 步</span>
+                    <a class="cc-lab-fault-link" href="${escHtml(fHref)}" data-route-link="${escHtml(t.route)}" data-route-query="${escHtml(fQuery)}">⚠ 模拟故障</a>
+                  </div>
+                </div>`;
+              })
+              .join("")}
+          </div>
+        </section>
+      `;
+    })
+    .join("");
+
+  const subHubs = m.pages.filter((p) => p.type !== "home");
+  const hubDescs = {
+    "hcia-index": "7 篇基础接入与服务专题 · 全部带交互式 5 步报文流",
+    "hcip-index": "7 篇路由协议与高可用专题 · 含双点引入防环与组播双面图",
+    "hcie-index": "5 篇骨干隧道与高级排错专题 · MPLS / VXLAN / SRv6 / Telemetry",
+    "runbooks-index": "19 条现象→截断点→首选 VRP 命令速查矩阵与一键故障跳转",
+    "posters-index": "19 套微缩拓扑交互海报卡片 · 支持单/双平面与级别筛选",
+    "doc-schema": "v3.2 五段式知识文档元数据、报文流 Schema 与质量契约",
+  };
+  const compactHubsHtml = `
+    <div class="ov-section-title" style="margin-top:26px">
+      <span>功能专页与独立路线</span>
+      <span class="card-sub">${subHubs.length} 个入口</span>
+    </div>
+    <div class="hub-card-grid">
+      ${subHubs
+        .map((p) => {
+          const href = makeRouteHref(ctx, p.route);
+          const accent =
+            p.track === "HCIA"
+              ? "var(--hcia)"
+              : p.track === "HCIP"
+                ? "var(--hcip)"
+                : p.track === "HCIE"
+                  ? "var(--hcie)"
+                  : "var(--accent)";
+          return `
+            <a class="hub-card" href="${escHtml(href)}" data-route-link="${escHtml(p.route)}" style="--hub-accent:${accent}">
+              <div class="hub-card-top">
+                <strong>${escHtml(p.short)}</strong>
+                <span class="mono-sm" style="color:var(--text-3)">${escHtml(p.route)}</span>
+              </div>
+              <div class="hub-card-desc">${escHtml(hubDescs[p.id] || p.title)}</div>
+            </a>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+
+  const faultBridgeHtml = `
+    <div class="cc-lab-banner">
+      <div>
+        <strong>统一排障中心（${ccFaults.length} 条场景现象核对 + ${m.runbookMatrix.length} 条 VRP 故障拦截矩阵）</strong>
+        <span>遇到「拿不到 IP」「OSPF 已 Full 但不通」「小包通大包失败」？按现象先查证据，再直达课程章节或一键模拟故障。</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="cc-btn" href="#faults">打开统一排障 →</a>
+        <a class="cc-btn cc-btn-secondary" href="#mine">查看我的学习</a>
+      </div>
+    </div>
+  `;
+
+  return `
+    ${heroHtml}
+    <div id="course-center-section" class="cc-wrap cc-embedded">
+      ${ccRenderUnifiedNav(ctx, state, "overview")}
+      ${ccRenderStoryBanner(ctx, { compact: true })}
+      ${filterBarHtml}
+    </div>
+    ${unifiedTracksHtml}
+    ${faultBridgeHtml}
+    ${compactHubsHtml}
   `;
 }
 
