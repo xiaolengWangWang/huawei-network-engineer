@@ -1,0 +1,52 @@
+{
+  "version": "3.0.0",
+  "max_stub_bytes": 2048,
+  "archive_root": "archive",
+  "keep_deep_lessons": [
+    "HCIA/lessons/dhcp.md",
+    "HCIA/lessons/dhcp-relay.md",
+    "HCIA/lessons/dhcp-snooping.md",
+    "HCIA/lessons/vlanif.md",
+    "HCIA/lessons/stp.md",
+    "HCIA/lessons/trunk.md",
+    "HCIA/lessons/vlan.md",
+    "HCIP/lessons/bgp-missing-prefix.md",
+    "HCIE/lessons/vpn-route-import.md"
+  ],
+  "known_duplicate_slugs": {
+    "dhcp-snooping.md": "HCIA/lessons/dhcp-snooping.md 为深度微课，HCIP/lessons/dhcp-snooping.md 为重复短卡片，统一归档至 archive/HCIP/lessons/dhcp-snooping.md 并指向 docs/hcia/dhcp-dora-relay.md。"
+  },
+  "routes": {
+    "HCIA": [
+      { "prefixes": ["dhcp"], "target": "docs/hcia/dhcp-dora-relay.md", "group": "DHCP 与接入安全" },
+      { "prefixes": ["vlan", "trunk", "hybrid", "access", "qinq", "mux-vlan"], "target": "docs/hcia/vlan-and-vlanif.md", "group": "VLAN / Trunk / VLANIF" },
+      { "prefixes": ["stp", "rstp", "mstp", "eth-trunk", "lacp", "bpdu"], "target": "docs/hcia/stp-and-link-aggregation.md", "group": "二层破环与链路聚合" },
+      { "prefixes": ["arp", "icmp", "ip-", "ipv4", "subnet", "vlsm", "cidr", "tcp", "udp", "osi"], "target": "docs/hcia/tcpip-fundamentals.md", "group": "TCP/IP 与基础转发" },
+      { "prefixes": ["static-route", "routing", "ospf", "rip", "default-route"], "target": "docs/hcia/routing-basics.md", "group": "静态路由与 OSPF 入门" },
+      { "prefixes": ["acl", "nat", "aaa", "ssh", "telnet", "snmp", "ntp", "port-security", "ipsg", "dai"], "target": "docs/hcia/access-security-and-services.md", "group": "ACL / NAT 与基础运维" },
+      { "prefixes": ["ipv6", "nd-", "slaac", "wlan", "capwap", "ppp", "pppoe"], "target": "docs/hcia/ipv6-wlan-wan.md", "group": "IPv6 / WLAN / 广域接入" }
+    ],
+    "HCIP": [
+      { "prefixes": ["ospf"], "target": "docs/hcip/ospfv2-adjacency-lsdb.md", "group": "OSPFv2 深入与 LSDB" },
+      { "prefixes": ["isis", "is-is"], "target": "docs/hcip/isis-routing.md", "group": "IS-IS 协议专题" },
+      { "prefixes": ["bgp"], "target": "docs/hcip/bgp-path-and-policy.md", "group": "BGP 选路与大规模部署" },
+      { "prefixes": ["route-policy", "ip-prefix", "filter", "pbr", "import"], "target": "docs/hcip/route-control.md", "group": "路由策略与流量控制" },
+      { "prefixes": ["vrrp", "bfd", "nqa", "stack", "css", "m-lag", "smart-link"], "target": "docs/hcip/campus-high-availability.md", "group": "园区高可用性" },
+      { "prefixes": ["qos", "car", "wred", "diffserv", "queue", "pq", "wfq", "cbq"], "target": "docs/hcip/qos-engineering.md", "group": "QoS 流量工程" },
+      { "prefixes": ["igmp", "pim", "multicast", "mld"], "target": "docs/hcip/multicast.md", "group": "IP 组播" },
+      { "prefixes": ["dhcp", "snooping", "igmp-snooping", "dot1x", "8021x", "portal", "firewall", "ipsec", "gre"], "target": "docs/hcia/dhcp-dora-relay.md", "group": "跨级重复/安全基础待人工复核" }
+    ],
+    "HCIE": [
+      { "prefixes": ["mpls", "ldp", "vpn", "vrf", "rd-", "rt-", "mp-bgp", "inter-as", "option-a", "option-b", "option-c", "sham-link"], "target": "docs/hcie/mpls-bgp-vpn-labels.md", "group": "MPLS / LDP / BGP VPN" },
+      { "prefixes": ["evpn", "vxlan", "nve", "vtep", "bd-", "esi"], "target": "docs/hcie/vxlan-evpn-fabric.md", "group": "VXLAN 与 BGP EVPN" },
+      { "prefixes": ["srv6", "sr-mpls", "segment-routing", "srh", "ti-lfa", "flex-algo", "sid"], "target": "docs/hcie/sr-and-srv6.md", "group": "SR-MPLS 与 SRv6" },
+      { "prefixes": ["ospfv3", "bgp-flowspec", "rpki", "telemetry", "netconf", "yang", "python", "sd-wan"], "target": "docs/hcie/automation-and-nextgen.md", "group": "IPv6 演进与网络自动化" },
+      { "prefixes": ["cutover", "tshoot", "troubleshoot", "loop", "blackhole", "migration"], "target": "docs/hcie/troubleshooting-and-cutover.md", "group": "复杂排错与割接工程" }
+    ]
+  },
+  "fallback_targets": {
+    "HCIA": "docs/hcia/_uncategorized-stubs.md",
+    "HCIP": "docs/hcip/_uncategorized-stubs.md",
+    "HCIE": "docs/hcie/_uncategorized-stubs.md"
+  }
+}

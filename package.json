@@ -1,0 +1,22 @@
+{
+  "name": "huawei-network-engineer-docs",
+  "version": "3.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Huawei Datacom 知识文档站（动态报文数据流 + 逐字段解析 + 华为 VRP 5/8 注释命令）",
+  "scripts": {
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "python3 scripts/build_indexes_v3.py --root . && vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "docs:index": "python3 scripts/build_indexes_v3.py --root . --sync-root",
+    "docs:validate": "python3 scripts/validate_docs.py --root .",
+    "docs:check": "python3 scripts/build_indexes_v3.py --root . && python3 scripts/validate_docs.py --root .",
+    "docs:migrate:dry": "python3 scripts/migrate_stubs_to_archive.py --repo . --dry-run"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,126 @@
+[
+  {
+    "text": "HCIA · 基础接入与服务",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "专题总览与合并规划",
+        "link": "/hcia/"
+      },
+      {
+        "text": "ACL 包过滤、NAT 地址转换与 SSH / AAA 基础运维深度解析",
+        "link": "/hcia/access-security-and-services"
+      },
+      {
+        "text": "DHCP DORA 跨网段地址获取与中继深度解析",
+        "link": "/hcia/dhcp-dora-relay"
+      },
+      {
+        "text": "IPv6 NDP / SLAAC 无状态配置与 WLAN CAPWAP 隧道深度解析",
+        "link": "/hcia/ipv6-wlan-wan"
+      },
+      {
+        "text": "IPv4 静态路由、最长前缀匹配与单区域 OSPF 入门深度解析",
+        "link": "/hcia/routing-basics"
+      },
+      {
+        "text": "STP / RSTP 破环机制与 Eth-Trunk LACP 链路聚合深度解析",
+        "link": "/hcia/stp-and-link-aggregation"
+      },
+      {
+        "text": "TCP/IP 基础转发、ARP 解析与 TCP 三次握手深度解析",
+        "link": "/hcia/tcpip-fundamentals"
+      },
+      {
+        "text": "VLAN、IEEE 802.1Q 与 VLANIF 跨网段互通深度解析",
+        "link": "/hcia/vlan-and-vlanif"
+      }
+    ]
+  },
+  {
+    "text": "HCIP · 核心路由与高可用",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "专题总览与合并规划",
+        "link": "/hcip/"
+      },
+      {
+        "text": "BGP 状态机、Next-Hop 规则与华为选路策略深度解析",
+        "link": "/hcip/bgp-path-and-policy"
+      },
+      {
+        "text": "VRRP 网关冗余、BFD 快速检测与 iStack / M-LAG 高可用深度解析",
+        "link": "/hcip/campus-high-availability"
+      },
+      {
+        "text": "IS-IS 协议架构、NSAP / NET 编址与 LSP 泛洪同步深度解析",
+        "link": "/hcip/isis-routing"
+      },
+      {
+        "text": "IP 组播 IGMP、RPF 逆向路径校验与 PIM-SM RPT/SPT 切换深度解析",
+        "link": "/hcip/multicast"
+      },
+      {
+        "text": "OSPFv2 邻接建立 7 状态机与 LSDB 同步深度解析",
+        "link": "/hcip/ospfv2-adjacency-lsdb"
+      },
+      {
+        "text": "QoS DiffServ 模型、DSCP 标记与监管整形队列调度深度解析",
+        "link": "/hcip/qos-engineering"
+      },
+      {
+        "text": "路由策略 Route-Policy、前缀列表与双点双向引入防环深度解析",
+        "link": "/hcip/route-control"
+      }
+    ]
+  },
+  {
+    "text": "HCIE · 骨干隧道与高级排错",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "专题总览与合并规划",
+        "link": "/hcie/"
+      },
+      {
+        "text": "OSPFv3、NETCONF / YANG 与 gRPC Telemetry 自动化运维深度解析",
+        "link": "/hcie/automation-and-nextgen"
+      },
+      {
+        "text": "MPLS BGP VPN 路由引入与双层标签转发深度解析",
+        "link": "/hcie/mpls-bgp-vpn-labels"
+      },
+      {
+        "text": "SR-MPLS 与 SRv6 SRH 源路由封装及 EVPN L3VPN 深度解析",
+        "link": "/hcie/sr-and-srv6"
+      },
+      {
+        "text": "复杂网络分层排错方法论与割接工程回退闭环深度解析",
+        "link": "/hcie/troubleshooting-and-cutover"
+      },
+      {
+        "text": "VXLAN 封装与 BGP EVPN 控制面深度解析",
+        "link": "/hcie/vxlan-evpn-fabric"
+      }
+    ]
+  },
+  {
+    "text": "可视化与规范",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "动态报文海报画廊",
+        "link": "/posters/"
+      },
+      {
+        "text": "高频排障速查索引",
+        "link": "/runbooks/"
+      },
+      {
+        "text": "文档规范（v3）",
+        "link": "/_templates/doc-schema"
+      }
+    ]
+  }
+]
