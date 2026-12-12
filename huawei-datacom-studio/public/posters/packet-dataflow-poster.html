@@ -1,0 +1,3070 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>报文数据流动全景海报 · Huawei Datacom</title>
+  <style>
+    :root {
+      --outer-bg: #040812;
+      --bg-0: #060d1b;
+      --bg-1: #0a1428;
+      --bg-2: #0f1d38;
+      --surface: rgba(12, 23, 44, 0.84);
+      --surface-strong: rgba(15, 29, 54, 0.96);
+      --surface-soft: rgba(9, 18, 35, 0.72);
+      --border: rgba(148, 163, 184, 0.2);
+      --border-hi: rgba(56, 189, 248, 0.5);
+      --text: #f8fafc;
+      --text-dim: #cbd5e1;
+      --text-muted: #94a3b8;
+      --slate: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --indigo: #818cf8;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.14), transparent 62%),
+        radial-gradient(ellipse 60% 40% at 88% 85%, rgba(129, 140, 248, 0.12), transparent 60%),
+        var(--outer-bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.65;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 14px 16px 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Floating control dock */
+    .dock {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(7, 14, 28, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: max-width 0.25s ease, opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    body.mode-wide .dock {
+      max-width: 1220px;
+    }
+
+    body.mode-clean .dock {
+      display: none;
+    }
+
+    .dock-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .dock-sep {
+      width: 1px;
+      height: 18px;
+      background: rgba(148, 163, 184, 0.22);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill-btn:hover {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--text);
+    }
+
+    .pill-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+    }
+
+    .pill-btn.fault-btn.active {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #ffe4e6;
+      box-shadow: 0 0 14px rgba(251, 113, 133, 0.24);
+    }
+
+    .pill-btn.normal-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #d1fae5;
+    }
+
+    .pill-btn.ghost {
+      border-color: rgba(148, 163, 184, 0.24);
+      background: rgba(15, 27, 49, 0.65);
+    }
+
+    .dot-ind {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .exit-clean-btn {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 40;
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(7, 14, 28, 0.85);
+      color: var(--text);
+      font-size: 12px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+
+    body.mode-clean .exit-clean-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    body.mode-clean .app-shell {
+      padding-top: 16px;
+    }
+
+    /* Poster sheet */
+    .poster {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      border-radius: 22px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 14% 4%, rgba(56, 189, 248, 0.14), transparent 34%),
+        radial-gradient(circle at 86% 36%, rgba(16, 185, 129, 0.09), transparent 32%),
+        radial-gradient(circle at 50% 82%, rgba(245, 158, 11, 0.08), transparent 38%),
+        linear-gradient(180deg, #070f20 0%, #091326 50%, #060c19 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.68),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      transition: max-width 0.25s ease, border-color 0.25s ease;
+    }
+
+    body.mode-wide .poster {
+      max-width: 1220px;
+    }
+
+    body.state-fault .poster {
+      border-color: rgba(251, 113, 133, 0.42);
+      background:
+        radial-gradient(circle at 18% 4%, rgba(251, 113, 133, 0.14), transparent 36%),
+        radial-gradient(circle at 84% 45%, rgba(251, 113, 133, 0.08), transparent 34%),
+        linear-gradient(180deg, #0a0d1c 0%, #0d1224 52%, #070a15 100%);
+    }
+
+    /* Blueprint grid overlay inside poster */
+    .poster::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top luminous hairline */
+    .poster::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--emerald), var(--indigo), var(--amber), transparent);
+      z-index: 2;
+      transition: background 0.25s ease;
+    }
+
+    body.state-fault .poster::after {
+      background: linear-gradient(90deg, transparent, var(--rose), var(--amber), var(--rose), transparent);
+    }
+
+    .poster-inner {
+      position: relative;
+      z-index: 1;
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .masthead {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .eyebrow-bar {
+      width: 18px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      border-radius: 2px;
+    }
+
+    .telemetry-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #a7f3d0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      letter-spacing: 0.04em;
+    }
+
+    body.state-fault .telemetry-badge {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: rgba(251, 113, 133, 0.14);
+      color: #fecdd3;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: livePulse 1.6s ease-in-out infinite;
+    }
+
+    body.state-fault .pulse-dot {
+      background: var(--rose);
+      box-shadow: 0 0 10px var(--rose);
+    }
+
+    body.is-paused .pulse-dot {
+      animation: none;
+      opacity: 0.45;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .masthead-main {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .poster-title {
+      font-size: clamp(24px, 3.6vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      background: linear-gradient(100deg, #ffffff 15%, #bae6fd 58%, #a7f3d0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    body.state-fault .poster-title {
+      background: linear-gradient(100deg, #ffffff 15%, #fecdd3 60%, #fde68a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .poster-sub {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .legend-chip {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text-dim);
+      background: rgba(15, 27, 49, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Stream Lanes container */
+    .lanes {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .lane-card {
+      position: relative;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(13, 25, 47, 0.84), rgba(8, 16, 32, 0.9));
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 12px 14px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .lane-card.is-hidden {
+      display: none;
+    }
+
+    .lane-card.is-selected {
+      border-color: rgba(56, 189, 248, 0.56);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.16) inset, 0 10px 28px rgba(4, 12, 28, 0.5);
+    }
+
+    body.state-fault .lane-card.is-selected {
+      border-color: rgba(251, 113, 133, 0.58);
+      box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.16) inset, 0 10px 28px rgba(28, 6, 14, 0.45);
+    }
+
+    .lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lane-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .lane-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
+    .lane-num.hcia { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .lane-num.hcip { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .lane-num.hcie { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.42); }
+
+    .lane-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .lane-rfc {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .lane-status {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      background: rgba(56, 189, 248, 0.1);
+      color: #bae6fd;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lane-status.warn {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: rgba(251, 113, 133, 0.14);
+      color: #fecdd3;
+    }
+
+    /* SVG stage */
+    .stage-box {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      background:
+        radial-gradient(ellipse 65% 80% at 50% 50%, rgba(16, 33, 64, 0.65), rgba(5, 11, 23, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.13);
+      overflow: hidden;
+    }
+
+    .flow-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .svg-node {
+      cursor: pointer;
+    }
+
+    .svg-node rect.node-shell {
+      transition: stroke 0.18s ease, fill 0.18s ease;
+    }
+
+    .svg-node:hover rect.node-shell {
+      stroke-opacity: 0.95;
+      fill: #132544;
+    }
+
+    .svg-capsule {
+      cursor: pointer;
+    }
+
+    /* Animated optical dash flow */
+    @keyframes dashRight {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes dashLeft {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 36; }
+    }
+
+    .rail-dash-r {
+      stroke-dasharray: 8 10;
+      animation: dashRight 0.95s linear infinite;
+    }
+
+    .rail-dash-l {
+      stroke-dasharray: 8 10;
+      animation: dashLeft 0.95s linear infinite;
+    }
+
+    .rail-dash-ctrl {
+      stroke-dasharray: 5 7;
+      animation: dashRight 1.15s linear infinite;
+    }
+
+    body.is-paused .rail-dash-r,
+    body.is-paused .rail-dash-l,
+    body.is-paused .rail-dash-ctrl {
+      animation-play-state: paused;
+    }
+
+    .rail-starved {
+      stroke-dasharray: 4 8 !important;
+      animation: none !important;
+      opacity: 0.25 !important;
+    }
+
+    /* Focus-mode transformation bar (shown only in single-protocol focus view) */
+    .transform-strip {
+      display: none;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(6, 13, 27, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    body.mode-focus .lane-card:not(.is-hidden) .transform-strip {
+      display: grid;
+    }
+
+    .tf-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .tf-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .tf-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .tf-op {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    body.state-fault .tf-op {
+      color: #fecdd3;
+      background: rgba(251, 113, 133, 0.16);
+      border-color: rgba(251, 113, 133, 0.55);
+    }
+
+    /* Live wire-tape strip + stage chips */
+    .lane-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-pills {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .stage-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(7, 14, 28, 0.72);
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stage-btn:hover {
+      color: var(--text);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .stage-btn.is-live {
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .stage-btn.is-pinned {
+      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.65);
+    }
+
+    .stage-btn.is-fault {
+      color: #ffe4e6;
+      background: rgba(251, 113, 133, 0.18);
+      border-color: rgba(251, 113, 133, 0.65);
+    }
+
+    .hex-tape {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: rgba(125, 211, 252, 0.85);
+      background: rgba(4, 9, 20, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 7px;
+      padding: 4px 9px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 340px;
+    }
+
+    body.state-fault .hex-tape {
+      color: rgba(253, 164, 175, 0.9);
+      border-color: rgba(251, 113, 133, 0.28);
+    }
+
+    /* Bottom Live Packet Microscope */
+    .microscope {
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(11, 22, 42, 0.92), rgba(7, 14, 28, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    body.state-fault .microscope {
+      border-color: rgba(251, 113, 133, 0.38);
+    }
+
+    .micro-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .micro-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .micro-kicker {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .micro-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .micro-dir {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      background: rgba(15, 29, 54, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .micro-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lock-chip {
+      appearance: none;
+      font-size: 11px;
+      font-family: var(--mono);
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(15, 27, 49, 0.72);
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+
+    .lock-chip.locked {
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+    }
+
+    .wire-bar {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #e2e8f0;
+      background: rgba(4, 9, 20, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-left: 3px solid var(--cyan);
+      border-radius: 8px;
+      padding: 7px 10px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    body.state-fault .wire-bar.fault-active {
+      border-left-color: var(--rose);
+      color: #ffe4e6;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+      gap: 7px;
+    }
+
+    .field-block {
+      appearance: none;
+      text-align: left;
+      padding: 8px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-top-width: 3px;
+      background: rgba(6, 13, 27, 0.84);
+      color: var(--text);
+      font-family: var(--sans);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+      min-width: 0;
+    }
+
+    .field-block:hover {
+      background: rgba(18, 34, 62, 0.94);
+      transform: translateY(-1px);
+    }
+
+    .field-block.layer-l2 { border-top-color: var(--slate); }
+    .field-block.layer-l3 { border-top-color: var(--cyan); }
+    .field-block.layer-l4 { border-top-color: var(--indigo); }
+    .field-block.layer-mpls { border-top-color: var(--amber); }
+    .field-block.layer-proto { border-top-color: var(--emerald); }
+    .field-block.is-fault-field {
+      border-top-color: var(--rose);
+      border-color: rgba(251, 113, 133, 0.55);
+      background: rgba(62, 14, 27, 0.52);
+    }
+
+    .field-block.active {
+      background: rgba(24, 48, 86, 0.92);
+      border-color: rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25) inset;
+    }
+
+    .field-block.is-fault-field.active {
+      border-color: rgba(251, 113, 133, 0.85);
+      box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.35) inset;
+    }
+
+    .fb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .fb-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .fb-val {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #bae6fd;
+      word-break: break-word;
+    }
+
+    .field-block.is-fault-field .fb-val {
+      color: #fecdd3;
+    }
+
+    .micro-bottom {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .detail-box, .cmd-box {
+      border-radius: 10px;
+      background: rgba(5, 11, 23, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .detail-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .detail-hex {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--amber);
+    }
+
+    .detail-desc {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-dim);
+    }
+
+    .cmd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cmd-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--emerald);
+      letter-spacing: 0.06em;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #a7f3d0;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(16, 185, 129, 0.24);
+    }
+
+    .cmd-pre {
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .cmd-comment {
+      color: #64748b;
+    }
+
+    .cmd-line {
+      color: #e2e8f0;
+    }
+
+    /* Poster footer */
+    .colophon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .colophon-brand {
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 50;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(10, 25, 47, 0.95);
+      border: 1px solid rgba(16, 185, 129, 0.6);
+      color: #d1fae5;
+      font-size: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 780px) {
+      .dock {
+        border-radius: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 8px;
+      }
+      .dock-sep {
+        display: none;
+      }
+      .poster-inner {
+        padding: 15px 13px 14px;
+      }
+      .micro-bottom {
+        grid-template-columns: 1fr;
+      }
+      .transform-strip {
+        grid-template-columns: 1fr;
+      }
+      .hex-tape {
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <button type="button" class="exit-clean-btn" id="btn-exit-clean">退出纯净海报 (Esc)</button>
+
+  <div class="app-shell">
+    <nav class="dock" aria-label="海报控制栏">
+      <div class="dock-group" role="tablist" aria-label="协议视图">
+        <button type="button" class="pill-btn active" data-view="all">全景流</button>
+        <button type="button" class="pill-btn" data-view="dhcp">DHCP</button>
+        <button type="button" class="pill-btn" data-view="ospf">OSPF</button>
+        <button type="button" class="pill-btn" data-view="mpls">MPLS VPN</button>
+      </div>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <div class="dock-group" aria-label="运行状态">
+        <button type="button" class="pill-btn normal-btn active" data-fault="0"><span class="dot-ind"></span>正常流</button>
+        <button type="button" class="pill-btn fault-btn" data-fault="1"><span class="dot-ind"></span>故障拦截</button>
+      </div>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <div class="dock-group" aria-label="播放与画幅">
+        <button type="button" class="pill-btn ghost" id="btn-play" aria-label="播放或暂停">暂停</button>
+        <button type="button" class="pill-btn ghost" id="btn-speed" aria-label="切换流速">1.0×</button>
+        <button type="button" class="pill-btn ghost" id="btn-ratio" aria-label="切换画幅">宽屏</button>
+        <button type="button" class="pill-btn ghost" id="btn-clean" aria-label="纯净海报模式">纯净</button>
+      </div>
+    </nav>
+
+    <main class="poster" id="poster">
+      <svg id="svg-shared-defs" width="0" height="0" style="position:absolute;pointer-events:none;overflow:hidden" aria-hidden="true">
+        <defs>
+          <linearGradient id="grad-cyan-r" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+            <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.52" />
+            <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="grad-cyan-l" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+            <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.52" />
+            <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="grad-emerald-l" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0" />
+            <stop offset="65%" stop-color="#10b981" stop-opacity="0.52" />
+            <stop offset="100%" stop-color="#a7f3d0" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="grad-indigo-r" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#818cf8" stop-opacity="0" />
+            <stop offset="65%" stop-color="#818cf8" stop-opacity="0.52" />
+            <stop offset="100%" stop-color="#c7d2fe" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="grad-amber-l" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0" />
+            <stop offset="65%" stop-color="#f59e0b" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#fde68a" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="grad-rose-r" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#fb7185" stop-opacity="0" />
+            <stop offset="100%" stop-color="#fb7185" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="grad-rose-l" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#fb7185" stop-opacity="0" />
+            <stop offset="100%" stop-color="#fb7185" stop-opacity="0.98" />
+          </linearGradient>
+          <filter id="glow-soft" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="3.4" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+      </svg>
+      <div class="poster-inner">
+        <header class="masthead">
+          <div class="masthead-top">
+            <div class="eyebrow"><span class="eyebrow-bar"></span>HUAWEI DATACOM · LIVE PACKET STREAM POSTER</div>
+            <div class="telemetry-badge" id="telemetry-badge">
+              <span class="pulse-dot"></span>
+              <span id="telemetry-text">FLOWING · 3 STREAMS ACTIVE</span>
+            </div>
+          </div>
+          <div class="masthead-main">
+            <div>
+              <h1 class="poster-title">网络报文数据流动全景海报</h1>
+              <p class="poster-sub">封装、改写、核验与双层标签弹栈的实时流向可视化 · 华为 VRP 技术体系</p>
+            </div>
+            <div class="legend-row" aria-label="封装层级图例">
+              <span class="legend-chip"><span class="legend-swatch" style="background:#94a3b8"></span>L2 帧头</span>
+              <span class="legend-chip"><span class="legend-swatch" style="background:#38bdf8"></span>L3 IPv4</span>
+              <span class="legend-chip"><span class="legend-swatch" style="background:#818cf8"></span>UDP/TCP</span>
+              <span class="legend-chip"><span class="legend-swatch" style="background:#f59e0b"></span>MPLS 标签</span>
+              <span class="legend-chip"><span class="legend-swatch" style="background:#10b981"></span>协议载荷</span>
+              <span class="legend-chip"><span class="legend-swatch" style="background:#fb7185"></span>拦截/故障</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="lanes" id="lanes">
+          <!-- 01 HCIA DHCP DORA -->
+          <article class="lane-card is-selected" data-proto="dhcp" id="lane-dhcp">
+            <div class="lane-head">
+              <div class="lane-title-wrap">
+                <span class="lane-num hcia">01 · HCIA</span>
+                <h2 class="lane-title">DHCP DORA 跨网段中继流</h2>
+                <span class="lane-rfc">RFC 2131 / 2132</span>
+              </div>
+              <span class="lane-status" id="status-dhcp">Discover · 广播寻址</span>
+            </div>
+
+            <div class="stage-box">
+              <svg class="flow-svg" id="svg-dhcp" viewBox="0 0 960 228" role="img" aria-label="DHCP DORA 报文跨网段中继动态数据流">
+                <defs>
+                  <clipPath id="clip-dhcp-l"><rect x="176" y="60" width="230" height="122" /></clipPath>
+                  <clipPath id="clip-dhcp-r"><rect x="554" y="60" width="230" height="122" /></clipPath>
+                </defs>
+
+                <!-- Direction annotations -->
+                <text x="291" y="52" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-family="var(--mono)">广播 Broadcast · UDP 68→67 →</text>
+                <text x="669" y="52" text-anchor="middle" fill="#a5b4fc" font-size="10.5" font-family="var(--mono)" id="dhcp-lbl-tr">单播中继 Unicast · UDP 67→67 →</text>
+                <text x="291" y="196" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-family="var(--mono)" id="dhcp-lbl-bl">← 下发 Offer / ACK · UDP 67→68</text>
+                <text x="669" y="196" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-family="var(--mono)" id="dhcp-lbl-br">← 单播回 giaddr · UDP 67→67</text>
+
+                <!-- Relay rewrite top pill -->
+                <g id="dhcp-gate-badge">
+                  <rect x="380" y="16" width="200" height="26" rx="13" fill="rgba(129,140,248,0.16)" stroke="#818cf8" stroke-width="1" />
+                  <text x="480" y="33" text-anchor="middle" fill="#e0e7ff" font-size="10.5" font-family="var(--mono)" font-weight="600">中继改写 giaddr = 10.1.10.1</text>
+                </g>
+
+                <!-- Rails Left Span (176..406) -->
+                <line x1="176" y1="90" x2="406" y2="90" stroke="#38bdf8" stroke-opacity="0.14" stroke-width="10" stroke-linecap="round" />
+                <line x1="176" y1="90" x2="406" y2="90" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="2" />
+                <line x1="176" y1="90" x2="406" y2="90" stroke="#7dd3fc" stroke-width="2" class="rail-dash-r" id="dhcp-rail-tl" />
+
+                <line x1="176" y1="146" x2="406" y2="146" stroke="#10b981" stroke-opacity="0.12" stroke-width="10" stroke-linecap="round" />
+                <line x1="176" y1="146" x2="406" y2="146" stroke="#10b981" stroke-opacity="0.35" stroke-width="2" />
+                <line x1="176" y1="146" x2="406" y2="146" stroke="#6ee7b7" stroke-width="2" class="rail-dash-l" id="dhcp-rail-bl" />
+
+                <!-- Rails Right Span (554..784) -->
+                <line x1="554" y1="90" x2="784" y2="90" stroke="#818cf8" stroke-opacity="0.14" stroke-width="10" stroke-linecap="round" />
+                <line x1="554" y1="90" x2="784" y2="90" stroke="#818cf8" stroke-opacity="0.38" stroke-width="2" />
+                <line x1="554" y1="90" x2="784" y2="90" stroke="#a5b4fc" stroke-width="2" class="rail-dash-r" id="dhcp-rail-tr" />
+
+                <line x1="554" y1="146" x2="784" y2="146" stroke="#10b981" stroke-opacity="0.12" stroke-width="10" stroke-linecap="round" />
+                <line x1="554" y1="146" x2="784" y2="146" stroke="#10b981" stroke-opacity="0.35" stroke-width="2" />
+                <line x1="554" y1="146" x2="784" y2="146" stroke="#6ee7b7" stroke-width="2" class="rail-dash-l" id="dhcp-rail-br" />
+
+                <!-- Ambient micro bit streams & flying packet capsules (clipped to spans) -->
+                <g clip-path="url(#clip-dhcp-l)" id="dhcp-flow-l"></g>
+                <g clip-path="url(#clip-dhcp-r)" id="dhcp-flow-r"></g>
+
+                <!-- Fault barrier at SW/Relay left port -->
+                <g id="dhcp-barrier" opacity="0">
+                  <line x1="402" y1="68" x2="402" y2="112" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round" filter="url(#glow-soft)" />
+                  <circle cx="402" cy="90" r="14" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4 3" />
+                  <text x="352" y="126" text-anchor="middle" fill="#fda4af" font-size="10" font-family="var(--mono)" font-weight="700">DROP · 广播止步</text>
+                </g>
+
+                <!-- Pulse rings layer -->
+                <g id="dhcp-fx"></g>
+
+                <!-- Nodes -->
+                <g class="svg-node" data-node-proto="dhcp" data-node-step="0" transform="translate(28, 60)">
+                  <rect class="node-shell" width="148" height="116" rx="14" fill="#0d1b34" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.5" />
+                  <rect x="12" y="11" width="48" height="18" rx="9" fill="rgba(56,189,248,0.16)" />
+                  <text x="36" y="23.5" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="var(--mono)" font-weight="700">HOST</text>
+                  <!-- Minimal PC glyph -->
+                  <rect x="111" y="13" width="22" height="14" rx="2" fill="none" stroke="#7dd3fc" stroke-width="1.4" />
+                  <line x1="117" y1="30" x2="127" y2="30" stroke="#7dd3fc" stroke-width="1.4" />
+                  <text x="74" y="57" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">PC 客户端</text>
+                  <text x="74" y="77" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">5489-98A1-0001</text>
+                  <rect x="16" y="88" width="116" height="19" rx="5" fill="rgba(6,13,27,0.85)" stroke="rgba(56,189,248,0.3)" />
+                  <text x="74" y="101" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="var(--mono)" id="dhcp-pc-ip">IP: 0.0.0.0</text>
+                </g>
+
+                <g class="svg-node" data-node-proto="dhcp" data-node-step="1" transform="translate(406, 60)">
+                  <rect class="node-shell" id="dhcp-relay-shell" width="148" height="116" rx="14" fill="#0d1b34" stroke="#818cf8" stroke-opacity="0.65" stroke-width="1.5" />
+                  <rect x="12" y="11" width="54" height="18" rx="9" fill="rgba(129,140,248,0.18)" />
+                  <text x="39" y="23.5" text-anchor="middle" fill="#c7d2fe" font-size="9.5" font-family="var(--mono)" font-weight="700">RELAY</text>
+                  <!-- Switch cross arrows glyph -->
+                  <path d="M111 17h20m-4-3l4 3-4 3M131 24h-20m4-3l-4 3 4 3" fill="none" stroke="#c7d2fe" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                  <text x="74" y="57" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">SW / 网关</text>
+                  <text x="74" y="77" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">Vlanif10 · 10.1.10.1</text>
+                  <rect x="16" y="88" width="116" height="19" rx="5" fill="rgba(6,13,27,0.85)" stroke="rgba(129,140,248,0.34)" />
+                  <text x="74" y="101" text-anchor="middle" fill="#c7d2fe" font-size="9.5" font-family="var(--mono)" id="dhcp-relay-state">dhcp select relay</text>
+                </g>
+
+                <g class="svg-node" data-node-proto="dhcp" data-node-step="2" transform="translate(784, 60)">
+                  <rect class="node-shell" width="148" height="116" rx="14" fill="#0d1b34" stroke="#10b981" stroke-opacity="0.6" stroke-width="1.5" />
+                  <rect x="12" y="11" width="60" height="18" rx="9" fill="rgba(16,185,129,0.16)" />
+                  <text x="42" y="23.5" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="var(--mono)" font-weight="700">SERVER</text>
+                  <!-- Server stack glyph -->
+                  <rect x="112" y="13" width="20" height="6" rx="1.5" fill="none" stroke="#6ee7b7" stroke-width="1.3" />
+                  <rect x="112" y="22" width="20" height="6" rx="1.5" fill="none" stroke="#6ee7b7" stroke-width="1.3" />
+                  <text x="74" y="57" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">DHCP 服务器</text>
+                  <text x="74" y="77" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">10.1.100.10</text>
+                  <rect x="16" y="88" width="116" height="19" rx="5" fill="rgba(6,13,27,0.85)" stroke="rgba(16,185,129,0.34)" />
+                  <text x="74" y="101" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="var(--mono)">Pool 10.1.10.0/24</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="transform-strip" id="tf-dhcp">
+              <div class="tf-box"><span class="tf-label">入站封装 (INGRESS)</span><span class="tf-val" id="tf-dhcp-in">0.0.0.0 → 255.255.255.255 · giaddr=0.0.0.0</span></div>
+              <span class="tf-op" id="tf-dhcp-op">RELAY 改写</span>
+              <div class="tf-box"><span class="tf-label">出站封装 (EGRESS)</span><span class="tf-val" id="tf-dhcp-out">10.1.10.1 → 10.1.100.10 · giaddr=10.1.10.1</span></div>
+            </div>
+
+            <div class="lane-foot">
+              <div class="stage-pills" id="stages-dhcp"></div>
+              <div class="hex-tape" id="hex-dhcp">01 01 06 00 39 03 F3 26 · Opt53=01 (Discover)</div>
+            </div>
+          </article>
+
+          <!-- 02 HCIP OSPFv2 -->
+          <article class="lane-card" data-proto="ospf" id="lane-ospf">
+            <div class="lane-head">
+              <div class="lane-title-wrap">
+                <span class="lane-num hcip">02 · HCIP</span>
+                <h2 class="lane-title">OSPFv2 邻接建立与 LSDB 同步流</h2>
+                <span class="lane-rfc">RFC 2328 · IP Proto 89</span>
+              </div>
+              <span class="lane-status" id="status-ospf">Hello · 双向邻居协商</span>
+            </div>
+
+            <div class="stage-box">
+              <svg class="flow-svg" id="svg-ospf" viewBox="0 0 960 226" role="img" aria-label="OSPFv2 邻接建立与 MTU 核验动态数据流">
+                <defs>
+                  <clipPath id="clip-ospf-l"><rect x="184" y="60" width="224" height="122" /></clipPath>
+                  <clipPath id="clip-ospf-r"><rect x="552" y="60" width="224" height="122" /></clipPath>
+                </defs>
+
+                <text x="296" y="52" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-family="var(--mono)">R1 → R2 · Hello / DD / LSR / LSAck →</text>
+                <text x="664" y="52" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-family="var(--mono)" id="ospf-lbl-tr">224.0.0.5 / 单播 10.0.12.2 →</text>
+                <text x="296" y="196" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-family="var(--mono)" id="ospf-lbl-bl">← 224.0.0.5 / 单播 10.0.12.1</text>
+                <text x="664" y="196" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-family="var(--mono)">← R2 → R1 · Hello / 空DD / LSU</text>
+
+                <g id="ospf-gate-badge">
+                  <rect x="372" y="16" width="216" height="26" rx="13" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1" />
+                  <text x="480" y="33" text-anchor="middle" fill="#a7f3d0" font-size="10.5" font-family="var(--mono)" font-weight="600">MTU 1500 == 1500 · 校验通过</text>
+                </g>
+
+                <!-- Rails Left (184..408) -->
+                <line x1="184" y1="90" x2="408" y2="90" stroke="#38bdf8" stroke-opacity="0.14" stroke-width="10" stroke-linecap="round" />
+                <line x1="184" y1="90" x2="408" y2="90" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="2" />
+                <line x1="184" y1="90" x2="408" y2="90" stroke="#7dd3fc" stroke-width="2" class="rail-dash-r" id="ospf-rail-tl" />
+
+                <line x1="184" y1="146" x2="408" y2="146" stroke="#10b981" stroke-opacity="0.12" stroke-width="10" stroke-linecap="round" />
+                <line x1="184" y1="146" x2="408" y2="146" stroke="#10b981" stroke-opacity="0.35" stroke-width="2" />
+                <line x1="184" y1="146" x2="408" y2="146" stroke="#6ee7b7" stroke-width="2" class="rail-dash-l" id="ospf-rail-bl" />
+
+                <!-- Rails Right (552..776) -->
+                <line x1="552" y1="90" x2="776" y2="90" stroke="#38bdf8" stroke-opacity="0.14" stroke-width="10" stroke-linecap="round" />
+                <line x1="552" y1="90" x2="776" y2="90" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="2" />
+                <line x1="552" y1="90" x2="776" y2="90" stroke="#7dd3fc" stroke-width="2" class="rail-dash-r" id="ospf-rail-tr" />
+
+                <line x1="552" y1="146" x2="776" y2="146" stroke="#10b981" stroke-opacity="0.12" stroke-width="10" stroke-linecap="round" />
+                <line x1="552" y1="146" x2="776" y2="146" stroke="#10b981" stroke-opacity="0.35" stroke-width="2" />
+                <line x1="552" y1="146" x2="776" y2="146" stroke="#6ee7b7" stroke-width="2" class="rail-dash-l" id="ospf-rail-br" />
+
+                <g clip-path="url(#clip-ospf-l)" id="ospf-flow-l"></g>
+                <g clip-path="url(#clip-ospf-r)" id="ospf-flow-r"></g>
+
+                <!-- Fault barrier at center gate right side -->
+                <g id="ospf-barrier" opacity="0">
+                  <line x1="556" y1="124" x2="556" y2="168" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round" filter="url(#glow-soft)" />
+                  <circle cx="556" cy="146" r="14" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4 3" />
+                  <text x="614" y="122" text-anchor="middle" fill="#fda4af" font-size="10" font-family="var(--mono)" font-weight="700">DROP · MTU≠1400</text>
+                </g>
+
+                <g id="ospf-fx"></g>
+
+                <!-- R1 -->
+                <g class="svg-node" data-node-proto="ospf" data-node-step="0" transform="translate(28, 60)">
+                  <rect class="node-shell" width="156" height="116" rx="14" fill="#0d1b34" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.5" />
+                  <rect x="12" y="11" width="52" height="18" rx="9" fill="rgba(56,189,248,0.16)" />
+                  <text x="38" y="23.5" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="var(--mono)" font-weight="700">SLAVE</text>
+                  <circle cx="130" cy="20" r="8" fill="none" stroke="#7dd3fc" stroke-width="1.4" />
+                  <path d="M126 20h8M130 16v8" stroke="#7dd3fc" stroke-width="1.3" />
+                  <text x="78" y="57" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">R1 · 路由器</text>
+                  <text x="78" y="77" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">RID 1.1.1.1 · .12.1</text>
+                  <rect x="18" y="88" width="120" height="19" rx="5" fill="rgba(6,13,27,0.85)" stroke="rgba(56,189,248,0.34)" />
+                  <text x="78" y="101" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="var(--mono)" id="ospf-r1-state">STATE: INIT</text>
+                </g>
+
+                <!-- Center Inspection Gate -->
+                <g class="svg-node" data-node-proto="ospf" data-node-step="2" transform="translate(408, 64)">
+                  <rect class="node-shell" id="ospf-gate-shell" width="144" height="108" rx="14" fill="rgba(10,25,46,0.92)" stroke="#10b981" stroke-opacity="0.58" stroke-width="1.5" stroke-dasharray="6 3" />
+                  <polygon points="72,14 82,24 72,34 62,24" fill="rgba(16,185,129,0.22)" stroke="#6ee7b7" stroke-width="1.3" id="ospf-diamond" />
+                  <text x="72" y="55" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">邻居参数核验门</text>
+                  <text x="72" y="74" text-anchor="middle" fill="#94a3b8" font-size="9.8" font-family="var(--mono)">Area 0 · Mask /24</text>
+                  <text x="72" y="92" text-anchor="middle" fill="#6ee7b7" font-size="9.8" font-family="var(--mono)" id="ospf-gate-sub">Hello 10s · MTU 1500</text>
+                </g>
+
+                <!-- R2 -->
+                <g class="svg-node" data-node-proto="ospf" data-node-step="1" transform="translate(776, 60)">
+                  <rect class="node-shell" width="156" height="116" rx="14" fill="#0d1b34" stroke="#10b981" stroke-opacity="0.6" stroke-width="1.5" />
+                  <rect x="12" y="11" width="58" height="18" rx="9" fill="rgba(16,185,129,0.16)" />
+                  <text x="41" y="23.5" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="var(--mono)" font-weight="700">MASTER</text>
+                  <circle cx="130" cy="20" r="8" fill="none" stroke="#6ee7b7" stroke-width="1.4" />
+                  <path d="M126 20h8M130 16v8" stroke="#6ee7b7" stroke-width="1.3" />
+                  <text x="78" y="57" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">R2 · 路由器</text>
+                  <text x="78" y="77" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="var(--mono)">RID 2.2.2.2 · .12.2</text>
+                  <rect x="18" y="88" width="120" height="19" rx="5" fill="rgba(6,13,27,0.85)" stroke="rgba(16,185,129,0.34)" />
+                  <text x="78" y="101" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="var(--mono)" id="ospf-r2-state">STATE: 2-WAY</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="transform-strip" id="tf-ospf">
+              <div class="tf-box"><span class="tf-label">R2 宣告参数 (DD)</span><span class="tf-val" id="tf-ospf-in">MTU=1500 · Flags=I|M|MS · RID 2.2.2.2</span></div>
+              <span class="tf-op" id="tf-ospf-op">EXSTART 核验</span>
+              <div class="tf-box"><span class="tf-label">R1 接收判定</span><span class="tf-val" id="tf-ospf-out">MTU 匹配 · 确认 R2 为 Master 进入 Exchange</span></div>
+            </div>
+
+            <div class="lane-foot">
+              <div class="stage-pills" id="stages-ospf"></div>
+              <div class="hex-tape" id="hex-ospf">02 01 00 2C 01 01 01 01 · Type=1 (Hello)</div>
+            </div>
+          </article>
+
+          <!-- 03 HCIE MPLS BGP VPN -->
+          <article class="lane-card" data-proto="mpls" id="lane-mpls">
+            <div class="lane-head">
+              <div class="lane-title-wrap">
+                <span class="lane-num hcie">03 · HCIE</span>
+                <h2 class="lane-title">MPLS BGP VPN 双平面标签流动</h2>
+                <span class="lane-rfc">RFC 4364 / 3032 · 反向转发</span>
+              </div>
+              <span class="lane-status" id="status-mpls">控制面发布 → · 数据面双标 ←</span>
+            </div>
+
+            <div class="stage-box">
+              <svg class="flow-svg" id="svg-mpls" viewBox="0 0 960 264" role="img" aria-label="MPLS BGP VPN 控制面路由发布与数据面双层标签弹栈流动">
+                <defs>
+                  <clipPath id="clip-mpls-a"><rect x="150" y="64" width="136" height="156" /></clipPath>
+                  <clipPath id="clip-mpls-b"><rect x="412" y="64" width="136" height="156" /></clipPath>
+                  <clipPath id="clip-mpls-c"><rect x="674" y="64" width="136" height="156" /></clipPath>
+                </defs>
+
+                <!-- Plane captions above -->
+                <text x="218" y="49" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="var(--mono)">私网 IPv4 路由 →</text>
+                <text x="480" y="49" text-anchor="middle" fill="#a5b4fc" font-size="10" font-family="var(--mono)">MP-BGP VPNv4 · TCP 179 →</text>
+                <text x="742" y="49" text-anchor="middle" fill="#a5b4fc" font-size="10" font-family="var(--mono)">携带 Lab=1025 ERT=1:1 →</text>
+
+                <!-- Top action pills above PE1, P, PE2 -->
+                <g id="mpls-badge-pe1">
+                  <rect x="284" y="14" width="128" height="24" rx="12" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1" />
+                  <text x="348" y="30" text-anchor="middle" fill="#bae6fd" font-size="9.8" font-family="var(--mono)" font-weight="600">加 RD/RT · POP 1025</text>
+                </g>
+                <g id="mpls-badge-p">
+                  <rect x="546" y="14" width="128" height="24" rx="12" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1" />
+                  <text x="610" y="30" text-anchor="middle" fill="#fde68a" font-size="9.8" font-family="var(--mono)" font-weight="600">PHP 弹出外层 2048</text>
+                </g>
+                <g id="mpls-badge-pe2">
+                  <rect x="802" y="14" width="136" height="24" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1" />
+                  <text x="870" y="30" text-anchor="middle" fill="#a7f3d0" font-size="9.8" font-family="var(--mono)" font-weight="600">IRT 1:1 ✓ · PUSH 双标</text>
+                </g>
+
+                <!-- Data plane captions below -->
+                <text x="218" y="236" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="var(--mono)" id="mpls-dlbl-a">← 纯私网 IPv4 (0x0800)</text>
+                <text x="480" y="236" text-anchor="middle" fill="#fcd34d" font-size="10" font-family="var(--mono)" id="mpls-dlbl-b">← 单层 VPN 1025</text>
+                <text x="742" y="236" text-anchor="middle" fill="#fcd34d" font-size="10" font-family="var(--mono)" id="mpls-dlbl-c">← 双层 2048 + 1025</text>
+
+                <!-- Center divider markers -->
+                <text x="218" y="142" text-anchor="middle" fill="#64748b" font-size="9" font-family="var(--mono)">▲ 控制面 / ▼ 数据面</text>
+                <text x="480" y="142" text-anchor="middle" fill="#64748b" font-size="9" font-family="var(--mono)">▲ 路由 / ▼ 业务</text>
+                <text x="742" y="142" text-anchor="middle" fill="#64748b" font-size="9" font-family="var(--mono)">▲ VPNv4 / ▼ MPLS</text>
+
+                <!-- Control plane rails (y = 98, left -> right) -->
+                <line x1="150" y1="98" x2="286" y2="98" stroke="#94a3b8" stroke-opacity="0.16" stroke-width="8" />
+                <line x1="150" y1="98" x2="286" y2="98" stroke="#cbd5e1" stroke-width="2" class="rail-dash-ctrl" id="mpls-crail-a" />
+                <line x1="412" y1="98" x2="548" y2="98" stroke="#818cf8" stroke-opacity="0.16" stroke-width="8" />
+                <line x1="412" y1="98" x2="548" y2="98" stroke="#a5b4fc" stroke-width="2" class="rail-dash-ctrl" id="mpls-crail-b" />
+                <line x1="674" y1="98" x2="810" y2="98" stroke="#818cf8" stroke-opacity="0.16" stroke-width="8" />
+                <line x1="674" y1="98" x2="810" y2="98" stroke="#a5b4fc" stroke-width="2" class="rail-dash-ctrl" id="mpls-crail-c" />
+
+                <!-- Data plane rails (y = 182, right -> left) -->
+                <line x1="150" y1="182" x2="286" y2="182" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="11" />
+                <line x1="150" y1="182" x2="286" y2="182" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="2" />
+                <line x1="150" y1="182" x2="286" y2="182" stroke="#7dd3fc" stroke-width="2" class="rail-dash-l" id="mpls-drail-a" />
+
+                <line x1="412" y1="182" x2="548" y2="182" stroke="#f59e0b" stroke-opacity="0.16" stroke-width="11" />
+                <line x1="412" y1="182" x2="548" y2="182" stroke="#f59e0b" stroke-opacity="0.42" stroke-width="2" />
+                <line x1="412" y1="182" x2="548" y2="182" stroke="#fcd34d" stroke-width="2" class="rail-dash-l" id="mpls-drail-b" />
+
+                <line x1="674" y1="182" x2="810" y2="182" stroke="#f59e0b" stroke-opacity="0.2" stroke-width="11" />
+                <line x1="674" y1="182" x2="810" y2="182" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="2" />
+                <line x1="674" y1="182" x2="810" y2="182" stroke="#fde68a" stroke-width="2" class="rail-dash-l" id="mpls-drail-c" />
+
+                <!-- Clipped moving capsules -->
+                <g clip-path="url(#clip-mpls-a)" id="mpls-flow-a"></g>
+                <g clip-path="url(#clip-mpls-b)" id="mpls-flow-b"></g>
+                <g clip-path="url(#clip-mpls-c)" id="mpls-flow-c"></g>
+
+                <!-- Fault barrier at PE2 control plane ingress -->
+                <g id="mpls-barrier" opacity="0">
+                  <line x1="806" y1="76" x2="806" y2="120" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round" filter="url(#glow-soft)" />
+                  <circle cx="806" cy="98" r="14" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4 3" />
+                  <text x="742" y="128" text-anchor="middle" fill="#fda4af" font-size="9.5" font-family="var(--mono)" font-weight="700">RT 1:1 ≠ 1:2 丢弃</text>
+                </g>
+
+                <!-- Floating pop-label & ring effects (unclipped so detached labels float upward!) -->
+                <g id="mpls-fx"></g>
+
+                <!-- 4 Nodes (w=126, h=148, y=64..212) -->
+                <g class="svg-node" data-node-proto="mpls" data-node-step="0" transform="translate(24, 64)">
+                  <rect class="node-shell" width="126" height="148" rx="14" fill="#0d1b34" stroke="#94a3b8" stroke-opacity="0.58" stroke-width="1.5" />
+                  <rect x="12" y="12" width="38" height="18" rx="9" fill="rgba(148,163,184,0.18)" />
+                  <text x="31" y="24.5" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-family="var(--mono)" font-weight="700">CE1</text>
+                  <text x="63" y="68" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">站点 A</text>
+                  <text x="63" y="88" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="var(--mono)">192.168.1.0/24</text>
+                  <rect x="13" y="114" width="100" height="22" rx="6" fill="rgba(6,13,27,0.85)" stroke="rgba(148,163,184,0.28)" />
+                  <text x="63" y="128.5" text-anchor="middle" fill="#cbd5e1" font-size="9.2" font-family="var(--mono)">纯私网无标签</text>
+                </g>
+
+                <g class="svg-node" data-node-proto="mpls" data-node-step="1" transform="translate(286, 64)">
+                  <rect class="node-shell" width="126" height="148" rx="14" fill="#0d1b34" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.5" />
+                  <rect x="12" y="12" width="40" height="18" rx="9" fill="rgba(56,189,248,0.18)" />
+                  <text x="32" y="24.5" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="var(--mono)" font-weight="700">PE1</text>
+                  <text x="63" y="68" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">边缘路由器</text>
+                  <text x="63" y="88" text-anchor="middle" fill="#7dd3fc" font-size="9.8" font-family="var(--mono)">RD 65000:1</text>
+                  <text x="63" y="103" text-anchor="middle" fill="#a5b4fc" font-size="9.6" font-family="var(--mono)">ERT 1:1 · L:1025</text>
+                  <rect x="13" y="116" width="100" height="20" rx="6" fill="rgba(6,13,27,0.85)" stroke="rgba(56,189,248,0.34)" />
+                  <text x="63" y="129.5" text-anchor="middle" fill="#7dd3fc" font-size="9.2" font-family="var(--mono)">VRF: VPN_A</text>
+                </g>
+
+                <g class="svg-node" data-node-proto="mpls" data-node-step="4" transform="translate(548, 64)">
+                  <rect class="node-shell" width="126" height="148" rx="14" fill="#0d1b34" stroke="#f59e0b" stroke-opacity="0.62" stroke-width="1.5" />
+                  <rect x="12" y="12" width="48" height="18" rx="9" fill="rgba(245,158,11,0.18)" />
+                  <text x="36" y="24.5" text-anchor="middle" fill="#fcd34d" font-size="9.5" font-family="var(--mono)" font-weight="700">CORE</text>
+                  <text x="63" y="68" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">P 骨干设备</text>
+                  <text x="63" y="88" text-anchor="middle" fill="#94a3b8" font-size="9.6" font-family="var(--mono)">无私网 BGP 路由</text>
+                  <text x="63" y="103" text-anchor="middle" fill="#fcd34d" font-size="9.5" font-family="var(--mono)">仅查外层 LSP</text>
+                  <rect x="13" y="116" width="100" height="20" rx="6" fill="rgba(6,13,27,0.85)" stroke="rgba(245,158,11,0.38)" />
+                  <text x="63" y="129.5" text-anchor="middle" fill="#fde68a" font-size="9.2" font-family="var(--mono)">2048 → Imp-Null</text>
+                </g>
+
+                <g class="svg-node" data-node-proto="mpls" data-node-step="3" transform="translate(810, 64)">
+                  <rect class="node-shell" id="mpls-pe2-shell" width="126" height="148" rx="14" fill="#0d1b34" stroke="#10b981" stroke-opacity="0.65" stroke-width="1.5" />
+                  <rect x="12" y="12" width="40" height="18" rx="9" fill="rgba(16,185,129,0.18)" />
+                  <text x="32" y="24.5" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="var(--mono)" font-weight="700">PE2</text>
+                  <text x="63" y="68" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">远端边缘 PE</text>
+                  <text x="63" y="88" text-anchor="middle" fill="#6ee7b7" font-size="9.8" font-family="var(--mono)" id="mpls-pe2-irt">IRT 1:1 (匹配)</text>
+                  <text x="63" y="103" text-anchor="middle" fill="#fcd34d" font-size="9.5" font-family="var(--mono)" id="mpls-pe2-lsp">迭代 LSP 2048</text>
+                  <rect x="13" y="116" width="100" height="20" rx="6" fill="rgba(6,13,27,0.85)" stroke="rgba(16,185,129,0.34)" />
+                  <text x="63" y="129.5" text-anchor="middle" fill="#6ee7b7" font-size="9.2" font-family="var(--mono)" id="mpls-pe2-vrf">VRF: VPN_A</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="transform-strip" id="tf-mpls">
+              <div class="tf-box"><span class="tf-label">入站标签栈 (PE2→P)</span><span class="tf-val" id="tf-mpls-in">[0x8847] [Outer 2048 S=0] [Inner 1025 S=1] [IPv4]</span></div>
+              <span class="tf-op" id="tf-mpls-op">PHP → POP 弹栈</span>
+              <div class="tf-box"><span class="tf-label">出站封装 (PE1→CE1)</span><span class="tf-val" id="tf-mpls-out">[0x0800] [Private IPv4 → 192.168.1.x]</span></div>
+            </div>
+
+            <div class="lane-foot">
+              <div class="stage-pills" id="stages-mpls"></div>
+              <div class="hex-tape" id="hex-mpls">88 47 | 00 80 00 FF | 00 40 11 40 | 45 00</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Synchronized Live Packet Microscope -->
+        <section class="microscope" aria-label="实时报文解包带">
+          <div class="micro-head">
+            <div class="micro-meta">
+              <span class="micro-kicker" id="micro-kicker">LIVE PROBE · HCIA DHCP</span>
+              <span class="micro-name" id="micro-name">1. Discover 客户端广播寻址</span>
+              <span class="micro-dir" id="micro-dir">PC ⟶ SW / 网关</span>
+            </div>
+            <div class="micro-actions">
+              <button type="button" class="lock-chip" id="btn-lock">自动跟随中</button>
+            </div>
+          </div>
+
+          <div class="wire-bar" id="micro-wire"></div>
+          <div class="field-grid" id="micro-fields"></div>
+
+          <div class="micro-bottom">
+            <div class="detail-box">
+              <div class="detail-title">
+                <span id="detail-title">L3 IPv4 · Src / Dst IP</span>
+                <span class="detail-hex" id="detail-hex">HEX: 00 00 00 00 FF FF FF FF</span>
+              </div>
+              <p class="detail-desc" id="detail-desc"></p>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span class="cmd-label" id="cmd-label">HUAWEI VRP 验证与排障命令</span>
+                <button type="button" class="copy-btn" id="btn-copy">复制纯命令</button>
+              </div>
+              <pre class="cmd-pre" id="cmd-pre"></pre>
+            </div>
+          </div>
+        </section>
+
+        <footer class="colophon">
+          <span><span class="colophon-brand">小冷数通视觉蓝图</span> · HUAWEI VRP · RFC 2131 / 2328 / 4364 / 3032</span>
+          <span>点击流动报文、设备节点或阶段可定格解包 · 快捷键 Space 暂停 / F 故障 / P 纯净</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const LAYER_COLORS = {
+        l2: "#94a3b8",
+        l3: "#38bdf8",
+        l4: "#818cf8",
+        mpls: "#f59e0b",
+        proto: "#10b981",
+        rose: "#fb7185"
+      };
+
+      const SPECS = {
+        dhcp: {
+          tag: "HCIA DHCP",
+          cycleSec: 12.5,
+          faultStep: 0,
+          steps: [
+            {
+              short: "1 Discover",
+              title: "1. Discover 客户端广播寻址",
+              status: "Discover · 受限广播寻址",
+              faultStatus: "DROP · 网关漏配 Relay，广播丢弃",
+              dirLabel: "PC ⟶ SW / 网关",
+              span: "l", y: 90, dir: 1, trail: "grad-cyan-r",
+              pcIp: "IP: 0.0.0.0",
+              hex: "01 01 06 00 39 03 F3 26 · Opt53=01 (Discover)",
+              wire: "IPv4(0.0.0.0 → 255.255.255.255, Proto=17) | UDP(68 → 67) | DHCP(op=1, hops=0, giaddr=0.0.0.0, Opt53=1)",
+              faultWire: "DROP @ Vlanif10 | IPv4(0.0.0.0 → 255.255.255.255) | 未启用 dhcp select relay，广播被丢弃",
+              tfIn: "0.0.0.0 → 255.255.255.255 · giaddr=0.0.0.0",
+              tfOp: "发送广播寻址",
+              tfFaultOp: "网关直接丢弃",
+              tfOut: "等待首跳网关 Vlanif10 拦截并中继",
+              tfFaultOut: "无报文到达 DHCP 服务器 10.1.100.10",
+              segs: [
+                { t: "FF:FF", c: "l2", w: 38 },
+                { t: "255.255*", c: "l3", w: 56 },
+                { t: "68→67", c: "l4", w: 38 },
+                { t: "DISC", c: "proto", w: 38 }
+              ],
+              fields: [
+                { layer: "L3 IPv4", cls: "l3", len: "20B", name: "Src / Dst IP", val: "0.0.0.0 → 255.255.255.255", faultVal: "255.255.255.255 (丢弃)", hex: "00 00 00 00 FF FF FF FF", fault: true,
+                  desc: "终端尚无合法 IP，以 0.0.0.0 为源、受限广播 255.255.255.255 为目的发起寻址（Protocol=17 指示 UDP）。",
+                  faultDesc: "受限广播 255.255.255.255 默认无法跨越三层网关 Vlanif10；未配置 dhcp select relay 时直接被丢弃。" },
+                { layer: "L4 UDP", cls: "l4", len: "8B", name: "Sport / Dport", val: "68 → 67", hex: "00 44 00 43",
+                  desc: "DHCP 客户端固定使用 UDP 68 端口发送，中继代理与服务器监听 UDP 67 端口。" },
+                { layer: "DHCP 固定头", cls: "proto", len: "4B", name: "giaddr", val: "0.0.0.0", hex: "00 00 00 00",
+                  desc: "网关中继地址。客户端首次发包固定为 0.0.0.0，等待首跳中继写入接收接口 IP。" },
+                { layer: "DHCP 固定头", cls: "proto", len: "16B", name: "chaddr", val: "5489-98A1-0001", hex: "54 89 98 A1 00 01",
+                  desc: "携带终端 MAC 地址，供服务器分配记录以及交换机 DHCP Snooping 绑定表使用。" },
+                { layer: "DHCP Opt", cls: "proto", len: "3B", name: "Option 53", val: "Type=1 (Discover)", hex: "35 01 01",
+                  desc: "消息类型标识：1=Discover、2=Offer、3=Request、5=ACK、6=NAK。" }
+              ],
+              cmds: [
+                "# 查看 Vlanif10 是否已开启中继与服务器地址",
+                "display dhcp relay interface Vlanif10",
+                "# 实时统计中继收到与丢弃的 DHCP 报文计数",
+                "display dhcp relay statistics"
+              ],
+              faultCmds: [
+                "# 进入终端网关接口补齐 DHCP 中继配置",
+                "interface Vlanif10",
+                " dhcp select relay",
+                " dhcp relay server-ip 10.1.100.10"
+              ]
+            },
+            {
+              short: "2 Relay",
+              title: "2. 网关改写 giaddr 并单播中继",
+              status: "Relay · 写入 giaddr=10.1.10.1",
+              dirLabel: "SW / 网关 ⟶ DHCP 服务器",
+              span: "r", y: 90, dir: 1, trail: "grad-indigo-r",
+              pcIp: "IP: 等待 Offer",
+              hex: "01 01 06 01 0A 01 0A 01 · hops=1 giaddr=10.1.10.1",
+              wire: "IPv4(10.1.10.1 → 10.1.100.10, Proto=17) | UDP(67 → 67) | DHCP(op=1, hops=1, giaddr=10.1.10.1, Opt53=1)",
+              tfIn: "0.0.0.0 → 255.255.255.255 · hops=0 · giaddr=0.0.0.0",
+              tfOp: "广播→单播 · 改写 giaddr",
+              tfOut: "10.1.10.1 → 10.1.100.10 · hops=1 · giaddr=10.1.10.1",
+              segs: [
+                { t: "ETH", c: "l2", w: 28 },
+                { t: ".10.1→.100", c: "l3", w: 54 },
+                { t: "67→67", c: "l4", w: 36 },
+                { t: "GIADDR", c: "proto", w: 46 }
+              ],
+              fields: [
+                { layer: "L3 IPv4", cls: "l3", len: "20B", name: "Src / Dst IP", val: "10.1.10.1 → 10.1.100.10", hex: "0A 01 0A 01 0A 01 64 0A",
+                  desc: "中继将受限广播封装改写为三层单播，发往 dhcp relay server-ip 指定的 DHCP 服务器。" },
+                { layer: "L4 UDP", cls: "l4", len: "8B", name: "Sport / Dport", val: "67 → 67", hex: "00 43 00 43",
+                  desc: "DHCP 中继与远端服务器之间交互时，源目端口均为 UDP 67。" },
+                { layer: "DHCP 固定头", cls: "proto", len: "1B", name: "hops", val: "1 (首跳 +1)", hex: "01",
+                  desc: "每经过一台 DHCP 中继加 1，用于防止中继转发环路。" },
+                { layer: "DHCP 固定头", cls: "proto", len: "4B", name: "giaddr", val: "10.1.10.1 (核心)", hex: "0A 01 0A 01",
+                  desc: "核心定位字段：中继填入接收广播的 Vlanif10 IP，服务器据此匹配 10.1.10.0/24 地址池并回包。" },
+                { layer: "DHCP 固定头", cls: "proto", len: "16B", name: "chaddr", val: "5489-98A1-0001", hex: "54 89 98 A1 00 01",
+                  desc: "跨三层中继后仍完整保留原始客户端 MAC，不会被网关接口 MAC 覆盖。" }
+              ],
+              cmds: [
+                "# 全局启用 DHCP 服务并在网关下发中继指向",
+                "dhcp enable",
+                "display dhcp relay statistics",
+                "# 核查到服务器网段的三层路由可达性",
+                "display ip routing-table 10.1.100.10"
+              ]
+            },
+            {
+              short: "3 Offer",
+              title: "3. Server 返回 Offer 预分配地址",
+              status: "Offer · 预分配 10.1.10.20",
+              dirLabel: "DHCP 服务器 ⟶ 网关 ⟶ PC",
+              span: "both-l", y: 146, dir: -1, trail: "grad-emerald-l",
+              pcIp: "预选: 10.1.10.20",
+              hex: "02 01 06 01 0A 01 0A 14 · yiaddr=10.1.10.20",
+              wire: "IPv4(10.1.100.10 → 10.1.10.1, Proto=17) | UDP(67 → 67/68) | DHCP(op=2, yiaddr=10.1.10.20, Opt53=2 Offer)",
+              tfIn: "10.1.100.10 → 10.1.10.1 (单播回 giaddr)",
+              tfOp: "UDP 67→68 交付",
+              tfOut: "yiaddr=10.1.10.20 · Mask /24 · GW 10.1.10.1",
+              segs: [
+                { t: "ETH", c: "l2", w: 28 },
+                { t: "→.10.1", c: "l3", w: 40 },
+                { t: "67→68", c: "l4", w: 38 },
+                { t: "OFFER .20", c: "proto", w: 66 }
+              ],
+              fields: [
+                { layer: "L3 IPv4", cls: "l3", len: "20B", name: "Src / Dst IP", val: "10.1.100.10 → 10.1.10.1", hex: "0A 01 64 0A 0A 01 0A 01",
+                  desc: "服务器将 Offer 单播发回 giaddr（10.1.10.1），要求服务器必须有去往 10.1.10.0/24 的回程路由。" },
+                { layer: "L4 UDP", cls: "l4", len: "8B", name: "Sport / Dport", val: "67 → 67 / 68", hex: "00 43 00 44",
+                  desc: "服务器至网关段为 67→67，网关剥离中继单播交付回 PC 时转为 67→68。" },
+                { layer: "DHCP 固定头", cls: "proto", len: "1B+4B", name: "op / xid", val: "op=2 · 同 xid", hex: "02 · 39 03 F3 26",
+                  desc: "op=2 代表服务器应答（Boot Reply）；客户端凭相同 xid 事务号匹配本次请求。" },
+                { layer: "DHCP 固定头", cls: "proto", len: "4B", name: "yiaddr", val: "10.1.10.20", hex: "0A 01 0A 14",
+                  desc: "Your IP Address：服务器从 10.1.10.0/24 地址池挑选出的可用地址。" },
+                { layer: "DHCP Opt", cls: "proto", len: "3B", name: "Option 53", val: "Type=2 (Offer)", hex: "35 01 02",
+                  desc: "宣告预分配 IP 及掩码、网关、DNS、租期等网络参数。" }
+              ],
+              cmds: [
+                "# 查看 DHCP 服务器地址池分配使用情况",
+                "display ip pool name pool-vlan10 used",
+                "# 确认服务器具备去往客户端网段的回程路由",
+                "display ip routing-table 10.1.10.0"
+              ]
+            },
+            {
+              short: "4 Request",
+              title: "4. 客户端广播 Request 确认选定",
+              status: "Request · 确认 10.1.10.20",
+              dirLabel: "PC ⟶ 网关 ⟶ DHCP 服务器",
+              span: "both-r", y: 90, dir: 1, trail: "grad-cyan-r",
+              pcIp: "请求: 10.1.10.20",
+              hex: "35 01 03 32 04 0A 01 0A 14 · Opt53=03 (Request)",
+              wire: "IPv4(0.0.0.0 → 255.255.255.255, Proto=17) | UDP(68 → 67) | DHCP(Opt53=3 Request, Opt50=10.1.10.20, Opt54=10.1.100.10)",
+              tfIn: "Opt50=10.1.10.20 · Opt54=10.1.100.10",
+              tfOp: "广播确认 + 中继",
+              tfOut: "通知选中服务器并释放其他未选中 Offer",
+              segs: [
+                { t: "ETH", c: "l2", w: 28 },
+                { t: "REQ", c: "l3", w: 34 },
+                { t: "68→67", c: "l4", w: 38 },
+                { t: "OPT50 .20", c: "proto", w: 60 }
+              ],
+              fields: [
+                { layer: "L3 IPv4", cls: "l3", len: "20B", name: "Src / Dst IP", val: "0.0.0.0 → 255.255.255.255", hex: "00 00 00 00 FF FF FF FF",
+                  desc: "依然使用广播发出，以便同时告知网络中其他未中选的 DHCP 服务器回收预分配地址。" },
+                { layer: "DHCP Opt", cls: "proto", len: "3B", name: "Option 53", val: "Type=3 (Request)", hex: "35 01 03",
+                  desc: "正式向选中的服务器请求租用 Offer 中提供的 IP 地址。" },
+                { layer: "DHCP Opt", cls: "proto", len: "6B", name: "Option 50", val: "10.1.10.20", hex: "32 04 0A 01 0A 14",
+                  desc: "Requested IP Address：显式声明客户端希望获取的 IP 地址。" },
+                { layer: "DHCP Opt", cls: "proto", len: "6B", name: "Option 54", val: "10.1.100.10", hex: "36 04 0A 01 64 0A",
+                  desc: "Server Identifier：指明本次选定的 DHCP 服务器 IP。" }
+              ],
+              cmds: [
+                "# 查看接入交换机 DHCP Snooping 端口信任状态",
+                "display dhcp snooping configuration"
+              ]
+            },
+            {
+              short: "5 ACK",
+              title: "5. ACK 正式确认，租约 86400s 生效",
+              status: "ACK · 10.1.10.20 已生效",
+              dirLabel: "DHCP 服务器 ⟶ 网关 ⟶ PC",
+              span: "both-l", y: 146, dir: -1, trail: "grad-emerald-l",
+              pcIp: "IP: 10.1.10.20 ✓",
+              hex: "35 01 05 33 04 00 01 51 80 · Opt53=05 (86400s)",
+              wire: "IPv4(10.1.100.10 → 10.1.10.20, Proto=17) | UDP(67 → 68) | DHCP(op=2, yiaddr=10.1.10.20, Opt53=5 ACK, Opt51=86400s)",
+              tfIn: "Server 锁定 10.1.10.20 ⇄ 5489-98A1-0001",
+              tfOp: "租约签发 BOUND",
+              tfOut: "终端免费 ARP 冲突检测通过后启用地址",
+              segs: [
+                { t: "ETH", c: "l2", w: 28 },
+                { t: "→.10.20", c: "l3", w: 46 },
+                { t: "67→68", c: "l4", w: 36 },
+                { t: "ACK ✓", c: "proto", w: 46 }
+              ],
+              fields: [
+                { layer: "DHCP 固定头", cls: "proto", len: "4B", name: "yiaddr", val: "10.1.10.20 (BOUND)", hex: "0A 01 0A 14",
+                  desc: "服务器正式确认分配该 IP；PC 收到 ACK 后发送免费 ARP 检测是否冲突。" },
+                { layer: "DHCP Opt", cls: "proto", len: "3B", name: "Option 53", val: "Type=5 (ACK)", hex: "35 01 05",
+                  desc: "最终确认报文；若地址已被占用则回复 Type=6 (NAK) 触发重新 Discover。" },
+                { layer: "DHCP Opt", cls: "proto", len: "6B", name: "Option 51", val: "86400s (24 小时)", hex: "33 04 00 01 51 80",
+                  desc: "租约时长。T1=50% 时单播续租，T2=87.5% 时广播续租。" },
+                { layer: "L4 UDP", cls: "l4", len: "8B", name: "Sport / Dport", val: "67 → 68", hex: "00 43 00 44",
+                  desc: "经网关 Vlanif10 转发至终端 UDP 68 端口完成 DORA 四步闭环。" }
+              ],
+              cmds: [
+                "# 查看交换机生成的 DHCP Snooping 绑定表",
+                "display dhcp snooping user-bind all"
+              ]
+            }
+          ]
+        },
+
+        ospf: {
+          tag: "HCIP OSPFv2",
+          cycleSec: 12.5,
+          faultStep: 2,
+          steps: [
+            {
+              short: "1 Hello Init",
+              title: "1. R1 组播 Hello 发起发现 (Init)",
+              status: "Init · 组播 224.0.0.5 寻邻",
+              dirLabel: "R1 ⟶ R2 (组播)",
+              span: "both-r", y: 90, dir: 1, trail: "grad-cyan-r",
+              r1: "STATE: INIT", r2: "STATE: DOWN→INIT",
+              hex: "02 01 00 2C 01 01 01 01 · Type=1 Nei=[]",
+              wire: "IPv4(10.0.12.1 → 224.0.0.5, Proto=89, TTL=1) | OSPF Hello(Mask=/24, Hello=10, Dead=40, Opt=E, Neighbor=[])",
+              tfIn: "RID 1.1.1.1 · Area 0.0.0.0 · Mask /24",
+              tfOp: "Hello 参数比对",
+              tfOut: "Area / 掩码 / 计时器 / 认证一致 → 录入邻居表",
+              segs: [
+                { t: "01:00:5E", c: "l2", w: 48 },
+                { t: "224.0.0.5", c: "l3", w: 54 },
+                { t: "HELLO", c: "proto", w: 50 }
+              ],
+              fields: [
+                { layer: "L3 IPv4", cls: "l3", len: "20B", name: "Dst / Proto / TTL", val: "224.0.0.5 · P=89 · TTL=1", hex: "E0 00 00 05 · 59 · 01",
+                  desc: "AllSPFRouters 组播地址 224.0.0.5，TTL=1 限制仅在直连链路传播，直接封装在 IP 之上（协议号 89）。" },
+                { layer: "OSPF 头", cls: "proto", len: "24B", name: "Ver / Type / RID", val: "v2 · Type=1 · 1.1.1.1", hex: "02 01 · 01 01 01 01",
+                  desc: "OSPF 公共头固定 24 字节，Type=1 表示 Hello，Area ID=0.0.0.0。" },
+                { layer: "OSPF Hello", cls: "proto", len: "10B", name: "Mask / 计时器", val: "/24 · 10s / 40s", hex: "FF FF FF 00 · 00 0A",
+                  desc: "广播/P2P 链路上掩码、Hello/Dead 间隔及 Options 中的 E/N 比特必须一致才能建邻。" },
+                { layer: "OSPF Hello", cls: "proto", len: "0B", name: "Active Neighbor", val: "[] (空列表)", hex: "--",
+                  desc: "R1 尚未收到 R2 的 Hello，邻居字段为空。" }
+              ],
+              cmds: [
+                "# 查看接口 OSPF 区域、网络类型与 Hello/Dead 计时器",
+                "display ospf interface GigabitEthernet0/0/0"
+              ]
+            },
+            {
+              short: "2 Hello 2-Way",
+              title: "2. R2 回应携带 R1 RID (2-Way)",
+              status: "2-Way · 双向通信确认",
+              dirLabel: "R2 ⟶ R1 (组播)",
+              span: "both-l", y: 146, dir: -1, trail: "grad-emerald-l",
+              r1: "STATE: 2-WAY", r2: "STATE: 2-WAY",
+              hex: "02 01 00 30 02 02 02 02 · Nei=[1.1.1.1]",
+              wire: "IPv4(10.0.12.2 → 224.0.0.5, Proto=89) | OSPF Hello(RID=2.2.2.2, Pri=1, Neighbor=[1.1.1.1])",
+              tfIn: "RID 2.2.2.2 · Neighbor=[1.1.1.1]",
+              tfOp: "发现自身 RID",
+              tfOut: "双方建立双向邻居 (2-Way)，广播网选举 DR/BDR",
+              segs: [
+                { t: "01:00:5E", c: "l2", w: 48 },
+                { t: "224.0.0.5", c: "l3", w: 54 },
+                { t: "NEI:1.1.1.1", c: "proto", w: 62 }
+              ],
+              fields: [
+                { layer: "OSPF 头", cls: "proto", len: "4B", name: "Router ID", val: "2.2.2.2 (更高)", hex: "02 02 02 02",
+                  desc: "R2 的 Router ID 大于 R1，在随后的 ExStart 阶段将胜出成为 Master。" },
+                { layer: "OSPF Hello", cls: "proto", len: "4B", name: "Active Neighbor", val: "[1.1.1.1]", hex: "01 01 01 01",
+                  desc: "R1 在对方 Hello 中看到自己的 RID，立即跃迁为 2-Way 状态。" },
+                { layer: "OSPF Hello", cls: "proto", len: "1B", name: "Router Priority", val: "1 (默认)", hex: "01",
+                  desc: "广播型网络上用于在 2-Way 阶段选举 DR/BDR；为 0 表示不参与选举。" }
+              ],
+              cmds: [
+                "# 查看 OSPF 邻居概要表与角色状态",
+                "display ospf peer brief"
+              ]
+            },
+            {
+              short: "3 空DD MTU",
+              title: "3. 空 DD 主从协商与 MTU 核验 (ExStart)",
+              status: "ExStart · R2 胜出 Master",
+              faultStatus: "DROP · MTU 1500≠1400 卡死 ExStart",
+              dirLabel: "R2 ⟶ R1 (单播)",
+              span: "r", y: 146, dir: -1, trail: "grad-emerald-l",
+              r1: "STATE: EXSTART", r2: "STATE: EXSTART",
+              faultR1: "STUCK: EXSTART", faultR2: "STUCK: EXSTART",
+              hex: "02 02 00 20 05 DC 07 · MTU=1500 I|M|MS",
+              wire: "IPv4(10.0.12.2 → 10.0.12.1, Proto=89) | OSPF DD(MTU=1500, Flags=I|M|MS, Seq=Init, LSAs=0)",
+              faultWire: "DROP @ R1 GE0/0/0 | OSPF DD(Peer MTU=1500 ≠ Local MTU=1400) | 持续重传卡死 ExStart",
+              tfIn: "R2 空 DD · Interface MTU=1500 (0x05DC) · I|M|MS",
+              tfOp: "ospf mtu-enable 核验",
+              tfFaultOp: "MTU 1500 ≠ 1400 丢弃",
+              tfOut: "校验通过 · R2 当选 Master，确定初始 Seq",
+              tfFaultOut: "丢弃对方 DD 并不断重传，邻接停滞 ExStart",
+              segs: [
+                { t: "ETH", c: "l2", w: 28 },
+                { t: ".12.2→.1", c: "l3", w: 46 },
+                { t: "DD MTU:1500", c: "proto", w: 80 }
+              ],
+              fields: [
+                { layer: "OSPF DD", cls: "proto", len: "2B", name: "Interface MTU", val: "1500 字节 (0x05DC)", faultVal: "1500 ≠ 1400 (不匹配)", hex: "05 DC", fault: true,
+                  desc: "华为设备默认填 0 不校验；启用 ospf mtu-enable 后填入实际 MTU 并严格比对两端数值。",
+                  faultDesc: "故障根因：两端启用了 ospf mtu-enable 且 MTU 不一致（1500 vs 1400），DD 报文被丢弃导致邻居长期卡在 ExStart。" },
+                { layer: "OSPF DD", cls: "proto", len: "1B", name: "Flags (I|M|MS)", val: "0x07 (1|1|1)", hex: "07",
+                  desc: "I=1 首个 DD、M=1 后续仍有报文、MS=1 宣称自己为 Master。" },
+                { layer: "OSPF DD", cls: "proto", len: "4B", name: "DD Sequence", val: "Init (随机数)", hex: "00 00 1A 2B",
+                  desc: "主从协商完成后，后续 Exchange 阶段由 Master（R2）控制序列号递增以保证可靠传输。" },
+                { layer: "L3 IPv4", cls: "l3", len: "20B", name: "Src / Dst IP", val: "10.0.12.2 → 10.0.12.1", hex: "0A 00 0C 02 0A 00 0C 01",
+                  desc: "DD 报文在点对点之外通常以单播发送给指定邻居。" }
+              ],
+              cmds: [
+                "# 查看 OSPF 邻居详细状态与主从角色",
+                "display ospf peer",
+                "# 核查 MTU 错包统计（DD MTU mismatch）",
+                "display ospf error"
+              ],
+              faultCmds: [
+                "# 排查接口错误报文中的 Bad packet / MTU 计数",
+                "display ospf error",
+                "# 统一两端接口 MTU（或核对 ospf mtu-enable）",
+                "interface GigabitEthernet0/0/0",
+                " mtu 1500"
+              ]
+            },
+            {
+              short: "4 DD 摘要",
+              title: "4. 携带 LSA Header 交换目录 (Exchange)",
+              status: "Exchange · 互换 LSDB 目录",
+              dirLabel: "R1 ⟶ R2 (跟随 Master Seq)",
+              span: "both-r", y: 90, dir: 1, trail: "grad-cyan-r",
+              r1: "STATE: EXCHANGE", r2: "STATE: EXCHANGE",
+              hex: "02 02 00 5C 05 DC 02 · I:0 M:1 MS:0",
+              wire: "IPv4(10.0.12.1 → 10.0.12.2, Proto=89) | OSPF DD(Flags=I:0 M:1 MS:0, Seq=Master, LSA Headers=20B×N)",
+              tfIn: "Slave R1 置 MS=0 · 复用 R2 Seq",
+              tfOp: "LSDB 摘要比对",
+              tfOut: "标记本地缺失或版本更旧的 LSA 条目",
+              segs: [
+                { t: "ETH", c: "l2", w: 28 },
+                { t: "P=89", c: "l3", w: 34 },
+                { t: "DD HDR×N", c: "proto", w: 74 }
+              ],
+              fields: [
+                { layer: "OSPF DD", cls: "proto", len: "1B", name: "Flags (I|M|MS)", val: "0x02 (0|1|0)", hex: "02",
+                  desc: "R1 承认自己为 Slave（MS=0），仅用 20 字节 LSA 头部目录而非整条 LSA，大幅节省带宽。" },
+                { layer: "OSPF LSA", cls: "proto", len: "20B×N", name: "LSA Headers", val: "Type / LS ID / AdvRtr / Seq", hex: "00 01 02 01 ...",
+                  desc: "三元组唯一标识一条 LSA，再对比序列号、校验和与 Age 决定是否发起 LSR 请求。" }
+              ],
+              cmds: [
+                "# 查看本地 LSDB 数据库摘要列表",
+                "display ospf lsdb"
+              ]
+            },
+            {
+              short: "5 LSR/LSU/Ack",
+              title: "5. LSR→LSU→LSAck 同步完成 (Full)",
+              status: "Full · LSDB 双向一致",
+              dirLabel: "R2 ⟶ R1 (LSU 完整 LSA)",
+              span: "both-l", y: 146, dir: -1, trail: "grad-emerald-l",
+              r1: "STATE: FULL ✓", r2: "STATE: FULL ✓",
+              hex: "02 04 00 68 · Type=3→4→5 (Full Sync)",
+              wire: "OSPF Type=3 LSR(12B×N) → Type=4 LSU(完整 LSA) → Type=5 LSAck(20B×N Header) · 进入 Full",
+              tfIn: "LSR(12B) 按需点菜缺失 LSA",
+              tfOp: "LSU 泛洪 + LSAck 确认",
+              tfOut: "LSDB 完全同步 → 触发 SPF 计算最优路由",
+              segs: [
+                { t: "LSR", c: "l3", w: 34 },
+                { t: "LSU 完整LSA", c: "proto", w: 72 },
+                { t: "ACK", c: "l4", w: 34 }
+              ],
+              fields: [
+                { layer: "OSPF Type=3", cls: "l3", len: "12B×N", name: "LSR 请求", val: "Type + LS ID + AdvRtr", hex: "02 03 ...",
+                  desc: "向邻居精准请求本地缺少或较旧的 LSA 详细内容。" },
+                { layer: "OSPF Type=4", cls: "proto", len: "可变", name: "LSU 更新", val: "完整 LSA 实体", hex: "02 04 ...",
+                  desc: "承载一条或多条完整 LSA 链路状态信息，是真正同步拓扑数据的核心载体。" },
+                { layer: "OSPF Type=5", cls: "l4", len: "20B×N", name: "LSAck 确认", val: "显式头部确认", hex: "02 05 ...",
+                  desc: "回传收到的 LSA Header 做显式可靠确认；请求列表清零后进入 Full。" }
+              ],
+              cmds: [
+                "# 确认邻居已进入 Full 稳态",
+                "display ospf peer brief",
+                "# 验证 SPF 计算出的 OSPF 路由表项",
+                "display ospf routing"
+              ]
+            }
+          ]
+        },
+
+        mpls: {
+          tag: "HCIE MPLS VPN",
+          cycleSec: 13.5,
+          faultStep: 3,
+          steps: [
+            {
+              short: "1 私网引入",
+              title: "1. 控制面：CE1 通告私网路由至 PE1",
+              status: "控制面 · CE1 → PE1 私网路由",
+              dirLabel: "CE1 ⟶ PE1 (控制面)",
+              plane: "ctrl", span: "a", y: 98, dir: 1, trail: "grad-cyan-r",
+              hex: "C0 A8 01 00 / 18 · VRF=VPN_A NextHop=CE1",
+              wire: "PE-CE 私网路由 | Interface 绑定 VPN_A | Prefix=192.168.1.0/24 | NextHop=CE1",
+              tfIn: "CE1 纯 IPv4 前缀 192.168.1.0/24",
+              tfOp: "绑定 VRF VPN_A",
+              tfOut: "写入 PE1 独立 VPN_A 路由表，与公网隔离",
+              segs: [
+                { t: "IPv4", c: "l3", w: 36 },
+                { t: "192.168.1/24", c: "proto", w: 72 }
+              ],
+              fields: [
+                { layer: "私网路由", cls: "proto", len: "4B", name: "Prefix / Mask", val: "192.168.1.0/24", hex: "C0 A8 01 00",
+                  desc: "站点 A 的客户私网路由，允许不同租户重叠使用同一地址段。" },
+                { layer: "PE1 实例", cls: "l3", len: "本地", name: "VPN-Instance", val: "VPN_A", hex: "--",
+                  desc: "PE1 通过接口绑定 ip binding vpn-instance VPN_A 将流量与路由逻辑隔离。" }
+              ],
+              cmds: [
+                "# 检查 PE1 的 VPN_A 实例路由是否已学到站点 A",
+                "display ip routing-table vpn-instance VPN_A"
+              ]
+            },
+            {
+              short: "2 VPNv4 封装",
+              title: "2. 控制面：PE1 注入 RD / Export RT 与内层标签",
+              status: "控制面 · 生成 VPNv4 NLRI",
+              dirLabel: "PE1 ⟶ P (MP-BGP 穿透)",
+              plane: "ctrl", span: "b", y: 98, dir: 1, trail: "grad-indigo-r",
+              hex: "00 40 11 | 00 00 FD E8 00 00 00 01 | RT 1:1",
+              wire: "VPNv4 NLRI(Label=1025, RD=65000:1, Prefix=192.168.1.0/24) | Ext-Community(Export RT=1:1)",
+              tfIn: "32bit IPv4 (192.168.1.0/24)",
+              tfOp: "+64bit RD +24bit Lab",
+              tfOut: "96bit VPNv4 + 标签 1025 + Export RT 1:1",
+              segs: [
+                { t: "1025", c: "mpls", w: 34 },
+                { t: "RD 65000:1", c: "l4", w: 68 }
+              ],
+              fields: [
+                { layer: "MPLS 内层", cls: "mpls", len: "3B", name: "Private Label", val: "1025 (PE1 分配)", hex: "00 40 11",
+                  desc: "由路由发布方 PE1 通过 MP-BGP 分配的内层私网标签，用于未来数据回流时精准定位 VPN_A。" },
+                { layer: "BGP NLRI", cls: "l4", len: "8B", name: "RD (区分符)", val: "65000:1", hex: "00 00 FD E8 00 00 00 01",
+                  desc: "与 32bit IPv4 拼接为 96bit 全局唯一 VPNv4 前缀，解决多租户地址重叠问题。" },
+                { layer: "BGP 扩展团体", cls: "proto", len: "8B", name: "Export RT", val: "1:1", hex: "00 02 00 01 00 00 00 01",
+                  desc: "给发出的 VPNv4 路由贴上染色标签，决定远端哪些 VPN 实例可以导入该路由。" }
+              ],
+              cmds: [
+                "# 查看 PE1 生成的 VPNv4 路由、分配标签与 ERT",
+                "display bgp vpnv4 all routing-table 192.168.1.0 verbose"
+              ]
+            },
+            {
+              short: "3 MP-BGP 传递",
+              title: "3. 控制面：MP-BGP Update 穿越 P 抵达 PE2",
+              status: "控制面 · TCP 179 透传 VPNv4",
+              dirLabel: "P (透传) ⟶ PE2",
+              plane: "ctrl", span: "c", y: 98, dir: 1, trail: "grad-indigo-r",
+              hex: "00 01 80 · AFI=1 SAFI=128 · NH=PE1 Lo0",
+              wire: "IPv4(PE1 Lo0 → PE2 Lo0) | TCP(179) | BGP Update(MP_REACH_NLRI: AFI=1, SAFI=128, NH=PE1 Lo0)",
+              tfIn: "MP-BGP TCP 179 封装在公网 IPv4 内",
+              tfOp: "P 设备透明转发",
+              tfOut: "P 无需感知任何私网 VPN 路由表",
+              segs: [
+                { t: "BGP", c: "l4", w: 30 },
+                { t: "1025", c: "mpls", w: 34 },
+                { t: "ERT 1:1", c: "proto", w: 46 }
+              ],
+              fields: [
+                { layer: "L4 TCP", cls: "l4", len: "20B", name: "MP-BGP 会话", val: "PE1 Lo0 ↔ PE2 Lo0 (179)", hex: "00 B3",
+                  desc: "基于 Loopback0 建立 MP-IBGP 对等体，P 路由器仅按公网 IPv4 转发该 TCP 流。" },
+                { layer: "BGP 属性", cls: "proto", len: "3B", name: "AFI / SAFI", val: "1 / 128 (VPNv4)", hex: "00 01 80",
+                  desc: "MP_REACH_NLRI 携带地址族标识，NextHop 为 PE1 的 32 位 Loopback0 地址。" }
+              ],
+              cmds: [
+                "# 核查 PE1 与 PE2 之间的 VPNv4 对等体是否 Established",
+                "display bgp vpnv4 all peer"
+              ]
+            },
+            {
+              short: "4 RT核验·PUSH",
+              title: "4. PE2 核验 RT 并压入双层标签转发 (数据面)",
+              status: "数据面 · PE2 PUSH 2048 + 1025",
+              faultStatus: "DROP · ERT 1:1 ∩ IRT 1:2 = ∅，转发中断",
+              dirLabel: "PE2 ⟶ P (反向数据面)",
+              plane: "data", span: "c", y: 182, dir: -1, trail: "grad-amber-l",
+              hex: "88 47 | 00 80 00 FF | 00 40 11 40 | 45 00",
+              wire: "Eth(0x8847) | MPLS Outer(2048, S=0, TTL=255) | MPLS Inner(1025, S=1, TTL=64) | Private IPv4(→ 192.168.1.x)",
+              faultWire: "DROP @ PE2 | Check(ERT 1:1 ∩ IRT 1:2) = ∅ | VPNv4 路由拒绝导入 VPN_A，数据面无隧道转发表",
+              tfIn: "PE2 入向核验 ERT 1:1 ∩ IRT 1:1 ✓ → 迭代 LSP 2048",
+              tfOp: "PUSH 双层标签",
+              tfFaultOp: "RT 不匹配拒收",
+              tfOut: "[0x8847] [Outer 2048 S=0] [Inner 1025 S=1] [IPv4]",
+              tfFaultOut: "VPN_A 路由表缺失 192.168.1.0/24，业务中断",
+              segs: [
+                { t: "2048", c: "mpls", w: 36 },
+                { t: "1025", c: "mpls", w: 36 },
+                { t: "IPv4", c: "l3", w: 36 }
+              ],
+              fields: [
+                { layer: "RT 策略核验", cls: "proto", len: "8B", name: "ERT ∩ IRT", val: "1:1 ∩ 1:1 (匹配)", faultVal: "ERT 1:1 ∩ IRT 1:2 = ∅", hex: "00 01 == 00 01", faultHex: "00 01 ≠ 00 02", fault: true,
+                  desc: "Export RT 与本地 VPN_A 的 Import RT 存在交集，路由成功导入并迭代到去往 PE1/32 的 LDP 隧道。",
+                  faultDesc: "故障根因：PE2 上 VPN_A 的 vpn-target import-extcommunity 错配为 1:2，与 PE1 发出的 ERT 1:1 无交集，路由被直接丢弃。" },
+                { layer: "MPLS 外层", cls: "mpls", len: "4B", name: "Outer LSP Label", val: "2048 · S=0 · TTL=255", hex: "00 80 00 FF",
+                  desc: "公网 LDP 标签，S=0 表示非栈底，引导报文穿越无私网路由的 P 骨干网。" },
+                { layer: "MPLS 内层", cls: "mpls", len: "4B", name: "Inner VPN Label", val: "1025 · S=1 · TTL=64", hex: "00 40 11 40",
+                  desc: "MP-BGP 分配的私网标签，S=1 标记栈底，全程保持不变直到 PE1。" },
+                { layer: "L2 以太网", cls: "l2", len: "2B", name: "EtherType", val: "0x8847 (MPLS 单播)", hex: "88 47",
+                  desc: "指示以太网帧载荷紧跟 MPLS 标签栈而非普通 IPv4（0x0800）。" }
+              ],
+              cmds: [
+                "# 查看 PE2 上 VPN_A 的 BGP 路由优选与标签栈",
+                "display bgp vpnv4 vpn-instance VPN_A routing-table",
+                "# 核查到 PE1 Loopback0 的 LDP 公网隧道",
+                "display mpls lsp"
+              ],
+              faultCmds: [
+                "# 核对 PE2 实例的 Import RT 与 PE1 的 Export RT",
+                "display ip vpn-instance verbose VPN_A",
+                "# 在 PE2 补齐正确的入向 vpn-target",
+                "ip vpn-instance VPN_A",
+                " ipv4-family",
+                "  vpn-target 1:1 import-extcommunity"
+              ]
+            },
+            {
+              short: "5 PHP 弹外层",
+              title: "5. 数据面：P 设备 PHP 弹出外层公网标签",
+              status: "数据面 · P 弹出外层 2048",
+              dirLabel: "P 核心 ⟶ PE1 (单层标签)",
+              plane: "data", span: "b", y: 182, dir: -1, trail: "grad-amber-l",
+              hex: "88 47 | 00 40 11 40 | 45 00 · (-2048 PHP)",
+              wire: "Eth(0x8847) | MPLS Inner(1025, S=1, TTL=64) | Private IPv4(→ 192.168.1.x)  [外层 2048 已由 PHP 弹出]",
+              tfIn: "[Outer 2048 S=0] [Inner 1025 S=1] [IPv4]",
+              tfOp: "PHP 弹出 2048 (Imp-Null 3)",
+              tfOut: "[Inner 1025 S=1] [Private IPv4] 直抵 PE1",
+              segs: [
+                { t: "1025*", c: "mpls", w: 46 },
+                { t: "IPv4 →.1.x", c: "l3", w: 58 }
+              ],
+              fields: [
+                { layer: "MPLS 外层", cls: "mpls", len: "已弹出", name: "PHP (Imp-Null=3)", val: "2048 → POP", hex: "ACTION: POP",
+                  desc: "次末跳弹出机制：P 查 LFIB 发现出标签为隐式空标签 3，提前剥离外层 2048，减轻 PE1 两次查表压力。" },
+                { layer: "MPLS 内层", cls: "mpls", len: "4B", name: "Inner VPN Label", val: "1025 · S=1 (栈底)", hex: "00 40 11 40",
+                  desc: "P 设备完全不解析内层标签与私网 IP，露出 1025 直接交给出口 PE1。" }
+              ],
+              cmds: [
+                "# 在 P 设备查看外层公网标签 2048 的转发动作",
+                "display mpls lsp verbose"
+              ]
+            },
+            {
+              short: "6 POP 交付",
+              title: "6. 数据面：PE1 弹出内层标签交付 CE1",
+              status: "数据面 · POP 1025 交付站点 A",
+              dirLabel: "PE1 ⟶ CE1 (纯私网 IPv4)",
+              plane: "data", span: "a", y: 182, dir: -1, trail: "grad-cyan-l",
+              hex: "08 00 | 45 00 ... C0 A8 01 0A · (-1025 POP)",
+              wire: "Eth(0x0800) | Private IPv4(→ 192.168.1.x)  [内层 1025 弹出，EtherType 还原为 0x0800]",
+              tfIn: "[0x8847] [Inner 1025 S=1] [Private IPv4]",
+              tfOp: "POP 1025 · 查 VPN_A",
+              tfOut: "[0x0800] [Private IPv4 → 192.168.1.x]",
+              segs: [
+                { t: "0x0800", c: "l2", w: 44 },
+                { t: "IPv4 →.1.x", c: "l3", w: 62 }
+              ],
+              fields: [
+                { layer: "MPLS 内层", cls: "mpls", len: "已弹出", name: "Inner Label 1025", val: "POP → 映射 VPN_A", hex: "ACTION: POP",
+                  desc: "PE1 根据唯一分配的标签 1025 剥离标签栈，并精准定位到 VPN_A 实例出接口。" },
+                { layer: "L2 以太网", cls: "l2", len: "2B", name: "EtherType 还原", val: "0x8847 → 0x0800", hex: "08 00",
+                  desc: "剥离全部 MPLS 标签后，CE1 收到的是完全标准的纯 IPv4 报文，无需支持 MPLS。" }
+              ],
+              cmds: [
+                "# 从 PE2 指定 VPN_A 实例向站点 A 发起连通性测试",
+                "ping -vpn-instance VPN_A 192.168.1.1"
+              ]
+            }
+          ]
+        }
+      };
+
+      const SPEEDS = [0.6, 1.0, 1.6];
+
+      const state = {
+        view: "all",       // all | dhcp | ospf | mpls
+        fault: false,
+        playing: true,
+        speedIdx: 1,
+        wide: false,
+        clean: false,
+        simTime: 1.45,     // Start mid-flight on frame 0 so poster is immediately rich
+        selectedProto: "dhcp",
+        lockedStep: null,  // null = follow live stream
+        selectedFieldIdx: 0,
+        lastLiveKey: ""
+      };
+
+      const fxPools = { dhcp: [], ospf: [], mpls: [] };
+      const lastPhaseIdx = { dhcp: -1, ospf: -1, mpls: -1 };
+      const lastDropBeat = { dhcp: -1, ospf: -1, mpls: -1 };
+
+      // Helper for SVG node construction
+      function svgEl(tag, attrs, parent) {
+        const el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const k in attrs) {
+            el.setAttribute(k, String(attrs[k]));
+          }
+        }
+        if (parent) parent.appendChild(el);
+        return el;
+      }
+
+      // Draw a glowing multi-segment encapsulation packet capsule centered at (cx, cy)
+      function drawCapsule(parent, cx, cy, segs, dir, trailId, proto, stepIdx, isFaultHit) {
+        const gap = 2;
+        const h = 30;
+        let totalW = 0;
+        for (let i = 0; i < segs.length; i++) totalW += segs[i].w;
+        totalW += gap * (segs.length - 1) + 8;
+
+        const g = svgEl("g", {
+          class: "svg-capsule",
+          "data-cap-proto": proto,
+          "data-cap-step": stepIdx
+        }, parent);
+
+        // Luminous trailing comet
+        const tailLen = 68;
+        const tailX = dir > 0 ? cx - totalW / 2 - tailLen : cx + totalW / 2;
+        const resolvedTrail = isFaultHit ? (dir > 0 ? "grad-rose-r" : "grad-rose-l") : trailId;
+        svgEl("rect", {
+          x: tailX,
+          y: cy - 6,
+          width: tailLen,
+          height: 12,
+          rx: 6,
+          fill: `url(#${resolvedTrail})`,
+          opacity: "0.8"
+        }, g);
+
+        // Outer glass shell
+        const left = cx - totalW / 2;
+        const top = cy - h / 2;
+        const strokeColor = isFaultHit ? "#fb7185" : "#e0f2fe";
+        svgEl("rect", {
+          x: left - 2,
+          y: top - 2,
+          width: totalW + 4,
+          height: h + 4,
+          rx: 9,
+          fill: isFaultHit ? "rgba(251,113,133,0.22)" : "rgba(56,189,248,0.16)",
+          filter: "url(#glow-soft)"
+        }, g);
+
+        svgEl("rect", {
+          x: left,
+          y: top,
+          width: totalW,
+          height: h,
+          rx: 7,
+          fill: "#071021",
+          stroke: strokeColor,
+          "stroke-opacity": isFaultHit ? "0.95" : "0.78",
+          "stroke-width": "1.3"
+        }, g);
+
+        // Inner colored layer segments
+        let curX = left + 4;
+        for (let i = 0; i < segs.length; i++) {
+          const seg = segs[i];
+          const col = isFaultHit && i === segs.length - 1 ? LAYER_COLORS.rose : LAYER_COLORS[seg.c];
+          svgEl("rect", {
+            x: curX,
+            y: top + 4,
+            width: seg.w,
+            height: h - 8,
+            rx: 4,
+            fill: col,
+            "fill-opacity": "0.24",
+            stroke: col,
+            "stroke-width": "1"
+          }, g);
+          const txt = svgEl("text", {
+            x: curX + seg.w / 2,
+            y: cy + 3.4,
+            "text-anchor": "middle",
+            fill: "#f8fafc",
+            "font-size": seg.w <= 34 ? "8.2" : "8.9",
+            "font-family": "var(--mono)",
+            "font-weight": "700"
+          }, g);
+          txt.textContent = seg.t;
+          curX += seg.w + gap;
+        }
+
+        // Direction leading nose spark
+        const noseX = dir > 0 ? left + totalW + 1 : left - 1;
+        svgEl("circle", {
+          cx: noseX,
+          cy: cy,
+          r: 2.8,
+          fill: isFaultHit ? "#fda4af" : "#ffffff"
+        }, g);
+      }
+
+      // Draw tiny continuous optical data beads gliding inside a span
+      function drawAmbientBeads(parent, x0, x1, y, dir, color, t, count, speedPx) {
+        const len = x1 - x0;
+        for (let i = 0; i < count; i++) {
+          const phase = ((t * speedPx) / len + i / count) % 1;
+          const x = dir > 0 ? x0 + phase * len : x1 - phase * len;
+          const edgeFade = Math.sin(phase * Math.PI);
+          const streakLen = 10 + (i % 2) * 6;
+          svgEl("line", {
+            x1: (dir > 0 ? x - streakLen : x + streakLen).toFixed(1),
+            y1: y,
+            x2: x.toFixed(1),
+            y2: y,
+            stroke: color,
+            "stroke-width": "2.2",
+            "stroke-linecap": "round",
+            opacity: (0.16 + edgeFade * 0.36).toFixed(2)
+          }, parent);
+          svgEl("circle", {
+            cx: x.toFixed(1),
+            cy: y,
+            r: (1.8 + (i % 2) * 0.8).toFixed(1),
+            fill: color,
+            opacity: (0.34 + edgeFade * 0.6).toFixed(2)
+          }, parent);
+        }
+      }
+
+      function spawnRing(proto, x, y, color, text, floatUp) {
+        const pool = fxPools[proto];
+        if (pool.length > 22) pool.shift();
+        pool.push({ kind: "ring", x, y, color, age: 0, dur: 0.95, text: text || "", floatUp: Boolean(floatUp) });
+      }
+
+      function spawnSparks(proto, x, y, dirBounce) {
+        const pool = fxPools[proto];
+        for (let i = 0; i < 6; i++) {
+          if (pool.length > 28) pool.shift();
+          const angle = (dirBounce > 0 ? 0 : Math.PI) + (Math.random() - 0.5) * 1.65;
+          const spd = 28 + Math.random() * 44;
+          pool.push({
+            kind: "spark",
+            x, y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            color: i % 2 === 0 ? "#fb7185" : "#fde68a",
+            age: 0,
+            dur: 0.55 + Math.random() * 0.25
+          });
+        }
+      }
+
+      function renderFx(proto, dt) {
+        const layer = document.getElementById(`${proto}-fx`);
+        layer.textContent = "";
+        const pool = fxPools[proto];
+        for (let i = pool.length - 1; i >= 0; i--) {
+          const p = pool[i];
+          if (state.playing) p.age += dt;
+          if (p.age >= p.dur) {
+            pool.splice(i, 1);
+            continue;
+          }
+          const k = p.age / p.dur;
+          const alpha = (1 - k).toFixed(2);
+          if (p.kind === "ring") {
+            svgEl("circle", {
+              cx: p.x,
+              cy: p.y,
+              r: (10 + k * 30).toFixed(1),
+              fill: "none",
+              stroke: p.color,
+              "stroke-width": (2.2 * (1 - k)).toFixed(2),
+              opacity: alpha
+            }, layer);
+            if (p.text) {
+              const ty = p.y - 16 - k * (p.floatUp ? 34 : 18);
+              const pillW = Array.from(p.text).reduce((acc, ch) => acc + (ch.charCodeAt(0) > 127 ? 10.2 : 6.4), 18);
+              svgEl("rect", {
+                x: p.x - pillW / 2,
+                y: ty - 11,
+                width: pillW,
+                height: 18,
+                rx: 9,
+                fill: "rgba(6,13,27,0.92)",
+                stroke: p.color,
+                "stroke-width": "1",
+                opacity: alpha
+              }, layer);
+              const txt = svgEl("text", {
+                x: p.x,
+                y: ty + 1.5,
+                "text-anchor": "middle",
+                fill: p.color,
+                "font-size": "9.5",
+                "font-family": "var(--mono)",
+                "font-weight": "700",
+                opacity: alpha
+              }, layer);
+              txt.textContent = p.text;
+            }
+          } else {
+            const sx = p.x + p.vx * p.age;
+            const sy = p.y + p.vy * p.age + 48 * p.age * p.age;
+            svgEl("circle", {
+              cx: sx.toFixed(1),
+              cy: sy.toFixed(1),
+              r: (2.4 * (1 - k * 0.6)).toFixed(1),
+              fill: p.color,
+              opacity: alpha
+            }, layer);
+          }
+        }
+      }
+
+      // Compute active step & normalized progress within step [0, 1)
+      function getLiveStep(proto, t) {
+        const spec = SPECS[proto];
+        if (state.fault) {
+          const beat = (t * 0.46) % 1;
+          return { stepIdx: spec.faultStep, u: beat, faultCycle: Math.floor(t * 0.46) };
+        }
+        if (state.lockedStep !== null && state.selectedProto === proto) {
+          const u = (t * 0.42) % 1;
+          return { stepIdx: state.lockedStep, u, faultCycle: 0 };
+        }
+        const n = spec.steps.length;
+        const offset = proto === "dhcp" ? 0 : proto === "ospf" ? 2.4 : 4.9;
+        const norm = (((t + offset) % spec.cycleSec) / spec.cycleSec) * n;
+        const stepIdx = Math.floor(norm) % n;
+        const u = norm - Math.floor(norm);
+        return { stepIdx, u, faultCycle: 0 };
+      }
+
+      function easeInOut(u) {
+        return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      }
+
+      function animateTwoSpanProto(proto, spans, barrierX, barrierY, barrierDir, gateBadgeFn, liveInfo, t) {
+        const spec = SPECS[proto];
+        const step = spec.steps[liveInfo.stepIdx];
+        const gL = document.getElementById(`${proto}-flow-l`);
+        const gR = document.getElementById(`${proto}-flow-r`);
+        gL.textContent = "";
+        gR.textContent = "";
+
+        const starvL = state.fault && proto === "ospf";
+        const starvR = state.fault && proto === "dhcp";
+
+        // Ambient fiber particles
+        if (!starvL) {
+          drawAmbientBeads(gL, spans.l[0], spans.l[1], 90, 1, "#7dd3fc", t, 3, 52);
+          if (!(state.fault && proto === "dhcp")) {
+            drawAmbientBeads(gL, spans.l[0], spans.l[1], 146, -1, "#6ee7b7", t, 3, 48);
+          }
+        }
+        if (!starvR) {
+          if (!(state.fault && proto === "ospf")) {
+            drawAmbientBeads(gR, spans.r[0], spans.r[1], 90, 1, proto === "dhcp" ? "#a5b4fc" : "#7dd3fc", t, 3, 52);
+          }
+          drawAmbientBeads(gR, spans.r[0], spans.r[1], 146, -1, "#6ee7b7", t, 3, 48);
+        }
+
+        const u = liveInfo.u;
+        if (state.fault) {
+          // Travel toward barrier, collide at u=0.68, recoil briefly
+          const hitU = 0.68;
+          const isDhcp = proto === "dhcp";
+          const targetG = isDhcp ? gL : gR;
+          const [x0, x1] = isDhcp ? spans.l : spans.r;
+          let cx;
+          let hit = false;
+          if (u < hitU) {
+            const p = easeInOut(u / hitU);
+            cx = isDhcp ? (x0 + 28) + p * (x1 - x0 - 114) : (x1 - 28) - p * (x1 - x0 - 114);
+          } else {
+            hit = true;
+            const recoil = Math.sin(((u - hitU) / (1 - hitU)) * Math.PI) * 18;
+            cx = isDhcp ? (x1 - 86) - recoil : (x0 + 86) + recoil;
+          }
+          if (hit && lastDropBeat[proto] !== liveInfo.faultCycle) {
+            lastDropBeat[proto] = liveInfo.faultCycle;
+            spawnRing(proto, barrierX, barrierY, "#fb7185", isDhcp ? "DROP" : "MTU≠", true);
+            spawnSparks(proto, barrierX, barrierY, barrierDir);
+          }
+          drawCapsule(targetG, cx, barrierY, step.segs, isDhcp ? 1 : -1, step.trail, proto, liveInfo.stepIdx, hit);
+        } else {
+          if (lastPhaseIdx[proto] !== liveInfo.stepIdx) {
+            lastPhaseIdx[proto] = liveInfo.stepIdx;
+            if (proto === "dhcp" && liveInfo.stepIdx === 1) {
+              spawnRing("dhcp", 480, 90, "#818cf8", "+giaddr", true);
+            } else if (proto === "dhcp" && liveInfo.stepIdx === 4) {
+              spawnRing("dhcp", 102, 118, "#10b981", "BOUND ✓", true);
+            } else if (proto === "ospf" && liveInfo.stepIdx === 2) {
+              spawnRing("ospf", 480, 146, "#10b981", "MTU OK", true);
+            } else if (proto === "ospf" && liveInfo.stepIdx === 4) {
+              spawnRing("ospf", 106, 118, "#10b981", "FULL ✓", true);
+            }
+          }
+
+          if (step.span === "l") {
+            const cx = spans.l[0] - 20 + easeInOut(u) * (spans.l[1] - spans.l[0] + 40);
+            drawCapsule(gL, cx, step.y, step.segs, step.dir, step.trail, proto, liveInfo.stepIdx, false);
+          } else if (step.span === "r") {
+            const p = easeInOut(u);
+            const cx = step.dir > 0
+              ? spans.r[0] - 20 + p * (spans.r[1] - spans.r[0] + 40)
+              : spans.r[1] + 20 - p * (spans.r[1] - spans.r[0] + 40);
+            drawCapsule(gR, cx, step.y, step.segs, step.dir, step.trail, proto, liveInfo.stepIdx, false);
+          } else if (step.span === "both-r") {
+            if (u < 0.5) {
+              const cx = spans.l[0] - 18 + easeInOut(u * 2) * (spans.l[1] - spans.l[0] + 36);
+              drawCapsule(gL, cx, step.y, step.segs, 1, step.trail, proto, liveInfo.stepIdx, false);
+            } else {
+              const cx = spans.r[0] - 18 + easeInOut((u - 0.5) * 2) * (spans.r[1] - spans.r[0] + 36);
+              drawCapsule(gR, cx, step.y, step.segs, 1, step.trail, proto, liveInfo.stepIdx, false);
+            }
+          } else if (step.span === "both-l") {
+            if (u < 0.5) {
+              const cx = spans.r[1] + 18 - easeInOut(u * 2) * (spans.r[1] - spans.r[0] + 36);
+              drawCapsule(gR, cx, step.y, step.segs, -1, step.trail, proto, liveInfo.stepIdx, false);
+            } else {
+              const cx = spans.l[1] + 18 - easeInOut((u - 0.5) * 2) * (spans.l[1] - spans.l[0] + 36);
+              drawCapsule(gL, cx, step.y, step.segs, -1, step.trail, proto, liveInfo.stepIdx, false);
+            }
+          }
+        }
+
+        // Update lane status, hex tape, node states
+        const stEl = document.getElementById(`status-${proto}`);
+        stEl.textContent = state.fault ? (step.faultStatus || step.status) : step.status;
+        stEl.classList.toggle("warn", state.fault);
+        document.getElementById(`hex-${proto}`).textContent = step.hex;
+
+        if (gateBadgeFn) gateBadgeFn(step);
+      }
+
+      function animateMpls(liveInfo, t) {
+        const spec = SPECS.mpls;
+        const step = spec.steps[liveInfo.stepIdx];
+        const gA = document.getElementById("mpls-flow-a");
+        const gB = document.getElementById("mpls-flow-b");
+        const gC = document.getElementById("mpls-flow-c");
+        gA.textContent = gB.textContent = gC.textContent = "";
+
+        const spans = { a: [150, 286], b: [412, 548], c: [674, 810] };
+
+        // Control plane continuous dots
+        drawAmbientBeads(gA, spans.a[0], spans.a[1], 98, 1, "#cbd5e1", t, 2, 42);
+        drawAmbientBeads(gB, spans.b[0], spans.b[1], 98, 1, "#a5b4fc", t, 2, 46);
+        drawAmbientBeads(gC, spans.c[0], spans.c[1], 98, 1, "#a5b4fc", t, 2, 46);
+
+        if (state.fault) {
+          const u = liveInfo.u;
+          const hitU = 0.66;
+          let cx;
+          let hit = false;
+          if (u < hitU) {
+            cx = spans.c[0] + 16 + easeInOut(u / hitU) * (spans.c[1] - spans.c[0] - 74);
+          } else {
+            hit = true;
+            const recoil = Math.sin(((u - hitU) / (1 - hitU)) * Math.PI) * 14;
+            cx = spans.c[1] - 58 - recoil;
+          }
+          if (hit && lastDropBeat.mpls !== liveInfo.faultCycle) {
+            lastDropBeat.mpls = liveInfo.faultCycle;
+            spawnRing("mpls", 806, 98, "#fb7185", "RT 拒收", true);
+            spawnSparks("mpls", 806, 98, -1);
+          }
+          drawCapsule(gC, cx, 98, spec.steps[2].segs, 1, "grad-indigo-r", "mpls", 3, hit);
+        } else {
+          // Data plane continuous glowing dots flowing opposite (right -> left)
+          drawAmbientBeads(gC, spans.c[0], spans.c[1], 182, -1, "#fde68a", t, 3, 56);
+          drawAmbientBeads(gB, spans.b[0], spans.b[1], 182, -1, "#fcd34d", t, 3, 56);
+          drawAmbientBeads(gA, spans.a[0], spans.a[1], 182, -1, "#7dd3fc", t, 3, 56);
+
+          // Always keep a subtle companion capsule on the opposite plane for unmistakable simultaneous dual-plane flow!
+          const u = liveInfo.u;
+          const p = easeInOut(u);
+          const groupMap = { a: gA, b: gB, c: gC };
+
+          if (lastPhaseIdx.mpls !== liveInfo.stepIdx) {
+            lastPhaseIdx.mpls = liveInfo.stepIdx;
+            if (liveInfo.stepIdx === 1) spawnRing("mpls", 349, 98, "#818cf8", "+RD +1025", true);
+            if (liveInfo.stepIdx === 3) spawnRing("mpls", 872, 182, "#f59e0b", "PUSH 2048+1025", true);
+            if (liveInfo.stepIdx === 4) spawnRing("mpls", 611, 182, "#f59e0b", "−2048 PHP", true);
+            if (liveInfo.stepIdx === 5) spawnRing("mpls", 349, 182, "#38bdf8", "−1025 POP", true);
+          }
+
+          // Primary step capsule
+          const [x0, x1] = spans[step.span];
+          const cx = step.dir > 0 ? x0 - 10 + p * (x1 - x0 + 20) : x1 + 10 - p * (x1 - x0 + 20);
+          drawCapsule(groupMap[step.span], cx, step.y, step.segs, step.dir, step.trail, "mpls", liveInfo.stepIdx, false);
+
+          // Secondary simultaneous capsule on the companion plane (control <-> data)
+          const compIdx = step.plane === "ctrl" ? 3 + (liveInfo.stepIdx % 3) : liveInfo.stepIdx % 3;
+          const comp = spec.steps[compIdx];
+          const [cx0, cx1] = spans[comp.span];
+          const cp = easeInOut((u + 0.32) % 1);
+          const ccx = comp.dir > 0 ? cx0 - 10 + cp * (cx1 - cx0 + 20) : cx1 + 10 - cp * (cx1 - cx0 + 20);
+          drawCapsule(groupMap[comp.span], ccx, comp.y, comp.segs, comp.dir, comp.trail, "mpls", compIdx, false);
+        }
+
+        const stEl = document.getElementById("status-mpls");
+        stEl.textContent = state.fault ? spec.steps[3].faultStatus : step.status;
+        stEl.classList.toggle("warn", state.fault);
+        document.getElementById("hex-mpls").textContent = step.hex;
+      }
+
+      function applyFaultVisuals() {
+        const f = state.fault;
+        document.body.classList.toggle("state-fault", f);
+
+        const telText = document.getElementById("telemetry-text");
+        if (!state.playing) {
+          telText.textContent = f ? "PAUSED · FAULT INSPECT" : "PAUSED · STREAM LOCKED";
+        } else {
+          telText.textContent = f ? "ALERT · 3 CHECKPOINTS BLOCKED" : "FLOWING · 3 STREAMS ACTIVE";
+        }
+
+        // DHCP fault chrome
+        document.getElementById("dhcp-barrier").setAttribute("opacity", f ? "1" : "0");
+        document.getElementById("dhcp-rail-tr").classList.toggle("rail-starved", f);
+        document.getElementById("dhcp-rail-br").classList.toggle("rail-starved", f);
+        document.getElementById("dhcp-rail-bl").classList.toggle("rail-starved", f);
+        document.getElementById("dhcp-relay-shell").setAttribute("stroke", f ? "#fb7185" : "#818cf8");
+        document.getElementById("dhcp-relay-state").textContent = f ? "未配 Relay ✗" : "dhcp select relay";
+        document.getElementById("dhcp-relay-state").setAttribute("fill", f ? "#fda4af" : "#c7d2fe");
+        const dhcpBadge = document.getElementById("dhcp-gate-badge");
+        dhcpBadge.querySelector("rect").setAttribute("stroke", f ? "#fb7185" : "#818cf8");
+        dhcpBadge.querySelector("rect").setAttribute("fill", f ? "rgba(251,113,133,0.18)" : "rgba(129,140,248,0.16)");
+        dhcpBadge.querySelector("text").textContent = f ? "故障：漏配中继，giaddr 未改写" : "中继改写 giaddr = 10.1.10.1";
+        dhcpBadge.querySelector("text").setAttribute("fill", f ? "#fecdd3" : "#e0e7ff");
+
+        // OSPF fault chrome
+        document.getElementById("ospf-barrier").setAttribute("opacity", f ? "1" : "0");
+        document.getElementById("ospf-rail-bl").classList.toggle("rail-starved", f);
+        document.getElementById("ospf-rail-tr").classList.toggle("rail-starved", f);
+        document.getElementById("ospf-gate-shell").setAttribute("stroke", f ? "#fb7185" : "#10b981");
+        document.getElementById("ospf-diamond").setAttribute("stroke", f ? "#fda4af" : "#6ee7b7");
+        document.getElementById("ospf-diamond").setAttribute("fill", f ? "rgba(251,113,133,0.28)" : "rgba(16,185,129,0.22)");
+        document.getElementById("ospf-gate-sub").textContent = f ? "R1:1400 ≠ R2:1500" : "Hello 10s · MTU 1500";
+        document.getElementById("ospf-gate-sub").setAttribute("fill", f ? "#fda4af" : "#6ee7b7");
+        const ospfBadge = document.getElementById("ospf-gate-badge");
+        ospfBadge.querySelector("rect").setAttribute("stroke", f ? "#fb7185" : "#10b981");
+        ospfBadge.querySelector("rect").setAttribute("fill", f ? "rgba(251,113,133,0.18)" : "rgba(16,185,129,0.14)");
+        ospfBadge.querySelector("text").textContent = f ? "故障：DD MTU 不一致，卡死 ExStart" : "MTU 1500 == 1500 · 校验通过";
+        ospfBadge.querySelector("text").setAttribute("fill", f ? "#fecdd3" : "#a7f3d0");
+
+        // MPLS fault chrome
+        document.getElementById("mpls-barrier").setAttribute("opacity", f ? "1" : "0");
+        document.getElementById("mpls-drail-a").classList.toggle("rail-starved", f);
+        document.getElementById("mpls-drail-b").classList.toggle("rail-starved", f);
+        document.getElementById("mpls-drail-c").classList.toggle("rail-starved", f);
+        document.getElementById("mpls-pe2-shell").setAttribute("stroke", f ? "#fb7185" : "#10b981");
+        document.getElementById("mpls-pe2-irt").textContent = f ? "IRT 1:2 (错配 ✗)" : "IRT 1:1 (匹配)";
+        document.getElementById("mpls-pe2-irt").setAttribute("fill", f ? "#fda4af" : "#6ee7b7");
+        document.getElementById("mpls-pe2-lsp").textContent = f ? "隧道未激活" : "迭代 LSP 2048";
+        document.getElementById("mpls-pe2-lsp").setAttribute("fill", f ? "#94a3b8" : "#fcd34d");
+        const pe2Badge = document.getElementById("mpls-badge-pe2");
+        pe2Badge.querySelector("rect").setAttribute("stroke", f ? "#fb7185" : "#10b981");
+        pe2Badge.querySelector("rect").setAttribute("fill", f ? "rgba(251,113,133,0.2)" : "rgba(16,185,129,0.14)");
+        pe2Badge.querySelector("text").textContent = f ? "IRT 1:2 ✗ 拒收" : "IRT 1:1 ✓ · PUSH 双标";
+        pe2Badge.querySelector("text").setAttribute("fill", f ? "#fecdd3" : "#a7f3d0");
+
+        // Dim starved downstream lane captions in fault mode
+        const dimOpacity = f ? "0.3" : "1";
+        ["dhcp-lbl-tr", "dhcp-lbl-bl", "dhcp-lbl-br", "ospf-lbl-tr", "ospf-lbl-bl", "mpls-dlbl-a", "mpls-dlbl-b", "mpls-dlbl-c"].forEach((id) => {
+          document.getElementById(id).setAttribute("opacity", dimOpacity);
+        });
+      }
+
+      // Build stage pills once per protocol
+      function buildStagePills() {
+        ["dhcp", "ospf", "mpls"].forEach((proto) => {
+          const wrap = document.getElementById(`stages-${proto}`);
+          wrap.textContent = "";
+          SPECS[proto].steps.forEach((st, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "stage-btn";
+            btn.dataset.stageProto = proto;
+            btn.dataset.stageIdx = String(idx);
+            btn.textContent = st.short;
+            wrap.appendChild(btn);
+          });
+        });
+      }
+
+      function updateStagePills(liveMap) {
+        ["dhcp", "ospf", "mpls"].forEach((proto) => {
+          const buttons = document.querySelectorAll(`#stages-${proto} .stage-btn`);
+          buttons.forEach((btn, idx) => {
+            const isLive = liveMap[proto].stepIdx === idx;
+            const isPinned = state.lockedStep === idx && state.selectedProto === proto;
+            const isFault = state.fault && SPECS[proto].faultStep === idx;
+            btn.classList.toggle("is-live", isLive && !isPinned && !isFault);
+            btn.classList.toggle("is-pinned", isPinned && !isFault);
+            btn.classList.toggle("is-fault", isFault);
+          });
+        });
+      }
+
+      function updateTransformStrip(proto, step) {
+        document.getElementById(`tf-${proto}-in`).textContent = step.tfIn;
+        document.getElementById(`tf-${proto}-op`).textContent = state.fault && step.tfFaultOp ? step.tfFaultOp : step.tfOp;
+        document.getElementById(`tf-${proto}-out`).textContent = state.fault && step.tfFaultOut ? step.tfFaultOut : step.tfOut;
+      }
+
+      function renderMicroscope(proto, stepIdx, force) {
+        const key = `${proto}:${stepIdx}:${state.fault ? 1 : 0}:${state.lockedStep === null ? "auto" : "lock"}`;
+        if (!force && key === state.lastLiveKey) return;
+        state.lastLiveKey = key;
+
+        const spec = SPECS[proto];
+        const step = spec.steps[stepIdx];
+        const isFaultStep = state.fault && spec.faultStep === stepIdx;
+
+        // Auto-select fault field when entering fault step
+        if (isFaultStep) {
+          const fIdx = step.fields.findIndex((f) => f.fault);
+          if (fIdx >= 0) state.selectedFieldIdx = fIdx;
+        } else if (state.selectedFieldIdx >= step.fields.length) {
+          state.selectedFieldIdx = 0;
+        }
+
+        document.querySelectorAll(".lane-card").forEach((card) => {
+          card.classList.toggle("is-selected", card.dataset.proto === proto);
+        });
+
+        document.getElementById("micro-kicker").textContent = `${state.lockedStep !== null ? "PINNED PROBE" : "LIVE PROBE"} · ${spec.tag}`;
+        document.getElementById("micro-name").textContent = step.title;
+        document.getElementById("micro-dir").textContent = step.dirLabel;
+
+        const lockBtn = document.getElementById("btn-lock");
+        lockBtn.textContent = state.lockedStep !== null ? "已定格 · 点击恢复跟随" : "自动跟随流动";
+        lockBtn.classList.toggle("locked", state.lockedStep !== null);
+
+        const wireEl = document.getElementById("micro-wire");
+        wireEl.textContent = isFaultStep && step.faultWire ? step.faultWire : step.wire;
+        wireEl.classList.toggle("fault-active", isFaultStep);
+
+        const grid = document.getElementById("micro-fields");
+        grid.textContent = "";
+        step.fields.forEach((f, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const faultMark = isFaultStep && f.fault;
+          btn.className = `field-block layer-${f.cls}${faultMark ? " is-fault-field" : ""}${idx === state.selectedFieldIdx ? " active" : ""}`;
+          btn.dataset.fieldIdx = String(idx);
+
+          const top = document.createElement("span");
+          top.className = "fb-top";
+          const lSpan = document.createElement("span");
+          lSpan.textContent = f.layer;
+          const lenSpan = document.createElement("span");
+          lenSpan.textContent = f.len;
+          top.appendChild(lSpan);
+          top.appendChild(lenSpan);
+
+          const name = document.createElement("span");
+          name.className = "fb-name";
+          name.textContent = f.name;
+
+          const val = document.createElement("span");
+          val.className = "fb-val";
+          val.textContent = faultMark && f.faultVal ? f.faultVal : f.val;
+
+          btn.appendChild(top);
+          btn.appendChild(name);
+          btn.appendChild(val);
+          grid.appendChild(btn);
+        });
+
+        renderFieldDetail(proto, stepIdx);
+        renderCommands(step, isFaultStep);
+      }
+
+      function renderFieldDetail(proto, stepIdx) {
+        const spec = SPECS[proto];
+        const step = spec.steps[stepIdx];
+        const isFaultStep = state.fault && spec.faultStep === stepIdx;
+        const f = step.fields[state.selectedFieldIdx] || step.fields[0];
+        const faultMark = isFaultStep && f.fault;
+        document.getElementById("detail-title").textContent = `${f.layer} · ${f.name}`;
+        document.getElementById("detail-hex").textContent = `HEX: ${faultMark && f.faultHex ? f.faultHex : f.hex}`;
+        document.getElementById("detail-desc").textContent = faultMark && f.faultDesc ? f.faultDesc : f.desc;
+
+        document.querySelectorAll("#micro-fields .field-block").forEach((el, idx) => {
+          el.classList.toggle("active", idx === state.selectedFieldIdx);
+        });
+      }
+
+      function renderCommands(step, isFaultStep) {
+        const lines = isFaultStep && step.faultCmds ? step.faultCmds : step.cmds;
+        document.getElementById("cmd-label").textContent = isFaultStep ? "HUAWEI VRP 故障定位与修复命令" : "HUAWEI VRP 验证与抓包核查命令";
+        const pre = document.getElementById("cmd-pre");
+        pre.textContent = "";
+        lines.forEach((line, i) => {
+          const span = document.createElement("span");
+          span.className = line.trim().startsWith("#") ? "cmd-comment" : "cmd-line";
+          span.textContent = line + (i < lines.length - 1 ? "\n" : "");
+          pre.appendChild(span);
+        });
+        pre.dataset.raw = lines.filter((l) => !l.trim().startsWith("#")).join("\n");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+      }
+
+      function copyPureCommands() {
+        const raw = document.getElementById("cmd-pre").dataset.raw || "";
+        if (!raw) return;
+        const fallback = () => {
+          const ta = document.createElement("textarea");
+          ta.value = raw;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            showToast("已复制纯 VRP 执行命令（已过滤注释）");
+          } catch (e) {
+            showToast("复制受限，请手动选中命令复制");
+          }
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(raw)
+            .then(() => showToast("已复制纯 VRP 执行命令（已过滤注释）"))
+            .catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function setView(view) {
+        state.view = view;
+        document.body.classList.toggle("mode-focus", view !== "all");
+        document.querySelectorAll("[data-view]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === view);
+        });
+        document.querySelectorAll(".lane-card").forEach((card) => {
+          const hide = view !== "all" && card.dataset.proto !== view;
+          card.classList.toggle("is-hidden", hide);
+        });
+        if (view !== "all") {
+          state.selectedProto = view;
+          state.selectedFieldIdx = 0;
+        }
+        renderTick(0, true);
+      }
+
+      function setFault(isFault) {
+        state.fault = isFault;
+        lastDropBeat.dhcp = lastDropBeat.ospf = lastDropBeat.mpls = -1;
+        lastPhaseIdx.dhcp = lastPhaseIdx.ospf = lastPhaseIdx.mpls = -1;
+        document.querySelectorAll("[data-fault]").forEach((btn) => {
+          btn.classList.toggle("active", (btn.dataset.fault === "1") === isFault);
+        });
+        applyFaultVisuals();
+        renderTick(0, true);
+      }
+
+      function togglePlay() {
+        state.playing = !state.playing;
+        document.body.classList.toggle("is-paused", !state.playing);
+        document.getElementById("btn-play").textContent = state.playing ? "暂停" : "播放";
+        applyFaultVisuals();
+      }
+
+      function cycleSpeed() {
+        state.speedIdx = (state.speedIdx + 1) % SPEEDS.length;
+        document.getElementById("btn-speed").textContent = `${SPEEDS[state.speedIdx].toFixed(1)}×`;
+      }
+
+      function toggleRatio() {
+        state.wide = !state.wide;
+        document.body.classList.toggle("mode-wide", state.wide);
+        document.getElementById("btn-ratio").textContent = state.wide ? "竖版" : "宽屏";
+      }
+
+      function setClean(on) {
+        state.clean = on;
+        document.body.classList.toggle("mode-clean", on);
+      }
+
+      function pinStep(proto, stepIdx) {
+        if (state.fault && SPECS[proto].faultStep !== stepIdx) {
+          state.fault = false;
+          document.querySelectorAll("[data-fault]").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.fault === "0");
+          });
+          applyFaultVisuals();
+          showToast("已切换至正常流以定格查看该阶段报文");
+        }
+        state.selectedProto = proto;
+        state.lockedStep = stepIdx;
+        state.selectedFieldIdx = 0;
+        lastPhaseIdx[proto] = -1;
+        renderTick(0, true);
+      }
+
+      // Main animation frame update
+      function renderTick(dt, forceMicro) {
+        if (state.playing) {
+          state.simTime += dt * SPEEDS[state.speedIdx];
+        }
+        const t = state.simTime;
+        const liveMap = {
+          dhcp: getLiveStep("dhcp", t),
+          ospf: getLiveStep("ospf", t),
+          mpls: getLiveStep("mpls", t)
+        };
+
+        animateTwoSpanProto("dhcp", { l: [176, 406], r: [554, 784] }, 402, 90, -1, (step) => {
+          document.getElementById("dhcp-pc-ip").textContent = state.fault ? "IP: 169.254.x.x" : step.pcIp;
+          document.getElementById("dhcp-pc-ip").setAttribute("fill", state.fault ? "#fda4af" : "#7dd3fc");
+          updateTransformStrip("dhcp", step);
+        }, liveMap.dhcp, t);
+
+        animateTwoSpanProto("ospf", { l: [184, 408], r: [552, 776] }, 556, 146, 1, (step) => {
+          const r1El = document.getElementById("ospf-r1-state");
+          const r2El = document.getElementById("ospf-r2-state");
+          r1El.textContent = state.fault ? (step.faultR1 || "STUCK: EXSTART") : step.r1;
+          r2El.textContent = state.fault ? (step.faultR2 || "STUCK: EXSTART") : step.r2;
+          r1El.setAttribute("fill", state.fault ? "#fda4af" : "#7dd3fc");
+          r2El.setAttribute("fill", state.fault ? "#fda4af" : "#6ee7b7");
+          updateTransformStrip("ospf", step);
+        }, liveMap.ospf, t);
+
+        animateMpls(liveMap.mpls, t);
+        updateTransformStrip("mpls", SPECS.mpls.steps[liveMap.mpls.stepIdx]);
+
+        renderFx("dhcp", dt);
+        renderFx("ospf", dt);
+        renderFx("mpls", dt);
+
+        updateStagePills(liveMap);
+
+        const activeProto = state.selectedProto;
+        const activeStep = state.fault
+          ? SPECS[activeProto].faultStep
+          : (state.lockedStep !== null ? state.lockedStep : liveMap[activeProto].stepIdx);
+        renderMicroscope(activeProto, activeStep, Boolean(forceMicro));
+      }
+
+      // Subtle background drifting data particles canvas
+      const bgCanvas = document.getElementById("bg-canvas");
+      const bgCtx = bgCanvas.getContext("2d");
+      const bgStreams = [];
+
+      function resizeBg() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgCanvas.width = Math.floor(window.innerWidth * dpr);
+        bgCanvas.height = Math.floor(window.innerHeight * dpr);
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (bgStreams.length === 0) {
+          for (let i = 0; i < 36; i++) {
+            bgStreams.push({
+              x: Math.random() * window.innerWidth,
+              y: Math.random() * window.innerHeight,
+              len: 26 + Math.random() * 64,
+              spd: 14 + Math.random() * 28,
+              alpha: 0.08 + Math.random() * 0.16,
+              tint: i % 3 === 0 ? "56,189,248" : i % 3 === 1 ? "16,185,129" : "129,140,248"
+            });
+          }
+        }
+      }
+
+      function drawBg(dt) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        bgCtx.clearRect(0, 0, w, h);
+        for (let i = 0; i < bgStreams.length; i++) {
+          const s = bgStreams[i];
+          if (state.playing) {
+            s.x += s.spd * dt * SPEEDS[state.speedIdx];
+            if (s.x - s.len > w) {
+              s.x = -10;
+              s.y = Math.random() * h;
+            }
+          }
+          const rgb = state.fault ? "251,113,133" : s.tint;
+          const grad = bgCtx.createLinearGradient(s.x - s.len, s.y, s.x, s.y);
+          grad.addColorStop(0, `rgba(${rgb},0)`);
+          grad.addColorStop(1, `rgba(${rgb},${s.alpha})`);
+          bgCtx.strokeStyle = grad;
+          bgCtx.lineWidth = 1.2;
+          bgCtx.beginPath();
+          bgCtx.moveTo(s.x - s.len, s.y);
+          bgCtx.lineTo(s.x, s.y);
+          bgCtx.stroke();
+        }
+      }
+
+      // Event bindings
+      function bindEvents() {
+        document.querySelectorAll("[data-view]").forEach((btn) => {
+          btn.addEventListener("click", () => setView(btn.dataset.view));
+        });
+        document.querySelectorAll("[data-fault]").forEach((btn) => {
+          btn.addEventListener("click", () => setFault(btn.dataset.fault === "1"));
+        });
+        document.getElementById("btn-play").addEventListener("click", togglePlay);
+        document.getElementById("btn-speed").addEventListener("click", cycleSpeed);
+        document.getElementById("btn-ratio").addEventListener("click", toggleRatio);
+        document.getElementById("btn-clean").addEventListener("click", () => setClean(true));
+        document.getElementById("btn-exit-clean").addEventListener("click", () => setClean(false));
+        document.getElementById("btn-copy").addEventListener("click", copyPureCommands);
+
+        document.getElementById("btn-lock").addEventListener("click", () => {
+          if (state.lockedStep !== null) {
+            state.lockedStep = null;
+          } else {
+            state.lockedStep = getLiveStep(state.selectedProto, state.simTime).stepIdx;
+          }
+          renderTick(0, true);
+        });
+
+        // Delegate lane, stage pill, node, and flying capsule interactions
+        document.getElementById("lanes").addEventListener("click", (e) => {
+          const stBtn = e.target.closest(".stage-btn");
+          if (stBtn) {
+            pinStep(stBtn.dataset.stageProto, Number(stBtn.dataset.stageIdx));
+            return;
+          }
+          const cap = e.target.closest(".svg-capsule");
+          if (cap) {
+            pinStep(cap.dataset.capProto, Number(cap.dataset.capStep));
+            return;
+          }
+          const node = e.target.closest(".svg-node");
+          if (node) {
+            pinStep(node.dataset.nodeProto, Number(node.dataset.nodeStep));
+            return;
+          }
+          const lane = e.target.closest(".lane-card");
+          if (lane && lane.dataset.proto !== state.selectedProto) {
+            state.selectedProto = lane.dataset.proto;
+            state.lockedStep = null;
+            state.selectedFieldIdx = 0;
+            renderTick(0, true);
+          }
+        });
+
+        // Delegate packet field clicks
+        document.getElementById("micro-fields").addEventListener("click", (e) => {
+          const fb = e.target.closest(".field-block");
+          if (!fb) return;
+          state.selectedFieldIdx = Number(fb.dataset.fieldIdx);
+          const p = state.selectedProto;
+          const s = state.fault
+            ? SPECS[p].faultStep
+            : (state.lockedStep !== null ? state.lockedStep : getLiveStep(p, state.simTime).stepIdx);
+          renderFieldDetail(p, s);
+        });
+
+        // Keyboard shortcuts
+        window.addEventListener("keydown", (e) => {
+          if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+          if (e.code === "Space") {
+            e.preventDefault();
+            togglePlay();
+          } else if (e.key === "f" || e.key === "F") {
+            setFault(!state.fault);
+          } else if (e.key === "p" || e.key === "P") {
+            setClean(!state.clean);
+          } else if (e.key === "Escape" && state.clean) {
+            setClean(false);
+          } else if (e.key === "0") {
+            setView("all");
+          } else if (e.key === "1") {
+            setView("dhcp");
+          } else if (e.key === "2") {
+            setView("ospf");
+          } else if (e.key === "3") {
+            setView("mpls");
+          }
+        });
+
+        window.addEventListener("resize", () => {
+          resizeBg();
+          drawBg(0);
+        });
+      }
+
+      let rafId = null;
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min((ts - lastTs) / 1000, 0.08);
+        lastTs = ts;
+        drawBg(dt);
+        renderTick(dt, false);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function init() {
+        buildStagePills();
+        bindEvents();
+        resizeBg();
+        applyFaultVisuals();
+        // Paint rich mid-flight frame synchronously immediately on load
+        spawnRing("dhcp", 480, 90, "#818cf8", "+giaddr", true);
+        spawnRing("mpls", 611, 182, "#f59e0b", "−2048 PHP", true);
+        drawBg(0);
+        renderTick(0.18, true);
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

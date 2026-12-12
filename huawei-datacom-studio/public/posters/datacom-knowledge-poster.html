@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>华为数通知识点 · 流程图与动态海报样板</title>
+  <style>
+    :root {
+      --bg-0: #070d19;
+      --bg-1: #0b1324;
+      --bg-2: #101d35;
+      --card: rgba(15, 27, 49, 0.84);
+      --card-solid: #111f38;
+      --card-hover: rgba(24, 42, 74, 0.92);
+      --border: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.55);
+      --text: #f8fafc;
+      --text-dim: #cbd5e1;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --indigo: #818cf8;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      --sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 0%, #132544 0%, var(--bg-1) 42%, var(--bg-0) 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        radial-gradient(circle at 20% 0%, #132544 0%, var(--bg-1) 45%, var(--bg-0) 100%);
+      background-size: 32px 32px, 32px 32px, 100% 100%;
+      padding: 16px 14px 28px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Control Bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(10, 18, 34, 0.82);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(17, 31, 56, 0.65);
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      background: var(--card-hover);
+      color: var(--text);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.16));
+      color: var(--text);
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18) inset, 0 4px 14px rgba(56, 189, 248, 0.12);
+    }
+
+    .seg-btn.fault-active {
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.24), rgba(245, 158, 11, 0.18));
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #ffe4e6;
+    }
+
+    .lvl-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .lvl-hcia { background: var(--emerald); }
+    .lvl-hcip { background: var(--cyan); }
+    .lvl-hcie { background: var(--indigo); }
+
+    /* Poster Frame */
+    .poster-frame {
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 20px;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(56, 189, 248, 0.16), transparent 55%),
+        linear-gradient(180deg, rgba(13, 24, 44, 0.96) 0%, rgba(9, 16, 30, 0.98) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65);
+      position: relative;
+      transition: max-width 0.28s ease, padding 0.28s ease;
+    }
+
+    .poster-frame.portrait {
+      max-width: 600px;
+      padding: 20px 18px;
+    }
+
+    .poster-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .poster-frame.portrait .poster-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .poster-title {
+      margin: 0;
+      font-size: clamp(21px, 3vw, 29px);
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .poster-summary {
+      margin: 7px 0 0;
+      color: var(--text-dim);
+      font-size: 13.5px;
+      line-height: 1.55;
+      max-width: 68ch;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .poster-frame.portrait .header-meta {
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .repo-chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(7, 13, 25, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    /* Section Label */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 10px;
+    }
+
+    .sec-title {
+      font-size: 13px;
+      font-weight: 650;
+      color: #e0f2fe;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-title::before {
+      content: "";
+      width: 3px;
+      height: 14px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--cyan), var(--emerald));
+    }
+
+    .sec-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* SVG Stage */
+    .stage-card {
+      border-radius: 14px;
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        rgba(7, 13, 25, 0.72);
+      background-size: 20px 20px, 20px 20px, 100% 100%;
+      border: 1px solid var(--border);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .stage-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Animated flow elements */
+    .link-dash {
+      stroke-dasharray: 6 6;
+      animation: dashMove 1.4s linear infinite;
+    }
+
+    .link-dash.paused {
+      animation-play-state: paused;
+    }
+
+    .link-dash.reverse {
+      animation-direction: reverse;
+    }
+
+    @keyframes dashMove {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.25; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.06); }
+    }
+
+    .node-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2s ease-in-out infinite;
+    }
+
+    .node-pulse.paused {
+      animation-play-state: paused;
+    }
+
+    @keyframes pktIn {
+      from { opacity: 0.25; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pkt-pop {
+      animation: pktIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Stepper Strip */
+    .stepper-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .poster-frame.portrait .stepper-wrap {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .step-pill {
+      appearance: none;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 27, 49, 0.62);
+      color: var(--text-dim);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      position: relative;
+    }
+
+    .step-pill:hover {
+      background: var(--card-hover);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .step-pill.done {
+      border-color: rgba(16, 185, 129, 0.42);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .step-pill.current {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--text);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25) inset;
+    }
+
+    .step-pill.fault {
+      border-color: var(--rose);
+      background: rgba(251, 113, 133, 0.18);
+      color: #ffe4e6;
+      box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.25) inset;
+    }
+
+    .step-num {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--cyan);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .step-pill.done .step-num { color: var(--emerald); }
+    .step-pill.fault .step-num { color: var(--rose); }
+
+    .step-name {
+      font-size: 12.5px;
+      font-weight: 650;
+      display: block;
+      line-height: 1.25;
+    }
+
+    .step-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    /* Playback Bar */
+    .playback-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(7, 13, 25, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card-solid);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 550;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: #172b4d;
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #0284c7, #059669);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .ctrl-btn.primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .speed-chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 5px 9px;
+    }
+
+    .speed-chip.active {
+      border-color: var(--cyan);
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    /* Info + Command Grid */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .poster-frame.portrait .detail-grid {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 780px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+      .poster-frame {
+        padding: 16px;
+      }
+    }
+
+    .info-card {
+      border-radius: 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(7, 13, 25, 0.55);
+      color: var(--text-dim);
+    }
+
+    .tag.cyan { color: #bae6fd; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.12); }
+    .tag.emerald { color: #a7f3d0; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12); }
+    .tag.amber { color: #fde68a; border-color: rgba(245, 158, 11, 0.42); background: rgba(245, 158, 11, 0.12); }
+    .tag.rose { color: #fecdd3; border-color: rgba(251, 113, 133, 0.48); background: rgba(251, 113, 133, 0.14); }
+
+    .detail-heading {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .detail-body {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-dim);
+    }
+
+    .callout {
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      border-left: 3px solid var(--amber);
+      background: rgba(245, 158, 11, 0.09);
+      color: #fef3c7;
+    }
+
+    .callout.fault {
+      border-left-color: var(--rose);
+      background: rgba(251, 113, 133, 0.12);
+      color: #ffe4e6;
+    }
+
+    /* Command Block */
+    .cmd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cmd-tabs {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(7, 13, 25, 0.65);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .mini-btn:hover {
+      color: var(--text);
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .mini-btn.active {
+      color: #bae6fd;
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    pre.cmd-box {
+      margin: 0;
+      padding: 11px 12px;
+      border-radius: 9px;
+      background: #060b15;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: #7dd3fc;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cmd-comment {
+      display: block;
+      color: #7c93b0;
+      font-family: var(--sans);
+      font-size: 11.2px;
+      line-height: 1.45;
+      margin-top: 7px;
+      user-select: text;
+    }
+
+    .cmd-comment:first-child {
+      margin-top: 0;
+    }
+
+    .cmd-line {
+      display: block;
+      color: #7dd3fc;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .expect-text {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .expect-text strong {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    /* Flowchart Interactive Nodes */
+    .flow-node {
+      cursor: pointer;
+      transition: opacity 0.16s ease;
+    }
+
+    .flow-node rect {
+      transition: all 0.16s ease;
+    }
+
+    .flow-node:hover rect {
+      filter: brightness(1.18);
+    }
+
+    /* Footer */
+    /* Packet Dissection Panel */
+    .pkt-panel {
+      border-radius: 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .pkt-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+      gap: 7px;
+    }
+
+    .poster-frame.portrait .pkt-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pkt-field {
+      appearance: none;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      border-top-width: 3px;
+      background: rgba(7, 13, 25, 0.78);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .pkt-field:hover {
+      background: rgba(20, 35, 62, 0.94);
+      border-color: rgba(148, 163, 184, 0.55);
+    }
+
+    .pkt-field.layer-l2 { border-top-color: #94a3b8; }
+    .pkt-field.layer-l3 { border-top-color: #38bdf8; }
+    .pkt-field.layer-l4 { border-top-color: #818cf8; }
+    .pkt-field.layer-mpls { border-top-color: #f59e0b; }
+    .pkt-field.layer-proto { border-top-color: #10b981; }
+
+    .pkt-field.selected {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.28) inset;
+    }
+
+    .pkt-field.is-fault {
+      background: rgba(251, 113, 133, 0.16);
+      border-color: var(--rose);
+      border-top-color: var(--rose);
+    }
+
+    .pkt-field.is-fault.selected {
+      box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.45) inset, 0 0 14px rgba(251, 113, 133, 0.22);
+    }
+
+    .pf-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 9.8px;
+      color: var(--text-muted);
+    }
+
+    .pf-len {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .pkt-field.is-fault .pf-len {
+      background: rgba(251, 113, 133, 0.28);
+      color: #ffe4e6;
+    }
+
+    .pf-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pf-val {
+      font-family: var(--mono);
+      font-size: 10.6px;
+      color: #bae6fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pkt-field.is-fault .pf-val {
+      color: #fecdd3;
+    }
+
+    .pkt-inspector {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(6, 11, 21, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pkt-inspector.is-fault {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: rgba(45, 14, 26, 0.55);
+    }
+
+    .pi-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+    }
+
+    .pi-name {
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .pi-val {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #7dd3fc;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .pkt-inspector.is-fault .pi-val {
+      color: #fecdd3;
+      background: rgba(251, 113, 133, 0.2);
+    }
+
+    .pi-desc {
+      margin: 0;
+      font-size: 12.4px;
+      line-height: 1.55;
+      color: var(--text-dim);
+    }
+
+    .pkt-wire {
+      font-family: var(--mono);
+      font-size: 10.8px;
+      color: #94a3b8;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.18);
+      word-break: break-word;
+    }
+
+    .poster-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: #0f172a;
+      color: #e0f2fe;
+      border: 1px solid var(--cyan);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Controls -->
+    <div class="toolbar" role="region" aria-label="海报切换控制栏">
+      <div class="seg-group" id="topic-tabs" role="tablist" aria-label="知识点选择">
+        <button type="button" class="seg-btn" data-topic="dhcp" role="tab" aria-selected="false">
+          <span class="lvl-dot lvl-hcia"></span>HCIA · DHCP DORA
+        </button>
+        <button type="button" class="seg-btn active" data-topic="ospf" role="tab" aria-selected="true">
+          <span class="lvl-dot lvl-hcip"></span>HCIP · OSPF 邻居
+        </button>
+        <button type="button" class="seg-btn" data-topic="mpls" role="tab" aria-selected="false">
+          <span class="lvl-dot lvl-hcie"></span>HCIE · MPLS VPN
+        </button>
+      </div>
+
+      <div class="seg-group">
+        <button type="button" class="seg-btn active" id="mode-poster">动态海报</button>
+        <button type="button" class="seg-btn" id="mode-flow">排障流程图</button>
+        <button type="button" class="seg-btn" id="layout-toggle" title="切换宽屏嵌入与竖版分享比例">竖版 3:4</button>
+      </div>
+    </div>
+
+    <!-- Main Visual Poster -->
+    <main class="poster-frame" id="poster-frame">
+      <header class="poster-header">
+        <div>
+          <div class="eyebrow" id="poster-eyebrow">HCIP · RUNBOOK / DYNAMIC POSTER</div>
+          <h1 class="poster-title" id="poster-title">OSPF 邻居建立 7 状态机</h1>
+          <p class="poster-summary" id="poster-summary"></p>
+        </div>
+        <div class="header-meta">
+          <span class="repo-chip" id="poster-path">docs/runbooks/ospf-neighbor.md</span>
+          <div class="seg-group" id="scenario-group">
+            <button type="button" class="seg-btn active" id="scen-normal">正常流程</button>
+            <button type="button" class="seg-btn" id="scen-fault">故障模拟</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mode A: Dynamic Animated Poster -->
+      <section id="view-poster" aria-label="动态流程图海报视图">
+        <div class="sec-head">
+          <span class="sec-title" id="stage-label">01 协议交互动画</span>
+          <span class="sec-hint" id="stage-counter">步骤 1 / 7</span>
+        </div>
+
+        <div class="stage-card">
+          <svg id="topo-svg" class="stage-svg" viewBox="0 0 880 258" role="img" aria-label="协议交互拓扑动画"></svg>
+        </div>
+
+        <div class="sec-head">
+          <span class="sec-title">02 状态机 / 阶段流程图</span>
+          <span class="sec-hint">点击任意节点跳转 · 空格播放/暂停 · ←/→ 切步</span>
+        </div>
+        <div class="stepper-wrap" id="stepper-wrap"></div>
+
+        <div class="playback-bar">
+          <div class="ctrl-row">
+            <button type="button" class="ctrl-btn primary" id="btn-play">暂停</button>
+            <button type="button" class="ctrl-btn" id="btn-prev">上一步</button>
+            <button type="button" class="ctrl-btn" id="btn-next">下一步</button>
+            <button type="button" class="ctrl-btn" id="btn-reset">重置</button>
+          </div>
+          <div class="ctrl-row" id="speed-group" aria-label="播放倍速">
+            <span class="sec-hint">倍速</span>
+            <button type="button" class="ctrl-btn speed-chip" data-speed="0.75">0.75x</button>
+            <button type="button" class="ctrl-btn speed-chip active" data-speed="1">1x</button>
+            <button type="button" class="ctrl-btn speed-chip" data-speed="1.5">1.5x</button>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <article class="info-card">
+            <div class="badge-row" id="step-badges"></div>
+            <h2 class="detail-heading" id="step-heading"></h2>
+            <p class="detail-body" id="step-body"></p>
+            <div class="callout" id="step-callout"></div>
+          </article>
+
+          <aside class="info-card">
+            <div class="cmd-head">
+              <span class="sec-title" style="margin:0;">华为 VRP 验证命令</span>
+              <div class="cmd-tabs">
+                <button type="button" class="mini-btn active" id="ver-vrp5">VRP 5</button>
+                <button type="button" class="mini-btn" id="ver-vrp8">VRP 8</button>
+                <button type="button" class="mini-btn" id="btn-copy">复制</button>
+              </div>
+            </div>
+            <pre class="cmd-box" id="cmd-box"></pre>
+            <p class="expect-text" id="cmd-expect"></p>
+            <p class="expect-text" id="cmd-vrp-note"></p>
+          </aside>
+        </div>
+
+        <div class="sec-head">
+          <span class="sec-title">03 关键报文逐字段解析</span>
+          <span class="sec-hint" id="pkt-rfc-hint">点击任意字段积木查看封装层、长度与排障要点</span>
+        </div>
+        <div class="pkt-panel" aria-label="报文逐字段解析面板">
+          <div class="pkt-strip" id="pkt-strip"></div>
+          <div class="pkt-inspector" id="pkt-inspector">
+            <div class="pi-head" id="pi-head"></div>
+            <p class="pi-desc" id="pi-desc"></p>
+            <div class="pkt-wire" id="pkt-wire"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mode B: Interactive Troubleshooting Flowchart -->
+      <section id="view-flow" class="hidden" aria-label="交互式排障决策流程图视图">
+        <div class="sec-head">
+          <span class="sec-title">01 现象排障决策流程图</span>
+          <span class="sec-hint">点击图中任意判断或定位节点查看 VRP 检查命令与动作</span>
+        </div>
+
+        <div class="stage-card">
+          <svg id="flow-svg" class="stage-svg" viewBox="0 0 880 390" role="img" aria-label="排障决策流程图"></svg>
+        </div>
+
+        <div class="detail-grid">
+          <article class="info-card">
+            <div class="badge-row" id="flow-badges"></div>
+            <h2 class="detail-heading" id="flow-heading"></h2>
+            <p class="detail-body" id="flow-body"></p>
+            <div class="callout" id="flow-action"></div>
+          </article>
+
+          <aside class="info-card">
+            <div class="cmd-head">
+              <span class="sec-title" style="margin:0;">对应排查命令</span>
+              <button type="button" class="mini-btn" id="btn-copy-flow">复制</button>
+            </div>
+            <pre class="cmd-box" id="flow-cmd-box"></pre>
+            <p class="expect-text" id="flow-expect"></p>
+          </aside>
+        </div>
+      </section>
+
+      <footer class="poster-footer">
+        <span>xiaolengWangWang/huawei-network-engineer</span>
+        <span id="footer-mode">单源 Markdown + Vue/SVG 动态海报样板</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const TOPICS = {
+        dhcp: {
+          eyebrow: "HCIA · L2 / SERVICES DYNAMIC POSTER",
+          title: "DHCP DORA 四步地址获取",
+          summary: "终端接入园区网后通过 Discover、Offer、Request、ACK 四次交互获取 IP、掩码、网关与 DNS；跨网段依赖网关开启 DHCP Relay。",
+          path: "docs/hcia/l2-security.md",
+          faultLabel: "跨网段漏配中继",
+          nodes: [
+            { id: "c", x: 115, y: 136, label: "PC 客户端", sub: "0.0.0.0 → 待分配", role: "HOST", color: "#38bdf8" },
+            { id: "r", x: 440, y: 136, label: "SW / 网关", sub: "Vlanif10 · 中继点", role: "RELAY", color: "#818cf8" },
+            { id: "s", x: 765, y: 136, label: "DHCP 服务器", sub: "Pool: 10.1.10.0/24", role: "SERVER", color: "#10b981" }
+          ],
+          links: [
+            { from: "c", to: "r", label: "Broadcast · UDP 68→67" },
+            { from: "r", to: "s", label: "Unicast Relay · GIADDR" }
+          ],
+          vrpNotes: {
+            vrp5: "VRP 5（AR / S5700）：先在系统视图执行 dhcp enable，接口视图配置即刻生效。",
+            vrp8: "VRP 8（CE / NE）：接口命名前缀常见为 GE1/0/0，修改配置后需执行 commit 生效。"
+          },
+          steps: [
+            {
+              short: "Discover",
+              sub: "客户端广播寻址",
+              dir: "c-r",
+              packet: "DHCP Discover",
+              pktMeta: "Dst 255.255.255.255 · UDP 67",
+              pktColor: "#38bdf8",
+              stateLeft: "SELECTING",
+              stateMid: "收到广播",
+              stateRight: "IDLE",
+              badges: ["第 1 步", "二/三层广播", "UDP 68 → 67"],
+              heading: "客户端广播发送 DHCP Discover",
+              body: "终端此时尚无合法 IP，以源地址 0.0.0.0、目的地址 255.255.255.255 发出广播，携带自身 MAC（CHADDR）寻找可用 DHCP 服务器。",
+              tip: "考证易错点：默认广播无法穿透三层网关 Vlanif10；跨网段必须由网关启用 dhcp select relay。",
+              faultStop: true,
+              faultHeading: "故障阻塞：网关未配 DHCP Relay，广播被丢弃",
+              faultBody: "Vlanif10 收到 255.255.255.255 广播后，因未启用中继功能且无本地地址池，直接终结丢弃，终端最终超时生成 169.254.x.x。",
+              faultTip: "修复方向：在 Vlanif10 下配置 dhcp select relay 与 dhcp relay server-ip，并确认网关到服务器路由可达。",
+              cmd5: "display dhcp relay all\ndisplay dhcp statistics",
+              cmd8: "display dhcp relay all\ndisplay dhcp statistics",
+              expect: "正常应看到 Vlanif10 已绑定中继服务器 IP，且 DHCP DISCOVER 计数持续递增。"
+            },
+            {
+              short: "Relay 转发",
+              sub: "填 GIADDR 单播",
+              dir: "r-s",
+              packet: "Relay Discover",
+              pktMeta: "GIADDR=10.1.10.1 · 单播",
+              pktColor: "#818cf8",
+              stateLeft: "SELECTING",
+              stateMid: "单播转发",
+              stateRight: "匹配地址池",
+              badges: ["第 2 步", "跨网段关键", "GIADDR 字段"],
+              heading: "中继网关写入 GIADDR 并单播转发",
+              body: "网关把接收接口的 IP（10.1.10.1）写入报文 GIADDR 字段，并将 hops 加 1，以单播送往远端 DHCP 服务器，供其定位目标地址池。",
+              tip: "排障要点：服务器必须具备返回 GIADDR 网段（10.1.10.0/24）的回程路由，否则无法回应 Offer。",
+              cmd5: "display current-configuration interface Vlanif10\nping -a 10.1.10.1 10.1.100.10",
+              cmd8: "display current-configuration interface Vlanif10\nping -a 10.1.10.1 10.1.100.10",
+              expect: "指定网关源地址 ping 通服务器，证明往返三层路由均正常。"
+            },
+            {
+              short: "Offer",
+              sub: "服务器预分配 IP",
+              dir: "s-c",
+              packet: "DHCP Offer",
+              pktMeta: "YIADDR=10.1.10.20 · 租期",
+              pktColor: "#10b981",
+              stateLeft: "收到 Offer",
+              stateMid: "经 Trust 放行",
+              stateRight: "预留地址",
+              badges: ["第 3 步", "地址预留", "UDP 67 → 68"],
+              heading: "服务器回复 DHCP Offer 提议地址",
+              body: "服务器先对该地址执行冲突检测，确认空闲后在 YIADDR 中填入 10.1.10.20，连同掩码、网关、DNS 与租期一并返回客户端。",
+              tip: "安全要点：若接入交换机启用 DHCP Snooping，仅信任口（Trust）允许转发 Offer/ACK，阻断私接小路由。",
+              cmd5: "display ip pool name vlan10\ndisplay dhcp snooping configuration",
+              cmd8: "display ip pool name vlan10\ndisplay dhcp snooping configuration",
+              expect: "地址池 Idle 数量大于 0；上行口在 Snooping 视图下已标记为 Trusted。"
+            },
+            {
+              short: "Request",
+              sub: "广播宣告选中项",
+              dir: "c-s",
+              packet: "DHCP Request",
+              pktMeta: "Server-ID=10.1.100.10",
+              pktColor: "#38bdf8",
+              stateLeft: "REQUESTING",
+              stateMid: "转发确认",
+              stateRight: "校验 Server-ID",
+              badges: ["第 4 步", "仍为广播", "通知未选中者"],
+              heading: "客户端广播发送 DHCP Request",
+              body: "即使已收到单台或多台服务器的 Offer，客户端首次获取仍以广播发送 Request，通过 Option 54 标明选中的服务器，同时释放其他服务器的预留地址。",
+              tip: "高频面试题：为什么 Request 用广播而不是单播？答案就是通知同网段其余未中选的 DHCP 服务器回收预留 IP。",
+              cmd5: "display dhcp statistics",
+              cmd8: "display dhcp statistics",
+              expect: "DHCP REQUEST 报文计数与 DISCOVER 基本匹配，无异常丢包计数激增。"
+            },
+            {
+              short: "ACK",
+              sub: "租期生效 + 绑表",
+              dir: "s-c",
+              packet: "DHCP ACK",
+              pktMeta: "Lease Active · 绑定写入",
+              pktColor: "#10b981",
+              stateLeft: "BOUND ✓",
+              stateMid: "生成 Snooping 绑表",
+              stateRight: "已分配 Used",
+              badges: ["第 5 步", "流程完成", "T1 50% / T2 87.5%"],
+              heading: "服务器确认 ACK，地址正式生效",
+              body: "服务器回复 ACK 并将租约状态记为 Used；接入交换机同步记录 MAC-IP-VLAN-接口绑定表；客户端发出免费 ARP 确认无冲突后启用地址。",
+              tip: "续租规则：租期到 50%（T1）单播向原服务器续租；若无回应，到 87.5%（T2）广播重新申请。",
+              cmd5: "display ip pool name vlan10 used\ndisplay dhcp snooping user-bind all",
+              cmd8: "display ip pool name vlan10 used\ndisplay dhcp snooping user-bind all",
+              expect: "pool used 与 Snooping 绑定表均能检索到 10.1.10.20 对应 MAC 记录。"
+            }
+          ],
+          flowchart: {
+            edges: [
+              { from: "f0", to: "f1", label: "" },
+              { from: "f1", to: "f2", label: "否（被拦截）" },
+              { from: "f1", to: "f3", label: "是" },
+              { from: "f3", to: "f4", label: "否（丢弃）" },
+              { from: "f3", to: "f5", label: "是" },
+              { from: "f5", to: "f6", label: "否（耗尽/冲突）" },
+              { from: "f5", to: "f7", label: "是" }
+            ],
+            nodes: [
+              {
+                id: "f0", x: 325, y: 20, w: 230, h: 52, kind: "start",
+                title: "终端获取不到 IP", sub: "出现 169.254.x.x 或超时",
+                badges: ["排障起点", "HCIA"],
+                body: "先确认端口物理 UP、VLAN 划入正确，再按接入层 → 网关中继 → 地址池的顺序逐跳收缩故障域。",
+                action: "先在接入交换机查看终端端口状态与对应 VLAN，避免在三层空查。",
+                cmd: "display interface brief\ndisplay port vlan active",
+                expect: "终端接入端口处于 UP，PVID 与目标业务 VLAN 一致。"
+              },
+              {
+                id: "f1", x: 300, y: 110, w: 280, h: 56, kind: "check",
+                title: "网关是否收到 Discover？", sub: "核对 VLAN / Trunk / Snooping",
+                badges: ["检查点 1", "二层通路"],
+                body: "判断广播报文是否顺利从接入端口穿越 Trunk 到达业务网关 Vlanif 接口。",
+                action: "若未收到，优先查 Trunk allow-pass vlan、STP 阻塞状态及 DHCP Snooping 配置。",
+                cmd: "display dhcp statistics\ndisplay dhcp snooping configuration",
+                expect: "终端重试获取时，网关 Discover 接收计数应同步增加。"
+              },
+              {
+                id: "f2", x: 32, y: 112, w: 205, h: 54, kind: "fix",
+                title: "放通二层与 Trust 口", sub: "补 Trunk VLAN / 设信任口",
+                badges: ["根因定位", "二层拦截"],
+                body: "常见原因为上行 Trunk 漏放业务 VLAN，或启用 DHCP Snooping 后忘记将上行口设为 dhcp snooping trusted。",
+                action: "补齐 port trunk allow-pass vlan，并在连接合法服务器方向接口配置 dhcp snooping trusted。",
+                cmd: "display dhcp snooping global\ndisplay stp brief",
+                expect: "上行口处于 FORWARDING 且为 Trusted 状态，Offer/ACK 不再被丢弃。"
+              },
+              {
+                id: "f3", x: 300, y: 206, w: 280, h: 56, kind: "check",
+                title: "跨网段中继与回程路由正常？", sub: "查 dhcp select relay 与 GIADDR",
+                badges: ["检查点 2", "三层中继"],
+                body: "核对网关是否启用 dhcp select relay、指向的 server-ip 是否准确，以及服务器是否存在回指 GIADDR 网段的路由。",
+                action: "使用网关接口 IP 作为源地址 ping 测试服务器，直接验证双向三层可达性。",
+                cmd: "display dhcp relay all\nping -a 10.1.10.1 10.1.100.10",
+                expect: "中继目标 IP 正确且带源 ping 零丢包。"
+              },
+              {
+                id: "f4", x: 642, y: 208, w: 206, h: 54, kind: "fix",
+                title: "补配 Relay 与回程路由", sub: "打通 GIADDR 往返路径",
+                badges: ["根因定位", "中继缺失"],
+                body: "漏配中继或服务器缺少回指网关网段路由时，服务器收不到请求或回包被丢弃在默认路由外。",
+                action: "在网关 Vlanif 视图补全中继配置，并在服务器端补加指向网关的静态/动态回程路由。",
+                cmd: "display ip routing-table 10.1.100.10",
+                expect: "路由表存在有效下一跳，服务器抓包可见单播 Discover 与回复 Offer。"
+              },
+              {
+                id: "f5", x: 300, y: 302, w: 280, h: 56, kind: "check",
+                title: "地址池余量与选项正常？", sub: "查 Idle / Conflict / 掩码网关",
+                badges: ["检查点 3", "服务器端"],
+                body: "确认与 GIADDR 匹配的全局地址池存在空闲地址，且未因大量 IP 冲突或租期过长导致耗尽。",
+                action: "查看地址池统计的 Idle、Used、Conflict 计数及 excluded-ip-address 范围。",
+                cmd: "display ip pool name vlan10",
+                expect: "Idle > 0，Conflict 无异常堆积，gateway-list 与网关一致。"
+              },
+              {
+                id: "f6", x: 32, y: 304, w: 205, h: 54, kind: "fix",
+                title: "扩容/回收冲突地址", sub: "调整租期并排查私设静态 IP",
+                badges: ["根因定位", "地址池耗尽"],
+                body: "地址耗尽或静态 IP 抢占会导致服务器拒绝分配或返回 NAK。",
+                action: "缩短过长租期、将静态服务器地址排除出池，必要时扩容网段并清理失效冲突记录。",
+                cmd: "display ip pool name vlan10 conflict",
+                expect: "回收冲突地址后 Idle 恢复可用，客户端顺利进入 BOUND。"
+              },
+              {
+                id: "f7", x: 642, y: 304, w: 206, h: 54, kind: "ok",
+                title: "查私接 DHCP / 绑表", sub: "核实终端收到的 Server-ID",
+                badges: ["终验 / 进阶", "安全核查"],
+                body: "若地址池正常但终端拿到错误网段，通常是网内存在私接路由器抢发 Offer，或终端本地防火墙阻断 UDP 68。",
+                action: "核对终端获得的 DHCP Server 地址与 Snooping 绑定表，定位非授权端口。",
+                cmd: "display dhcp snooping user-bind all",
+                expect: "仅合法服务器分配地址，终端网关与 DNS 完全符合规划。"
+              }
+            ]
+          }
+        },
+
+        ospf: {
+          eyebrow: "HCIP · ROUTING / DYNAMIC POSTER",
+          title: "OSPF 邻居建立 7 状态机",
+          summary: "两台路由器先通过 Hello 建立双向邻居（2-Way），再经主从协商、DD 摘要交换与 LSA 请求完成 LSDB 同步，最终进入 Full 邻接关系。",
+          path: "docs/runbooks/ospf-neighbor.md",
+          faultLabel: "MTU 不一致卡 ExStart",
+          nodes: [
+            { id: "r1", x: 165, y: 136, label: "R1 (Slave)", sub: "RID 1.1.1.1 · Area 0", role: "ROUTER", color: "#38bdf8" },
+            { id: "r2", x: 715, y: 136, label: "R2 (Master)", sub: "RID 2.2.2.2 · Area 0", role: "ROUTER", color: "#10b981" }
+          ],
+          links: [
+            { from: "r1", to: "r2", label: "GE0/0/0 ↔ GE0/0/0 · 224.0.0.5 (IP Proto 89)" }
+          ],
+          vrpNotes: {
+            vrp5: "VRP 5（AR / S5700）：默认不校验 DD 报文 MTU，仅两端或单端配 ospf mtu-enable 时触发检查。",
+            vrp8: "VRP 8（CE / NE）：接口常为 GE1/0/0；调整 OSPF 参数后需执行 commit 才会重新协商。"
+          },
+          steps: [
+            {
+              short: "Down",
+              sub: "初始未收 Hello",
+              dir: "r1-idle",
+              packet: "等待发送 Hello",
+              pktMeta: "初始状态 · 尚无邻居表项",
+              pktColor: "#94a3b8",
+              stateLeft: "Down",
+              stateRight: "Down",
+              badges: ["状态 1 / 7", "初始阶段", "组播 224.0.0.5"],
+              heading: "Down：接口启用 OSPF，尚未收到有效 Hello",
+              body: "接口刚宣告进 OSPF 区域，或在 Dead 计时器（广播网默认 40s）内未收到对端 Hello，此时邻居状态处于初始 Down。",
+              tip: "检查重点：确认接口已 UP、network 网段/反掩码或接口下 ospf enable 区域号配置正确，且未误配 silent-interface。",
+              cmd5: "display ospf 1 interface GigabitEthernet0/0/0",
+              cmd8: "display ospf 1 interface GE1/0/0",
+              expect: "输出中能看到该接口属于 Area 0.0.0.0，且 State 不为 Down。"
+            },
+            {
+              short: "Init",
+              sub: "单向收到 Hello",
+              dir: "r1-r2",
+              packet: "Hello (Neighbor: 空)",
+              pktMeta: "Area 0 · Hello 10s · Dead 40s",
+              pktColor: "#38bdf8",
+              stateLeft: "Down",
+              stateRight: "Init",
+              badges: ["状态 2 / 7", "单向通信", "Hello 参数校验"],
+              heading: "Init：R2 收到 R1 的 Hello，但列表中尚无自己",
+              body: "R2 校验通过 R1 发来的 Area ID、子网掩码（MA 网络）、Hello/Dead 时间、认证方式及 Stub 标志后，将 R1 记为 Init。",
+              tip: "卡在 Init 的典型原因：链路单通、一端 ACL 拦截 IP 协议号 89，或对端尚未回传携带己方 RID 的 Hello。",
+              cmd5: "display ospf 1 peer brief\ndisplay ospf 1 error",
+              cmd8: "display ospf 1 peer brief\ndisplay ospf 1 error",
+              expect: "peer brief 可见 1.1.1.1；若参数不匹配，error 中对应错误计数会递增。"
+            },
+            {
+              short: "2-Way",
+              sub: "双向发现完成",
+              dir: "r2-r1",
+              packet: "Hello (Neighbor: 1.1.1.1)",
+              pktMeta: "含己方 RID · 广播网选 DR/BDR",
+              pktColor: "#10b981",
+              stateLeft: "2-Way ✓",
+              stateRight: "2-Way ✓",
+              badges: ["状态 3 / 7", "邻居关系确立", "DR/BDR 选举"],
+              heading: "2-Way：互相看到对方 RID，邻居关系建立",
+              body: "双方 Hello 报文的 Neighbor 字段均出现彼此 Router ID，双向连通确认。在广播/NBMA 网络上，此阶段选举 DR 与 BDR。",
+              tip: "高频易错点：两台 DROther 之间长期停留在 2-Way 属于完全正常行为，只有涉及 DR/BDR 或 P2P 链路才继续进入 ExStart。",
+              cmd5: "display ospf 1 peer brief",
+              cmd8: "display ospf 1 peer brief",
+              expect: "广播网里与 DR/BDR 应继续推进；DROther 之间保持 2-Way 无需处理。"
+            },
+            {
+              short: "ExStart",
+              sub: "空 DD 选主从",
+              dir: "r2-r1",
+              packet: "空 DD (I=1, M=1, MS=1)",
+              pktMeta: "RID 2.2.2.2 胜出成为 Master",
+              pktColor: "#818cf8",
+              stateLeft: "ExStart (Slave)",
+              stateRight: "ExStart (Master)",
+              badges: ["状态 4 / 7", "主从协商", "MTU 校验点"],
+              heading: "ExStart：交互空 DD 报文，协商 Master/Slave 与 Seq",
+              body: "双方互发不含 LSA 摘要的空 DD 报文，比较 Router ID 大小：R2（2.2.2.2）大于 R1（1.1.1.1），成为 Master 并决定后续序列号。",
+              tip: "华为行为：仅当接口配置 ospf mtu-enable 时才会比对 DD 报文中的 Interface MTU 字段。",
+              faultStop: true,
+              faultHeading: "故障阻塞：MTU 不匹配，邻居反复卡死在 ExStart",
+              faultBody: "两端启用了 ospf mtu-enable 且接口 MTU 不一致（如 1500 对 1400），设备持续丢弃大于本端 MTU 的 DD 报文并重传，无法推进到 Exchange。",
+              faultTip: "修复方向：统一两端物理/逻辑接口 MTU（推荐），或在核实业务链路无分片风险后再取消 ospf mtu-enable。",
+              cmd5: "display ospf 1 error\ndisplay interface GigabitEthernet0/0/0",
+              cmd8: "display ospf 1 error\ndisplay interface GE1/0/0",
+              expect: "ospf error 中 Bad MTU / DD 异常不再增长，两端 MTU 数值一致。"
+            },
+            {
+              short: "Exchange",
+              sub: "交换 LSA 摘要",
+              dir: "r1-r2",
+              packet: "DD (LSA Headers)",
+              pktMeta: "按 Master 序列号有序同步目录",
+              pktColor: "#38bdf8",
+              stateLeft: "Exchange",
+              stateRight: "Exchange",
+              badges: ["状态 5 / 7", "摘要同步", "目录比对"],
+              heading: "Exchange：互相发送包含 LSA 头部的 DD 报文",
+              body: "双方交换各自 LSDB 的“目录清单”（LSA Header），对比本地已有记录，筛选出缺失或更新的 LSA 放入请求列表。",
+              tip: "排查提示：若此阶段停滞，除 MTU 问题外，也需排查大尺寸 DD 报文在底层链路（如隧道/QinQ）被静默丢包。",
+              cmd5: "display ospf 1 peer",
+              cmd8: "display ospf 1 peer",
+              expect: "可见 Mode 为 Master/Slave，DD 报文重传队列逐步清空。"
+            },
+            {
+              short: "Loading",
+              sub: "请求完整 LSA",
+              dir: "r2-r1",
+              packet: "LSR → LSU → LSAck",
+              pktMeta: "补齐缺失 LSA 正文并确认",
+              pktColor: "#f59e0b",
+              stateLeft: "Loading",
+              stateRight: "Loading",
+              badges: ["状态 6 / 7", "正文传输", "可靠确认"],
+              heading: "Loading：通过 LSR/LSU/LSAck 同步完整 LSA",
+              body: "本端用 LSR 请求缺少的 LSA 详情，对端用 LSU 下发完整 LSA，收到后回复 LSAck 完成可靠确认。",
+              tip: "排查提示：长时间卡在 Loading 往往与 LSU 巨帧丢包、设备 LSDB 容量触发上限（lsdb-overflow-limit）有关。",
+              cmd5: "display ospf 1 request-queue\ndisplay ospf 1 retrans-queue",
+              cmd8: "display ospf 1 request-queue\ndisplay ospf 1 retrans-queue",
+              expect: "request-queue 与 retrans-queue 迅速收敛为 0。"
+            },
+            {
+              short: "Full",
+              sub: "LSDB 同步完成",
+              dir: "both",
+              packet: "LSDB 一致 · SPF 计算",
+              pktMeta: "邻接关系确立 · 路由入表",
+              pktColor: "#10b981",
+              stateLeft: "Full ✓",
+              stateRight: "Full ✓",
+              badges: ["状态 7 / 7", "邻接确立", "周期 Hello 保活"],
+              heading: "Full：LSDB 完全一致，计算并安装 OSPF 路由",
+              body: "当所有 LSA 请求队列清空，双方进入 Full 邻接状态，独立运行 SPF 算法生成无环最短路径树并写入路由表。",
+              tip: "进阶注意：邻居已是 Full 仍无路由时，排查方向应转向区域网络类型不一致（如 P2P 对 Broadcast 导致 SPF 计算失败）或路由过滤。",
+              cmd5: "display ospf 1 peer brief\ndisplay ospf 1 lsdb",
+              cmd8: "display ospf 1 peer brief\ndisplay ospf 1 lsdb",
+              expect: "peer brief 显示 State 为 Full，两侧同区域 LSDB 条目数量一致。"
+            }
+          ],
+          flowchart: {
+            edges: [
+              { from: "o0", to: "o1", label: "" },
+              { from: "o1", to: "o2", label: "无表项" },
+              { from: "o1", to: "o3", label: "Init / 2-Way" },
+              { from: "o1", to: "o5", label: "ExStart / Exchange" },
+              { from: "o3", to: "o4", label: "2-Way" },
+              { from: "o3", to: "o6", label: "Init" },
+              { from: "o5", to: "o7", label: "查 MTU / 网络" }
+            ],
+            nodes: [
+              {
+                id: "o0", x: 315, y: 20, w: 250, h: 52, kind: "start",
+                title: "OSPF 邻居未达 Full", sub: "先看 display ospf peer brief",
+                badges: ["排障起点", "HCIP"],
+                body: "OSPF 邻居排障的第一原则是先按当前停留的状态分流，不同状态对应完全不同的协议报文与校验项。",
+                action: "在两端同时执行 display ospf 1 peer brief，记录 State 字段后再走下方分支。",
+                cmd: "display ospf 1 peer brief",
+                expect: "明确对端是完全无表项、卡 Init、停 2-Way，还是卡 ExStart/Exchange。"
+              },
+              {
+                id: "o1", x: 300, y: 112, w: 280, h: 56, kind: "check",
+                title: "当前停留在哪个状态？", sub: "按状态直接锁定故障阶段",
+                badges: ["核心分流", "FSM 定位"],
+                body: "无表项与 Init 属于 Hello 阶段；2-Way 属 DR/BDR 角色阶段；ExStart/Exchange 属 DD 与 MTU 阶段。",
+                action: "同步采集 display ospf 1 error 计数器，直接读取设备给出的拒绝原因。",
+                cmd: "display ospf 1 error",
+                expect: "定位非零且持续增长的错误计数（如 Area ID / Auth / Netmask / MTU）。"
+              },
+              {
+                id: "o2", x: 26, y: 206, w: 242, h: 62, kind: "fix",
+                title: "无表项：查 Hello 基础条件", sub: "接口宣告 / RID / 区域 / 认证 / 静默口",
+                badges: ["Hello 阶段", "高频根因"],
+                body: "检查直连连通性、是否误配 silent-interface、两端 Router ID 是否冲突、Area ID/掩码/Hello-Dead/认证/特殊区域标志是否完全一致。",
+                action: "对照 ospf error 逐项修正不匹配参数；若改 Router ID 需执行 reset ospf process（谨慎，在维护窗操作）。",
+                cmd: "display ospf 1 interface\ndisplay ospf 1 error",
+                expect: "接口已启用 OSPF，两端 Hello 参数完全一致。"
+              },
+              {
+                id: "o3", x: 319, y: 206, w: 242, h: 62, kind: "check",
+                title: "区分 2-Way 与 Init", sub: "看双方角色与链路是否双向通",
+                badges: ["双向校验", "角色判断"],
+                body: "Init 表示仅单向收到 Hello；2-Way 表示双向已通，需进一步核实双方是否为 DROther。",
+                action: "检查接口优先级（ospf dr-priority）以及 ACL 是否放行 IP 协议号 89。",
+                cmd: "display ospf 1 peer",
+                expect: "确认对端角色（DR / BDR / DROther）与优先级配置。"
+              },
+              {
+                id: "o5", x: 612, y: 206, w: 242, h: 62, kind: "check",
+                title: "ExStart / Exchange 停滞", sub: "重点查 MTU 与 RID/大包",
+                badges: ["DD 阶段", "高频故障"],
+                body: "最常见原因是开启了 ospf mtu-enable 且两端接口 MTU 不一致；其次是链路对大尺寸单播包存在静默丢包。",
+                action: "比对两端接口 MTU，并使用带 -f 不分片标志的 ping 测试链路真实 MTU。",
+                cmd: "display current-configuration interface GigabitEthernet0/0/0\nping -f -s 1472 10.0.12.2",
+                expect: "确认两端 MTU 一致且大包转发无丢弃。"
+              },
+              {
+                id: "o6", x: 182, y: 306, w: 230, h: 56, kind: "fix",
+                title: "Init：排查单通与 ACL 89", sub: "光模块收发异常或包过滤拦截",
+                badges: ["根因定位", "单向可达"],
+                body: "本端能收到对方 Hello，但对方收不到本端 Hello，导致 Neighbor 字段始终为空。",
+                action: "核查接口收发光、双工误码与安全策略/ACL 是否放行 224.0.0.5/224.0.0.6。",
+                cmd: "display interface GigabitEthernet0/0/0\ndisplay acl all",
+                expect: "双向 ping 与组播 Hello 收发均正常。"
+              },
+              {
+                id: "o4", x: 434, y: 306, w: 196, h: 56, kind: "ok",
+                title: "2-Way：核实优先级", sub: "DROther 间 2-Way 正常",
+                badges: ["常见误判", "设计机制"],
+                body: "若两端均为 DROther 属正常；若全网设备优先级都设为 0，则会因选不出 DR 导致全部卡在 2-Way。",
+                action: "至少保证一台期望成为 DR 的设备 ospf dr-priority 大于 0。",
+                cmd: "display ospf 1 interface GigabitEthernet0/0/0",
+                expect: "网段内已正常选出 DR（与 BDR）。"
+              },
+              {
+                id: "o7", x: 652, y: 306, w: 202, h: 56, kind: "fix",
+                title: "统一两端接口 MTU", sub: "消除 DD 报文校验失败",
+                badges: ["根因定位", "MTU 修正"],
+                body: "将两端物理/VLANIF 接口 MTU 调为一致，避免强行关闭校验后在数据面引发大包黑洞。",
+                action: "在维护窗对齐两端 MTU 后，观察邻居自动经 Loading 收敛至 Full。",
+                cmd: "display ospf 1 peer brief",
+                expect: "State 切换为 Full，业务大包互通正常。"
+              }
+            ]
+          }
+        },
+
+        mpls: {
+          eyebrow: "HCIE · MPLS / BGP VPN DYNAMIC POSTER",
+          title: "MPLS BGP VPN 路由引入与双层标签",
+          summary: "控制面通过 RD 区分重叠私网前缀、RT 控制 VPNv4 路由导入导出；数据面压入内层 VPN 标签与外层公网 LDP 标签穿越无私网路由的 P 设备。",
+          path: "docs/runbooks/mpls-vpn-route-import.md",
+          faultLabel: "PE2 Import RT 不匹配",
+          nodes: [
+            { id: "ce1", x: 96, y: 136, label: "CE1 (站点A)", sub: "192.168.1.0/24", role: "CE", color: "#94a3b8" },
+            { id: "pe1", x: 315, y: 136, label: "PE1", sub: "RD 65000:1 · ERT 1:1", role: "PE", color: "#38bdf8" },
+            { id: "p", x: 565, y: 136, label: "P 设备", sub: "仅看外层公网标签", role: "CORE", color: "#818cf8" },
+            { id: "pe2", x: 784, y: 136, label: "PE2", sub: "VPN_A · IRT 1:1", role: "PE", color: "#10b981" }
+          ],
+          links: [
+            { from: "ce1", to: "pe1", label: "私网 IPv4" },
+            { from: "pe1", to: "p", label: "LDP + VPN 双标签" },
+            { from: "p", to: "pe2", label: "PHP 弹出外层" }
+          ],
+          vrpNotes: {
+            vrp5: "VRP 5（AR / NE 旧版）：在 ip vpn-instance 与 bgp ipv4-family vpnv4 视图下配置即时生效。",
+            vrp8: "VRP 8（NE / CE 系列）：调整 vpn-target 或路由策略后务必执行 commit 才能触发 VPNv4 重评估。"
+          },
+          steps: [
+            {
+              short: "CE→PE1",
+              sub: "学习私网路由",
+              dir: "ce1-pe1",
+              packet: "IPv4 192.168.1.0/24",
+              pktMeta: "EBGP / OSPF / 静态路由",
+              pktColor: "#38bdf8",
+              stateLeft: "发布前缀",
+              stateMid: "入 VPN_A 路由表",
+              stateRight: "等待同步",
+              badges: ["控制面 1 / 5", "PE-CE 路由", "VRF 隔离"],
+              heading: "PE1 将 CE1 路由学入本地 VPN-Instance",
+              body: "连接 CE1 的接口已绑定 VPN_A，PE1 学到的 192.168.1.0/24 仅存放在 VPN_A 独立路由表中，与公网及其他租户完全隔离。",
+              tip: "首要确认：PE1 本地 VPN_A 路由表中必须先出现活跃路由，才可能被引入 BGP VPNv4 地址族。",
+              cmd5: "display ip routing-table vpn-instance VPN_A",
+              cmd8: "display ip routing-table vpn-instance VPN_A",
+              expect: "VPN_A 路由表中 192.168.1.0/24 状态为 Active。"
+            },
+            {
+              short: "转 VPNv4",
+              sub: "加 RD/RT 与内标签",
+              dir: "pe1-self",
+              packet: "VPNv4 65000:1:192.168.1.0/24",
+              pktMeta: "ERT 1:1 · VPN Label 1025",
+              pktColor: "#818cf8",
+              stateLeft: "已发布",
+              stateMid: "封装 VPNv4 属性",
+              stateRight: "等待同步",
+              badges: ["控制面 2 / 5", "RD 防重叠", "分配私网标签"],
+              heading: "PE1 附加 RD、Export RT 并分配内层私网标签",
+              body: "PE1 为该前缀加上 64 bit RD 形成全局唯一 VPNv4 前缀，打上 Export Route-Target 1:1 扩展团体属性，并分配内层 VPN 标签（如 1025）。",
+              tip: "概念辨析：RD 只负责解决多租户地址重叠，不控制互访；真正决定谁能接收路由的是 RT（vpn-target）。",
+              cmd5: "display ip vpn-instance verbose VPN_A\ndisplay bgp vpnv4 all routing-table 192.168.1.0 24",
+              cmd8: "display ip vpn-instance verbose VPN_A\ndisplay bgp vpnv4 all routing-table 192.168.1.0 24",
+              expect: "详情中可见 Export VPN Targets 为 1:1，并已分配 In/Out Label。"
+            },
+            {
+              short: "MP-BGP 传递",
+              sub: "跨越 P 到 PE2",
+              dir: "pe1-pe2",
+              packet: "MP-BGP Update (VPNv4)",
+              pktMeta: "NextHop=PE1 Loopback0 · ERT 1:1",
+              pktColor: "#38bdf8",
+              stateLeft: "已发布",
+              stateMid: "P 无私网路由",
+              stateRight: "收到 VPNv4",
+              badges: ["控制面 3 / 5", "BGP 免费核心", "VPNv4 邻居"],
+              heading: "通过 MP-BGP 将 VPNv4 路由通告至 PE2",
+              body: "PE1 与 PE2（或经 RR）通过 Loopback0 建立 MP-BGP VPNv4 对等体传递路由。骨干 P 设备无需运行 BGP，也无需保存任何私网路由。",
+              tip: "RR 场景易错点：纯 VPNv4 反射器上通常需关闭 RT 过滤（undo policy vpn-target），否则 RR 因本地无对应实例会直接丢弃路由。",
+              cmd5: "display bgp vpnv4 all peer",
+              cmd8: "display bgp vpnv4 all peer",
+              expect: "VPNv4 对等体处于 Established，PrefRcv 大于 0。"
+            },
+            {
+              short: "Import RT",
+              sub: "PE2 交叉入表",
+              dir: "pe2-self",
+              packet: "匹配 ERT 1:1 ∩ IRT 1:1",
+              pktMeta: "迭代到去往 PE1 的 LSP 隧道",
+              pktColor: "#10b981",
+              stateLeft: "已发布",
+              stateMid: "隧道迭代校验",
+              stateRight: "导入 VPN_A ✓",
+              badges: ["控制面 4 / 5", "RT 交叉", "公网隧道迭代"],
+              heading: "PE2 匹配 Import RT 并完成公网隧道迭代",
+              body: "PE2 对比收到的 ERT 与本地 VPN_A 的 IRT：存在交集且下一跳 PE1 存在有效公网 LSP/SRv6 隧道时，路由才会被交叉写入 PE2 的 VPN_A 路由表。",
+              tip: "排障黄金点：路由在 VPNv4 表里却进不了 VPN 实例表，90% 是 RT 交集为空，或下一跳公网 LSP 隧道迭代失败。",
+              faultStop: true,
+              faultHeading: "故障阻塞：PE2 Import RT 不匹配，路由被静默拒绝",
+              faultBody: "PE1 携带的 Export RT 为 1:1，而 PE2 本地 VPN_A 仅配置了 Import RT 1:2，交集为空；默认启用 policy vpn-target 时，PE2 直接拒收该 VPNv4 前缀。",
+              faultTip: "修复方向：核对两端 vpn-target export-extcommunity 与 import-extcommunity，补齐交集（如 import 1:1）后确认交叉生效。",
+              cmd5: "display bgp vpnv4 all routing-table 192.168.1.0 24\ndisplay ip vpn-instance verbose VPN_A\ndisplay mpls lsp",
+              cmd8: "display bgp vpnv4 all routing-table 192.168.1.0 24\ndisplay ip vpn-instance verbose VPN_A\ndisplay mpls lsp",
+              expect: "确认 ERT 与 IRT 存在交集，且去往 PE1 Loopback0 的 32 位主机 LSP 存在。"
+            },
+            {
+              short: "双标签转发",
+              sub: "数据面压入与 PHP",
+              dir: "pe2-ce1",
+              packet: "[LDP 2048 | VPN 1025 | IP]",
+              pktMeta: "P 交换/PHP 弹出外层 · PE1 弹内层",
+              pktColor: "#10b981",
+              stateLeft: "收到私网 IP ✓",
+              stateMid: "外层标签交换",
+              stateRight: "压入双层标签",
+              badges: ["数据面 5 / 5", "双层 MPLS 栈", "倒数第二跳弹出"],
+              heading: "数据面按“外层公网 + 内层私网”双标签转发",
+              body: "回程流量从 PE2 进入时先压入内层私网标签 1025，再压入外层公网 LDP 标签 2048；P 设备仅依据外层标签转发并执行 PHP 弹出；PE1 凭内层标签定位 VPN_A 送给 CE1。",
+              tip: "MTU 注意：每层 MPLS 标签占 4 字节，双层标签额外增加 8 字节开销，骨干链路需预留足够 MTU 避免业务大包丢弃。",
+              cmd5: "display mpls ldp session\ndisplay mpls lsp vpn-instance VPN_A verbose",
+              cmd8: "display mpls ldp session\ndisplay mpls lsp vpn-instance VPN_A verbose",
+              expect: "LDP 会话为 Operational，VPN 实例出方向隧道 ID 非零（已成功关联公网 LSP）。"
+            }
+          ],
+          flowchart: {
+            edges: [
+              { from: "m0", to: "m1", label: "" },
+              { from: "m1", to: "m2", label: "否" },
+              { from: "m1", to: "m3", label: "是" },
+              { from: "m3", to: "m4", label: "否（缺隧道）" },
+              { from: "m3", to: "m5", label: "是" },
+              { from: "m5", to: "m6", label: "否（无交集）" },
+              { from: "m5", to: "m7", label: "是" }
+            ],
+            nodes: [
+              {
+                id: "m0", x: 300, y: 20, w: 280, h: 52, kind: "start",
+                title: "PE2 学不到对端私网路由", sub: "按 VPNv4 → 隧道 → RT 三关定位",
+                badges: ["排障起点", "HCIE"],
+                body: "先跳过 CE 侧，直接确认 PE2 的全局 BGP VPNv4 表是否已经收到目标前缀，再核对公网隧道迭代与 Import RT 交叉。",
+                action: "在 PE2 上优先查看 BGP VPNv4 邻居与指定前缀详情。",
+                cmd: "display bgp vpnv4 all peer\ndisplay bgp vpnv4 all routing-table",
+                expect: "明确前缀是“根本没传到 PE2”，还是“传到了但未交叉入实例”。"
+              },
+              {
+                id: "m1", x: 300, y: 110, w: 280, h: 56, kind: "check",
+                title: "PE1 / RR 已发布 VPNv4？", sub: "核查源 PE 引入与 RR 过滤",
+                badges: ["检查点 1", "发布与反射"],
+                body: "检查 PE1 本地 VPN_A 是否有活跃路由并引入 BGP；经过 RR 时确认 RR 已配置 undo policy vpn-target。",
+                action: "依次检查 PE1 与 RR 的 VPNv4 路由表，定位路由是在哪一跳中断。",
+                cmd: "display ip routing-table vpn-instance VPN_A\ndisplay bgp vpnv4 all routing-table",
+                expect: "PE1 与 RR 均能查到携带正确 ERT 与 NextHop 的 VPNv4 路由。"
+              },
+              {
+                id: "m2", x: 26, y: 112, w: 210, h: 54, kind: "fix",
+                title: "补 PE 引入 / RR 放行", sub: "RR 关闭 policy vpn-target",
+                badges: ["根因定位", "传递中断"],
+                body: "常见原因为 PE1 漏写 import-route，或 RR 保留默认 VPN-Target 过滤导致未建实例的反射器直接丢包。",
+                action: "在 PE1 补全路由引入；在纯 VPNv4 RR 视图配置 undo policy vpn-target。",
+                cmd: "display current-configuration configuration bgp",
+                expect: "PE1 发出 Update，RR 成功将前缀反射给 PE2。"
+              },
+              {
+                id: "m3", x: 300, y: 206, w: 280, h: 56, kind: "check",
+                title: "去往 PE1 公网 LSP 有效？", sub: "必须有 32 位主机 LSP 隧道",
+                badges: ["检查点 2", "隧道迭代"],
+                body: "VPNv4 路由在 PE2 变为有效（Valid）的前提是下一跳 PE1 Loopback0 能迭代到有效的公网隧道（如 LDP LSP）。",
+                action: "核查路由下一跳地址掩码是否为 /32（LDP 默认仅为主机路由分配标签），以及 LDP 会话状态。",
+                cmd: "display mpls ldp session\ndisplay mpls lsp",
+                expect: "存在去往 PE1 Loopback0/32 的有效出方向 LSP。"
+              },
+              {
+                id: "m4", x: 642, y: 208, w: 210, h: 54, kind: "fix",
+                title: "修复 IGP/LDP 32 位 LSP", sub: "确保 Loopback 以 /32 发布",
+                badges: ["根因定位", "隧道不可达"],
+                body: "若 OSPF 将 Loopback0 误改为 Broadcast 导致学成 /24，或沿途漏开 mpls ldp，将导致 LSP 断裂、VPNv4 路由不可用。",
+                action: "恢复 Loopback 主机路由 /32 传播并在骨干接口启用 mpls 与 mpls ldp。",
+                cmd: "display ip routing-table 1.1.1.1",
+                expect: "PE2 学到 PE1/32 路由，LSP 重建后 VPNv4 路由恢复 Valid。"
+              },
+              {
+                id: "m5", x: 300, y: 302, w: 280, h: 56, kind: "check",
+                title: "ERT 与 IRT 是否存在交集？", sub: "核对 PE1 Export 与 PE2 Import",
+                badges: ["检查点 3", "RT 交叉"],
+                body: "逐字符对比 PE1 发出的 Export RT 与 PE2 本地 VPN_A 的 Import RT（注意 ASN:NN 写法完全一致）。",
+                action: "如疑似本地策略拦截，同时核查是否绑定了 import route-policy 或触发 routing-table limit。",
+                cmd: "display ip vpn-instance verbose VPN_A",
+                expect: "至少有一个 RT 值同时出现在 PE1 Export 与 PE2 Import 中。"
+              },
+              {
+                id: "m6", x: 26, y: 304, w: 210, h: 54, kind: "fix",
+                title: "对齐两端 vpn-target", sub: "注意双向互访需对称匹配",
+                badges: ["根因定位", "RT 不匹配"],
+                body: "RT 交集为空时，路由会被 PE2 拒绝或无法导入目标实例。",
+                action: "修正 PE2 的 vpn-target import-extcommunity（若 VRP 8 记得 commit），并核对反方向 RT。",
+                cmd: "display ip routing-table vpn-instance VPN_A",
+                expect: "目标私网前缀立即交叉进入 VPN_A 路由表。"
+              },
+              {
+                id: "m7", x: 642, y: 304, w: 210, h: 54, kind: "ok",
+                title: "查 AS 防环 / SoO / 限额", sub: "同 AS 号或跨域防环拦截",
+                badges: ["进阶定位", "BGP 策略"],
+                body: "控制面三关均过仍不优选或不下发 CE，常见于双站点同 AS 号触发 AS_Path 防环、SoO 相同或达到前缀上限。",
+                action: "按场景检查 substitute-as / allow-as-loop、Site-of-Origin 与 prefix limit 配置。",
+                cmd: "display bgp vpnv4 vpn-instance VPN_A routing-table",
+                expect: "路由变为 *> 优选状态并顺利通告给 CE2。"
+              }
+            ]
+          }
+        }
+      };
+
+      const state = {
+        topicId: "ospf",
+        mode: "poster",
+        layout: "wide",
+        scenario: "normal",
+        stepIndex: 0,
+        playing: true,
+        speed: 1,
+        vrpVer: "vrp5",
+        selectedFlowNodeId: "o0",
+        selectedFieldIdx: null,
+        timerId: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        posterFrame: $("poster-frame"),
+        topicTabs: $("topic-tabs"),
+        modePoster: $("mode-poster"),
+        modeFlow: $("mode-flow"),
+        layoutToggle: $("layout-toggle"),
+        scenarioGroup: $("scenario-group"),
+        scenNormal: $("scen-normal"),
+        scenFault: $("scen-fault"),
+        eyebrow: $("poster-eyebrow"),
+        title: $("poster-title"),
+        summary: $("poster-summary"),
+        path: $("poster-path"),
+        viewPoster: $("view-poster"),
+        viewFlow: $("view-flow"),
+        stageLabel: $("stage-label"),
+        stageCounter: $("stage-counter"),
+        topoSvg: $("topo-svg"),
+        stepperWrap: $("stepper-wrap"),
+        btnPlay: $("btn-play"),
+        btnPrev: $("btn-prev"),
+        btnNext: $("btn-next"),
+        btnReset: $("btn-reset"),
+        speedGroup: $("speed-group"),
+        stepBadges: $("step-badges"),
+        stepHeading: $("step-heading"),
+        stepBody: $("step-body"),
+        stepCallout: $("step-callout"),
+        verVrp5: $("ver-vrp5"),
+        verVrp8: $("ver-vrp8"),
+        btnCopy: $("btn-copy"),
+        cmdBox: $("cmd-box"),
+        cmdExpect: $("cmd-expect"),
+        cmdVrpNote: $("cmd-vrp-note"),
+        pktRfcHint: $("pkt-rfc-hint"),
+        pktStrip: $("pkt-strip"),
+        pktInspector: $("pkt-inspector"),
+        piHead: $("pi-head"),
+        piDesc: $("pi-desc"),
+        pktWire: $("pkt-wire"),
+        flowSvg: $("flow-svg"),
+        flowBadges: $("flow-badges"),
+        flowHeading: $("flow-heading"),
+        flowBody: $("flow-body"),
+        flowAction: $("flow-action"),
+        flowCmdBox: $("flow-cmd-box"),
+        flowExpect: $("flow-expect"),
+        btnCopyFlow: $("btn-copy-flow"),
+        footerMode: $("footer-mode"),
+        toast: $("toast")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast("已复制可执行命令（已自动去除注释）"),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("已复制可执行命令（已自动去除注释）");
+        } catch (e) {
+          showToast("请手动选中命令复制");
+        }
+        document.body.removeChild(ta);
+      }
+
+      const CMD_COMMENTS = {
+        "display dhcp relay all": "查看所有接口的 DHCP 中继及指向的服务器 IP",
+        "display dhcp statistics": "查看 DHCP 各类报文（Discover/Offer 等）收发与丢弃计数",
+        "display current-configuration interface Vlanif10": "查看 Vlanif10 当前配置，核对中继与 IP 设置",
+        "ping -a 10.1.10.1 10.1.100.10": "以网关 10.1.10.1 为源地址 ping 服务器，验证往返路由",
+        "display ip pool name vlan10": "查看全局地址池 vlan10 的网段、租期与空闲/冲突统计",
+        "display dhcp snooping configuration": "查看 DHCP Snooping 接口配置，核对信任口（Trust）",
+        "display ip pool name vlan10 used": "查看地址池 vlan10 当前已分配的 IP 与 MAC 列表",
+        "display dhcp snooping user-bind all": "查看所有动态/静态 DHCP Snooping 用户绑定表",
+        "display interface brief": "查看设备所有接口的物理与协议状态摘要",
+        "display port vlan active": "查看接口当前生效的 VLAN 划分与 Trunk 放行情况",
+        "display dhcp snooping global": "查看全局 DHCP Snooping 启用状态与安全策略",
+        "display stp brief": "查看各接口 STP 生成树角色与转发/阻塞状态",
+        "display ip routing-table 10.1.100.10": "查询去往 DHCP 服务器 10.1.100.10 的最优路由",
+        "display ip pool name vlan10 conflict": "查看地址池 vlan10 中的冲突 IP 记录",
+        "display ospf 1 interface GigabitEthernet0/0/0": "查看 GE0/0/0 的 OSPF 区域、网络类型与 DR/BDR 状态",
+        "display ospf 1 interface GE1/0/0": "查看 GE1/0/0 的 OSPF 区域、网络类型与 DR/BDR 状态（VRP 8）",
+        "display ospf 1 peer brief": "查看 OSPF 进程 1 邻居摘要（Router ID、接口与状态）",
+        "display ospf 1 error": "查看 OSPF 报文错误计数，定位区域/认证/MTU 等不匹配",
+        "display interface GigabitEthernet0/0/0": "查看 GE0/0/0 接口状态、MTU 数值与收发错包统计",
+        "display interface GE1/0/0": "查看 GE1/0/0 接口状态、MTU 数值与收发错包统计（VRP 8）",
+        "display ospf 1 peer": "查看 OSPF 邻居详细信息（主从角色、优先级与计时器）",
+        "display ospf 1 request-queue": "查看待向邻居请求的缺失 LSA 队列（正常收敛后为空）",
+        "display ospf 1 retrans-queue": "查看已发送但尚未收到 LSAck 确认的重传队列",
+        "display ospf 1 lsdb": "查看 OSPF 进程 1 链路状态数据库摘要，核对两侧一致性",
+        "display ospf 1 interface": "查看所有已启用 OSPF 进程 1 的接口列表与状态",
+        "display current-configuration interface GigabitEthernet0/0/0": "查看 GE0/0/0 当前配置，核对 MTU 与 ospf mtu-enable",
+        "ping -f -s 1472 10.0.12.2": "发送不分片 1472 字节 ICMP 包（总长 1500），实测链路 MTU",
+        "display acl all": "查看全部 ACL 规则与命中计数，排查是否拦截协议号 89",
+        "display ip routing-table vpn-instance VPN_A": "查看私网实例 VPN_A 的 IPv4 路由表",
+        "display ip vpn-instance verbose VPN_A": "查看 VPN_A 详情，核对 RD 与 Export/Import RT",
+        "display bgp vpnv4 all routing-table 192.168.1.0 24": "查看指定私网前缀的 BGP VPNv4 路由、RT 与私网标签",
+        "display bgp vpnv4 all peer": "查看 MP-BGP VPNv4 对等体会话状态与接收前缀数",
+        "display mpls lsp": "查看公网 MPLS LSP 隧道表，确认去往 PE 的 32 位 LSP",
+        "display mpls ldp session": "查看 LDP 会话状态（正常应为 Operational）",
+        "display mpls lsp vpn-instance VPN_A verbose": "查看 VPN_A 关联的标签栈与隧道迭代详细信息",
+        "display bgp vpnv4 all routing-table": "查看全局 BGP VPNv4 路由表中的所有私网前缀",
+        "display current-configuration configuration bgp": "查看 BGP 当前配置，核对路由引入与 RR 过滤策略",
+        "display ip routing-table 1.1.1.1": "查询去往 PE1 Loopback0 的公网路由及掩码长度",
+        "display bgp vpnv4 vpn-instance VPN_A routing-table": "查看 VPN_A 实例内 BGP 路由优选状态与属性"
+      };
+
+      const PACKET_SPECS = {
+        dhcp: {
+          rfc: "RFC 2131 / 2132 · 点击字段积木查看封装细节",
+          steps: [
+            {
+              wire: "IPv4(0.0.0.0 → 255.255.255.255, Proto=17) | UDP(68 → 67) | DHCP(op=1, hops=0, giaddr=0.0.0.0, Opt53=1 Discover)",
+              fields: [
+                {
+                  layer: "L3 IPv4", cls: "layer-l3", len: "20B", name: "Src / Dst IP",
+                  val: "0.0.0.0 → 255.255.255.255", key: true, faultField: true,
+                  faultVal: "255.255.255.255 (网关丢弃)",
+                  desc: "终端尚无合法 IP，以 0.0.0.0 为源、受限广播 255.255.255.255 为目的发起寻址（Protocol=17 指示上层为 UDP）。",
+                  faultDesc: "故障根因：受限广播 255.255.255.255 默认止步于三层网关 Vlanif10；未配置 dhcp select relay 时报文被直接丢弃。"
+                },
+                { layer: "L4 UDP", cls: "layer-l4", len: "8B", name: "Sport / Dport", val: "68 → 67", desc: "DHCP 客户端固定使用 UDP 68 端口，服务器与中继监听 UDP 67 端口。" },
+                { layer: "DHCP 固定头", cls: "layer-proto", len: "1B+4B", name: "op / xid", val: "op=1 · 0x3903F326", desc: "op=1 表示请求报文（Boot Request）；xid 为 4 字节随机事务 ID，用于关联同一次 DORA 会话。" },
+                { layer: "DHCP 固定头", cls: "layer-proto", len: "4B", name: "giaddr", val: "0.0.0.0", desc: "网关中继地址。客户端首次发出时固定填 0.0.0.0，由首跳 DHCP 中继改写。" },
+                { layer: "DHCP 固定头", cls: "layer-proto", len: "16B", name: "chaddr", val: "5489-98A1-0001", desc: "携带客户端硬件 MAC 地址（以太网占前 6 字节，其余补 0），供服务器与 Snooping 绑定。" },
+                { layer: "DHCP Option", cls: "layer-proto", len: "3B", name: "Option 53", val: "Type=1 (Discover)", desc: "消息类型字段：1=Discover、2=Offer、3=Request、5=ACK、6=NAK。" }
+              ]
+            },
+            {
+              wire: "IPv4(10.1.10.1 → 10.1.100.10, Proto=17) | UDP(67 → 67) | DHCP(op=1, hops=1, giaddr=10.1.10.1, Opt53=1)",
+              fields: [
+                { layer: "L3 IPv4", cls: "layer-l3", len: "20B", name: "Src / Dst IP", val: "10.1.10.1 → 10.1.100.10", desc: "中继网关将受限广播封装改写为单播，发往 dhcp relay server-ip 指定的服务器。" },
+                { layer: "L4 UDP", cls: "layer-l4", len: "8B", name: "Sport / Dport", val: "67 → 67", desc: "中继代理与远端 DHCP 服务器之间转发报文时，源目端口通常均为 UDP 67。" },
+                { layer: "DHCP 固定头", cls: "layer-proto", len: "1B", name: "hops", val: "1", desc: "中继跳数计数，每经过一台 DHCP Relay 加 1，用于防止中继转发环路。" },
+                { layer: "DHCP 固定头", cls: "layer-proto", len: "4B", name: "giaddr", val: "10.1.10.1", key: true, desc: "核心字段：中继填入接收接口 IP，服务器据此选择对应网段地址池，并将回复单播发回该地址。" },
+                { layer: "DHCP 固定头", cls: "layer-proto", len: "16B", name: "chaddr", val: "5489-98A1-0001", desc: "跨三层中继转发后，chaddr 仍保留原始终端 MAC，不被网关 MAC 覆盖。" },
+                { layer: "DHCP Option", cls: "layer-proto", len: "3B", name: "Option 53", val: "Type=1 (Discover)", desc: "中继不改变 DHCP 消息类型，仍为 Discover。" }
+              ]
+            },
+            {
+              wire: "IPv4(10.1.100.10 → 10.1.10.1, Proto=17) | UDP(67 → 67/68) | DHCP(op=2, yiaddr=10.1.10.20, Opt53=2 Offer)",
+              fields: [
+                { layer: "L3 IPv4", cls: "layer-l3", len: "20B", name: "Src / Dst IP", val: "10.1.100.10 → 10.1.10.1", desc: "服务器将 Offer 单播发回 giaddr；因此服务器必须具备去往 10.1.10.0/24 的回程路由。" },
+                { layer: "L4 UDP", cls: "layer-l4", len: "8B", name: "Sport / Dport", val: "67 → 67 / 68", desc: "服务器到中继为 67→67，中继交付回客户端时为 67→68。" },
+                { layer: "DHCP 固定头", cls: "layer-proto", len: "1B+4B", name: "op / xid", val: "op=2 · 同 xid", desc: "op=2 表示应答报文（Boot Reply）；客户端凭相同 xid 确认属于自己的请求。" },
+                { layer: "DHCP 固定头", cls: "layer-proto", len: "4B", name: "yiaddr", val: "10.1.10.20", key: true, desc: "Your IP Address：服务器经空闲/冲突检测后，拟分配给客户端的候选 IPv4 地址。" },
+                { layer: "DHCP Option", cls: "layer-proto", len: "3B", name: "Option 53", val: "Type=2 (Offer)", desc: "标识为 Offer 应答；接入交换机开启 DHCP Snooping 时仅 Trust 口允许放行。" },
+                { layer: "DHCP Option", cls: "layer-proto", len: "变长", name: "Opt 1 / 3 / 51", val: "/24 · .1 · 86400s", desc: "依次携带子网掩码（Opt 1）、默认网关（Opt 3）与建议租期（Opt 51）。" }
+              ]
+            },
+            {
+              wire: "IPv4(0.0.0.0 → 255.255.255.255, Proto=17) | UDP(68 → 67) | DHCP(Opt53=3 Request, Opt50=10.1.10.20, Opt54=10.1.100.10)",
+              fields: [
+                { layer: "L3 IPv4", cls: "layer-l3", len: "20B", name: "Src / Dst IP", val: "0.0.0.0 → 255.255.255.255", desc: "首次获取时仍使用广播，确保同网段所有曾发过 Offer 的服务器都能收到决定。" },
+                { layer: "L4 UDP", cls: "layer-l4", len: "8B", name: "Sport / Dport", val: "68 → 67", desc: "客户端发往服务器/中继端口 UDP 67。" },
+                { layer: "DHCP 固定头", cls: "layer-proto", len: "1B+4B", name: "op / xid", val: "op=1 · 同 xid", desc: "继续沿用本次申请的事务 ID。" },
+                { layer: "DHCP Option", cls: "layer-proto", len: "3B", name: "Option 53", val: "Type=3 (Request)", desc: "正式请求使用所选服务器提供的地址配置。" },
+                { layer: "DHCP Option", cls: "layer-proto", len: "6B", name: "Option 50", val: "10.1.10.20", desc: "Requested IP Address：TLV 共 6 字节（类型 1B + 长度 1B + IPv4 4B），标明申请的地址。" },
+                { layer: "DHCP Option", cls: "layer-proto", len: "6B", name: "Option 54", val: "10.1.100.10", key: true, desc: "Server Identifier：明确选中哪台 DHCP 服务器；未中选服务器据此回收预留 IP。" }
+              ]
+            },
+            {
+              wire: "IPv4(10.1.100.10 → 10.1.10.20, Proto=17) | UDP(67 → 68) | DHCP(op=2, yiaddr=10.1.10.20, Opt53=5 ACK, Opt51=86400s)",
+              fields: [
+                { layer: "L3 IPv4", cls: "layer-l3", len: "20B", name: "Src / Dst IP", val: "10.1.100.10 → .20", desc: "经中继交付客户端（依据报文 Broadcast 标志位决定最终在接入网段单播还是广播）。" },
+                { layer: "L4 UDP", cls: "layer-l4", len: "8B", name: "Sport / Dport", val: "67 → 68", desc: "返回客户端监听端口 UDP 68。" },
+                { layer: "DHCP 固定头", cls: "layer-proto", len: "4B", name: "yiaddr", val: "10.1.10.20 ✓", desc: "正式确认分配的客户端 IP，接入交换机据此生成 DHCP Snooping 动态绑定表。" },
+                { layer: "DHCP Option", cls: "layer-proto", len: "3B", name: "Option 53", val: "Type=5 (ACK)", key: true, desc: "确认授权生效；若地址已被占或跨网段失效，服务器将回复 Type=6（NAK）触发重试。" },
+                { layer: "DHCP Option", cls: "layer-proto", len: "6B", name: "Option 51", val: "Lease=86400s", desc: "正式租期时长：50%（T1）单播续租，87.5%（T2）广播重绑定。" },
+                { layer: "DHCP Option", cls: "layer-proto", len: "变长", name: "Option 6", val: "DNS Server", desc: "下发域名解析服务器 IP 列表，每增加 1 个 IPv4 地址长度增加 4 字节。" }
+              ]
+            }
+          ]
+        },
+
+        ospf: {
+          rfc: "RFC 2328 (OSPFv2) · 点击字段积木查看头部与校验项",
+          steps: [
+            {
+              wire: "IPv4(Proto=89, TTL=1, Dst=224.0.0.5) | OSPF Header(24B: Ver=2, Type=1, RID=1.1.1.1, Area=0.0.0.0)",
+              fields: [
+                { layer: "L3 IPv4", cls: "layer-l3", len: "20B", name: "Proto / TTL", val: "Proto=89 · TTL=1", key: true, desc: "OSPF 直接封装在 IPv4 之上（协议号 89，不走 TCP/UDP）；组播 Hello 的 TTL 固定为 1，仅限直连网段。" },
+                { layer: "OSPF 公共头", cls: "layer-proto", len: "1B+1B", name: "Ver / Type", val: "Ver=2 · Type=1", desc: "OSPFv2 版本号为 2；Type 1=Hello、2=DD、3=LSR、4=LSU、5=LSAck。" },
+                { layer: "OSPF 公共头", cls: "layer-proto", len: "4B", name: "Router ID", val: "1.1.1.1", desc: "始发路由器唯一标识。相邻两台设备 Router ID 必须不同，否则无法建立邻居。" },
+                { layer: "OSPF 公共头", cls: "layer-proto", len: "4B", name: "Area ID", val: "0.0.0.0", desc: "接口所属区域编号，直连两端必须完全一致才能通过 Hello 校验。" },
+                { layer: "OSPF 公共头", cls: "layer-proto", len: "2B+8B", name: "AuType / Auth", val: "0=空 / 1=明文 / 2=密文", desc: "认证类型（2B）与认证数据（8B），两端认证模式和密钥必须严格一致。" }
+              ]
+            },
+            {
+              wire: "IPv4(10.0.12.1 → 224.0.0.5, Proto=89) | OSPF Hello(Mask=/24, Hello=10, Dead=40, Opt=E, Neighbor=[])",
+              fields: [
+                { layer: "L3 IPv4", cls: "layer-l3", len: "20B", name: "Dst IP", val: "224.0.0.5 (AllSPFRouters)", desc: "所有运行 OSPF 的路由器接口均监听 224.0.0.5；发往 DR/BDR 的更新使用 224.0.0.6。" },
+                { layer: "OSPF 公共头", cls: "layer-proto", len: "24B", name: "OSPF Header", val: "Type=1 (Hello)", desc: "所有 5 种 OSPF 报文共享相同的 24 字节公共头部。" },
+                { layer: "Hello 正文", cls: "layer-proto", len: "4B", name: "Network Mask", val: "255.255.255.0", desc: "广播/NBMA 网络必须两端一致；P2P/虚链路场景不强校验子网掩码。" },
+                { layer: "Hello 正文", cls: "layer-proto", len: "2B+4B", name: "Hello / Dead", val: "10s / 40s", desc: "广播/P2P 默认 10s/40s，NBMA/P2MP 默认 30s/120s，两端必须完全一致。" },
+                { layer: "Hello 正文", cls: "layer-proto", len: "1B", name: "Options", val: "E=1, N=0 (普通区)", desc: "E 位标志外部路由能力，N 位标志 NSSA 区域；特殊区域类型不匹配会在此被拒。" },
+                { layer: "Hello 正文", cls: "layer-proto", len: "4B×N", name: "Neighbor", val: "空（0 条）", key: true, desc: "尚未包含 R2 的 Router ID，因此 R2 收到后将 R1 状态置为单向 Init。" }
+              ]
+            },
+            {
+              wire: "IPv4(10.0.12.2 → 224.0.0.5, Proto=89) | OSPF Hello(RID=2.2.2.2, Pri=1, Neighbor=[1.1.1.1])",
+              fields: [
+                { layer: "L3 IPv4", cls: "layer-l3", len: "20B", name: "Dst IP", val: "224.0.0.5 · TTL=1", desc: "R2 在同一链路回发组播 Hello。" },
+                { layer: "OSPF 公共头", cls: "layer-proto", len: "4B", name: "Router ID", val: "2.2.2.2", desc: "DR 优先级相同时，Router ID 更大者胜出成为 DR。" },
+                { layer: "Hello 正文", cls: "layer-proto", len: "1B", name: "Rtr Pri", val: "1 (0=不参选)", desc: "接口 DR 优先级（0–255，默认 1）。若全网均为 0 则无法选出 DR。" },
+                { layer: "Hello 正文", cls: "layer-proto", len: "4B+4B", name: "DR / BDR", val: "接口 IP 地址", desc: "记录本网段选举出的 DR 与 BDR 接口 IP（注意填的是接口 IP，不是 Router ID）。" },
+                { layer: "Hello 正文", cls: "layer-proto", len: "4B×1", name: "Neighbor", val: "[1.1.1.1] ✓", key: true, desc: "R1 在对方 Neighbor 列表中看到自己，确认双向可达并跃迁至 2-Way。" }
+              ]
+            },
+            {
+              wire: "IPv4(10.0.12.2 → 10.0.12.1, Proto=89) | OSPF DD(MTU=1500, Flags=I|M|MS, Seq=Init, LSAs=0)",
+              fields: [
+                { layer: "L3 IPv4", cls: "layer-l3", len: "20B", name: "单播传输", val: "10.0.12.2 → .1", desc: "广播网络下 DD 报文改为单播发给指定对端，协议号仍为 89。" },
+                { layer: "OSPF 公共头", cls: "layer-proto", len: "24B", name: "OSPF Header", val: "Type=2 (DD)", desc: "Database Description 报文，ExStart 阶段不携带任何 LSA 摘要。" },
+                {
+                  layer: "DD 头部", cls: "layer-proto", len: "2B", name: "Interface MTU",
+                  val: "1500 (开启校验时)", key: true, faultField: true,
+                  faultVal: "1500 ≠ 1400 (不匹配)",
+                  desc: "出接口 IP MTU 值。华为设备默认填 0/不校验；配置 ospf mtu-enable 后才会严格比对。",
+                  faultDesc: "故障根因：两端启用 ospf mtu-enable 且 MTU 不一致（1500 对 1400），收到大于本端 MTU 的 DD 会被丢弃，邻居卡在 ExStart。"
+                },
+                { layer: "DD 头部", cls: "layer-proto", len: "1B", name: "Flags (I/M/MS)", val: "I=1, M=1, MS=1", desc: "I=1 表示首个 DD，M=1 表示后续还有报文，MS=1 表示宣称自己为 Master（比较 RID 裁决）。" },
+                { layer: "DD 头部", cls: "layer-proto", len: "4B", name: "DD Sequence", val: "初始序列号", desc: "隐式确认机制的核心编号；主从确定后，后续所有 DD 均由 Master 递增控制。" },
+                { layer: "DD 载荷", cls: "layer-proto", len: "0B", name: "LSA Headers", val: "空（仅选主从）", desc: "ExStart 阶段的空 DD 只用来定主从与初始 Seq，不传数据库目录。" }
+              ]
+            },
+            {
+              wire: "IPv4(10.0.12.1 → 10.0.12.2, Proto=89) | OSPF DD(Flags=I:0 M:1 MS:0, Seq=Master, LSA Headers=20B×N)",
+              fields: [
+                { layer: "L3 IPv4", cls: "layer-l3", len: "20B", name: "单播传输", val: "10.0.12.1 → .2", desc: "Slave 使用与 Master 相同的 DD 序列号回发确认并附带本端目录。" },
+                { layer: "OSPF 公共头", cls: "layer-proto", len: "24B", name: "OSPF Header", val: "Type=2 (DD)", desc: "进入正式摘要交换阶段。" },
+                { layer: "DD 头部", cls: "layer-proto", len: "2B", name: "Interface MTU", val: "1500", desc: "受链路真实 MTU 限制，摘要过多时需拆分为多个 DD 报文分批发送。" },
+                { layer: "DD 头部", cls: "layer-proto", len: "1B", name: "Flags (I/M/MS)", val: "I=0, M=1/0, MS=0", desc: "I 置 0 表示非首个报文；MS=0 表示 R1 确认担任 Slave；双方 M 均为 0 时摘要交换结束。" },
+                { layer: "DD 头部", cls: "layer-proto", len: "4B", name: "DD Sequence", val: "跟随 Master Seq", desc: "Master 发 seq=X，Slave 回 seq=X 作为确认，避免丢包乱序。" },
+                { layer: "DD 载荷", cls: "layer-proto", len: "20B×N", name: "LSA Headers", val: "每条摘要 20 字节", key: true, desc: "仅含 LS Type、LS ID、Adv Router、Seq、Checksum 与 Age，供对端比对缺失或过期条目。" }
+              ]
+            },
+            {
+              wire: "OSPF Type=3 LSR(12B×N) → Type=4 LSU(完整 LSA) → Type=5 LSAck(20B×N Header)",
+              fields: [
+                { layer: "OSPF 公共头", cls: "layer-proto", len: "24B", name: "Type 3 / 4 / 5", val: "LSR → LSU → LSAck", desc: "三种报文配合实现可靠泛洪与精准补缺。" },
+                { layer: "LSR (12B/条)", cls: "layer-l4", len: "4B", name: "LS Type", val: "1 / 2 / 3 / 4 / 5 / 7", desc: "与 LS ID、Adv Router 组成 LSA 唯一三元组。如 Type 1=Router LSA、Type 3=Summary LSA。" },
+                { layer: "LSR (12B/条)", cls: "layer-l4", len: "4B", name: "Link State ID", val: "链路状态标识", desc: "标识所描述的路由器、DR 接口或目标网段前缀。" },
+                { layer: "LSR (12B/条)", cls: "layer-l4", len: "4B", name: "Adv Router", val: "始发者 RID", desc: "生成该条 LSA 的路由器 Router ID。" },
+                { layer: "LSU (Type 4)", cls: "layer-proto", len: "变长", name: "Full LSAs", val: "含拓扑/路由正文", key: true, desc: "携带 # LSAs 计数（4B）与完整 LSA 数据，是 OSPF 真正承载链路状态详情的报文。" },
+                { layer: "LSAck (Type 5)", cls: "layer-proto", len: "20B×N", name: "LSA Headers", val: "显式批量确认", desc: "把收到的 LSA 20 字节头部装入 LSAck 发回，确保对端移出重传队列。" }
+              ]
+            },
+            {
+              wire: "IPv4(Dst=224.0.0.5, Proto=89) | OSPF Hello 保活 + LSDB 周期维护(LSRefreshTime=1800s, MaxAge=3600s)",
+              fields: [
+                { layer: "L3 IPv4", cls: "layer-l3", len: "20B", name: "Dst IP", val: "224.0.0.5 · TTL=1", desc: "邻接稳定后回到低开销周期 Hello 保活。" },
+                { layer: "OSPF 公共头", cls: "layer-proto", len: "24B", name: "OSPF Header", val: "Type=1 (Hello)", desc: "仅在拓扑变动时触发增量 LSU/LSAck 更新，不周期重传整张路由表。" },
+                { layer: "保活计时", cls: "layer-proto", len: "2B+4B", name: "Hello / Dead", val: "10s / 40s", desc: "超过 Dead 时间未收 Hello 会拆除邻接并触发 SPF 重算。" },
+                { layer: "LSA 版本", cls: "layer-proto", len: "4B", name: "LS Sequence", val: "0x80000001 起", key: true, desc: "用于判断同三元组 LSA 的新旧：优先比序列号越大越新，其次比校验和与 Age。" },
+                { layer: "LSA 老化", cls: "layer-proto", len: "2B", name: "LS Age", val: "0 → 3600s", desc: "默认每 1800s 由始发路由器刷新一次；达到 MaxAge（3600s）时从 LSDB 清除。" }
+              ]
+            }
+          ]
+        },
+
+        mpls: {
+          rfc: "RFC 4364 / 3032 (MPLS BGP VPN) · 点击字段积木查看属性与标签栈",
+          steps: [
+            {
+              wire: "PE-CE 私网路由 | Interface 绑定 VPN_A | Prefix=192.168.1.0/24 | NextHop=CE1",
+              fields: [
+                { layer: "L2/L3 入口", cls: "layer-l2", len: "接口绑定", name: "VPN-Instance", val: "VPN_A (VRF)", key: true, desc: "PE1 依据入接口绑定的 ip binding vpn-instance，把该路由隔离写入 VPN_A 独立路由表。" },
+                { layer: "L3 IPv4", cls: "layer-l3", len: "4B+1B", name: "IPv4 Prefix", val: "192.168.1.0/24", desc: "纯 32 位私网 IPv4 前缀，不同租户 VPN 实例内允许地址完全重叠。" },
+                { layer: "路由属性", cls: "layer-proto", len: "4B", name: "Next Hop", val: "CE1 互联接口 IP", desc: "指向客户侧 CE1 的直连下一跳地址。" },
+                { layer: "PE-CE 协议", cls: "layer-l4", len: "可选", name: "Protocol", val: "EBGP / OSPF / Static", desc: "PE 与 CE 间可使用任意常见路由协议，CE 无需感知骨干 MPLS 存在。" },
+                { layer: "本地表项", cls: "layer-proto", len: "状态位", name: "Route State", val: "Active ✓", desc: "只有成为 VPN_A 中活跃（Active）的路由，才会进一步被引入 BGP VPNv4 地址族。" }
+              ]
+            },
+            {
+              wire: "VPNv4 NLRI(Label=1025, RD=65000:1, Prefix=192.168.1.0/24) | Ext-Community(Export RT=1:1)",
+              fields: [
+                { layer: "VPNv4 NLRI", cls: "layer-mpls", len: "8B (64b)", name: "RD", val: "65000:1", key: true, desc: "Route Distinguisher：8 字节区分符（2B Type + 6B 值），与 32 位 IPv4 拼成 96 位全局唯一 VPNv4 前缀。" },
+                { layer: "VPNv4 NLRI", cls: "layer-l3", len: "0–4B", name: "IPv4 Prefix", val: "192.168.1.0/24", desc: "原始客户私网前缀，按实际掩码字节压缩编码。" },
+                { layer: "VPNv4 NLRI", cls: "layer-mpls", len: "3B (20b有效)", name: "VPN Label", val: "1025 (内层私网标签)", desc: "PE1 本地分配的私网标签（高 20 位存标签值），用于将来收到回程流量时识别 VPN_A。" },
+                { layer: "BGP 扩展团体", cls: "layer-proto", len: "8B (Type 16)", name: "Export RT", val: "1:1", desc: "Route-Target 扩展团体属性：标记路由“带什么标签发出去”，决定对端谁能导入。" },
+                { layer: "BGP 路径属性", cls: "layer-proto", len: "变长", name: "AS_Path / LP", val: "继承/默认属性", desc: "随 VPNv4 Update 一并参与对端 PE2 的 BGP 选路与防环。" }
+              ]
+            },
+            {
+              wire: "IPv4(PE1 Lo0 → PE2 Lo0) | TCP(179) | BGP Update(MP_REACH_NLRI: AFI=1, SAFI=128, NH=PE1 Lo0)",
+              fields: [
+                { layer: "L3/L4 传输", cls: "layer-l4", len: "TCP 179", name: "MP-BGP 会话", val: "PE1 Lo0 → PE2 Lo0", desc: "跨骨干网 P 设备建立 VPNv4 IBGP 会话，P 设备本身无需运行 BGP（BGP-Free Core）。" },
+                { layer: "BGP Type 14", cls: "layer-proto", len: "2B+1B", name: "AFI / SAFI", val: "AFI=1, SAFI=128", key: true, desc: "MP_REACH_NLRI 能力标识：AFI=1（IPv4）、SAFI=128（MPLS-labeled VPN 地址族）。" },
+                { layer: "BGP Type 14", cls: "layer-l3", len: "12B", name: "Next Hop", val: "0:0 + PE1 Lo0/32", desc: "VPNv4 下一跳含 8 字节全 0 RD 与 4 字节 PE1 Loopback0 IP，供 PE2 迭代公网 LSP。" },
+                { layer: "BGP Type 14", cls: "layer-mpls", len: "变长", name: "VPNv4 NLRI", val: "65000:1:192.168.1.0/24", desc: "同时封装内层私网标签 1025、RD 与私网前缀。" },
+                { layer: "BGP Type 16", cls: "layer-proto", len: "8B", name: "Ext-Comm", val: "ERT 1:1 透传", desc: "若经纯反射器 RR 转发，RR 需配置 undo policy vpn-target 避免因无实例而过滤。" }
+              ]
+            },
+            {
+              wire: "PE2 入向核验 | RD=65000:1 | Check(ERT 1:1 ∩ IRT 1:1) | Recurse(NextHop PE1/32 → LSP 2048)",
+              fields: [
+                { layer: "BGP Type 14", cls: "layer-proto", len: "SAFI=128", name: "VPNv4 表项", val: "全局 VPNv4 缓存", desc: "路由通过 VPN-Target 过滤后先进入全局 BGP VPNv4 路由表。" },
+                { layer: "VPNv4 NLRI", cls: "layer-mpls", len: "8B", name: "RD 校验", val: "65000:1 (不要求相同)", desc: "排障常见误区：PE1 与 PE2 的 RD 可以不同，RD 仅用于前缀去重，不参与互访匹配。" },
+                {
+                  layer: "BGP Type 16", cls: "layer-proto", len: "8B", name: "RT 交叉匹配",
+                  val: "ERT 1:1 ∩ IRT 1:1 ✓", key: true, faultField: true,
+                  faultVal: "ERT 1:1 ∩ IRT 1:2 = ∅",
+                  desc: "PE2 比对路由携带的 Export RT 与本地 VPN_A 的 Import RT，只要存在至少一个交集即可导入。",
+                  faultDesc: "故障根因：ERT 1:1 与 PE2 本地 IRT 1:2 交集为空；默认启用 policy vpn-target 时，PE2 直接拒收该 VPNv4 路由。"
+                },
+                { layer: "VPNv4 NLRI", cls: "layer-mpls", len: "20b 有效", name: "VPN Label", val: "1025 (写入转发表)", desc: "交叉成功后，将 1025 记录为该私网前缀的出方向内层标签。" },
+                { layer: "控制面迭代", cls: "layer-l3", len: "32 位主机", name: "隧道迭代", val: "PE1/32 → LSP 2048", desc: "若 PE2 缺少去往 PE1 Loopback0/32 的有效 LSP 隧道，该 VPNv4 路由将保持无效无法入表。" }
+              ]
+            },
+            {
+              wire: "Eth(0x8847) | MPLS Outer(2048, S=0, TTL=255) | MPLS Inner(1025, S=1, TTL=64) | Private IPv4(→ 192.168.1.x)",
+              fields: [
+                { layer: "L2 Ethernet", cls: "layer-l2", len: "14B", name: "EtherType", val: "0x8847 (MPLS 单播)", desc: "以太网类型字段为 0x8847 表示紧随其后的是单播 MPLS 标签栈（0x8848 为组播）。" },
+                { layer: "MPLS 外层", cls: "layer-mpls", len: "4B (32b)", name: "Outer LDP Label", val: "Label=2048 · S=0", key: true, desc: "公网隧道标签：由 LDP 分配（20b），S=0 表示非栈底（后面还有标签）；P 设备仅查此层转发并做 PHP 弹出。" },
+                { layer: "MPLS 标签位", cls: "layer-mpls", len: "3b+8b", name: "TC(EXP) / TTL", val: "QoS 优先级 · 防环 TTL", desc: "每层 32 bit 标签均包含 3 bit TC（原 EXP，用于 MPLS QoS）与 8 bit TTL（防止转发环路）。" },
+                { layer: "MPLS 内层", cls: "layer-proto", len: "4B (32b)", name: "Inner VPN Label", val: "Label=1025 · S=1", desc: "私网业务标签：由 MP-BGP 分配（20b），S=1 表示栈底（Bottom-of-Stack），其后即原始 IP 报文。" },
+                { layer: "L3 私网载荷", cls: "layer-l3", len: "20B+", name: "Private IPv4", val: "原始客户 IP 数据包", desc: "穿越骨干网全程保持透明；双层 MPLS 共增加 8 字节封装开销，需注意骨干链路 MTU。" }
+              ]
+            }
+          ]
+        }
+      };
+
+      function renderPacketDissection(topicId, stepIdx, isFaultNow) {
+        const spec = PACKET_SPECS[topicId];
+        if (!spec || !spec.steps[stepIdx]) return;
+        const pkt = spec.steps[stepIdx];
+        const fields = pkt.fields;
+
+        if (state.selectedFieldIdx === null || state.selectedFieldIdx >= fields.length) {
+          const faultIdx = isFaultNow ? fields.findIndex((f) => f.faultField) : -1;
+          const keyIdx = fields.findIndex((f) => f.key);
+          state.selectedFieldIdx = faultIdx >= 0 ? faultIdx : keyIdx >= 0 ? keyIdx : 0;
+        }
+
+        els.pktRfcHint.textContent = spec.rfc;
+        els.pktStrip.innerHTML = fields
+          .map((f, idx) => {
+            const bad = isFaultNow && Boolean(f.faultField);
+            const sel = idx === state.selectedFieldIdx;
+            const cls = ["pkt-field", f.cls, bad ? "is-fault" : "", sel ? "selected" : ""].filter(Boolean).join(" ");
+            const shownVal = bad && f.faultVal ? f.faultVal : f.val;
+            const badgeText = bad ? "异常 · " + f.len : f.len;
+            return `
+              <button type="button" class="${cls}" data-fidx="${idx}">
+                <span class="pf-top"><span>${esc(f.layer)}</span><span class="pf-len">${esc(badgeText)}</span></span>
+                <span class="pf-name">${esc(f.name)}</span>
+                <span class="pf-val">${esc(shownVal)}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        const cur = fields[state.selectedFieldIdx];
+        const curBad = isFaultNow && Boolean(cur.faultField);
+        els.pktInspector.className = curBad ? "pkt-inspector is-fault" : "pkt-inspector";
+        els.piHead.innerHTML = `
+          <span class="tag ${curBad ? "rose" : "cyan"}">${esc(cur.layer)}</span>
+          <span class="tag">${esc("长度 " + cur.len)}</span>
+          <span class="pi-name">${esc(cur.name)}</span>
+          <span class="pi-val">${esc(curBad && cur.faultVal ? cur.faultVal : cur.val)}</span>
+        `;
+        els.piDesc.textContent = curBad && cur.faultDesc ? cur.faultDesc : cur.desc;
+        els.pktWire.textContent = "帧结构摘要：" + pkt.wire;
+      }
+
+      function renderCommands(el, rawCmd) {
+        const lines = String(rawCmd || "").split("\n").map((l) => l.trim()).filter(Boolean);
+        el.dataset.rawCmd = lines.join("\n");
+        el.innerHTML = lines
+          .map((line) => {
+            const note = CMD_COMMENTS[line];
+            const commentHtml = note ? `<span class="cmd-comment"># ${esc(note)}</span>` : "";
+            return `${commentHtml}<span class="cmd-line">${esc(line)}</span>`;
+          })
+          .join("");
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getVisibleSteps(topic) {
+        if (state.scenario === "normal") return topic.steps;
+        const stopIdx = topic.steps.findIndex((s) => s.faultStop);
+        return stopIdx >= 0 ? topic.steps.slice(0, stopIdx + 1) : topic.steps;
+      }
+
+      function computePacketPos(topic, dir, isFaultNow) {
+        const map = {};
+        topic.nodes.forEach((n) => { map[n.id] = n; });
+
+        if (dir === "both") return { x: 440, y: 50, arrow: "⇄" };
+        if (dir === "r1-idle") return { x: 440, y: 50, arrow: "•" };
+        if (dir.endsWith("-self")) {
+          const id = dir.replace("-self", "");
+          return { x: map[id].x, y: 48, arrow: "↻" };
+        }
+        const parts = dir.split("-");
+        const a = map[parts[0]];
+        const b = map[parts[1]];
+        if (!a || !b) return { x: 440, y: 50, arrow: "→" };
+        const factor = isFaultNow ? 0.54 : 0.5;
+        return {
+          x: a.x + (b.x - a.x) * factor,
+          y: 50,
+          arrow: b.x >= a.x ? "→" : "←"
+        };
+      }
+
+      function renderTopology(topic, step, isFaultNow) {
+        const pausedCls = state.playing && !isFaultNow ? "" : "paused";
+        const isReverse = step.dir === "s-c" || step.dir === "r2-r1" || step.dir === "pe2-ce1";
+        const revCls = isReverse ? "reverse" : "";
+        const map = {};
+        topic.nodes.forEach((n) => { map[n.id] = n; });
+
+        let linksMarkup = "";
+        topic.links.forEach((lk) => {
+          const a = map[lk.from];
+          const b = map[lk.to];
+          const mx = (a.x + b.x) / 2;
+          const stroke = isFaultNow && (step.dir === lk.from + "-" + lk.to || topic.links.length === 1)
+            ? "#fb7185"
+            : "#38bdf8";
+          linksMarkup += `
+            <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="rgba(148,163,184,0.22)" stroke-width="5" stroke-linecap="round" />
+            <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round" class="link-dash ${pausedCls} ${revCls}" />
+            <text x="${mx}" y="${a.y + 22}" text-anchor="middle" fill="#94a3b8" font-size="${topic.nodes.length >= 4 ? 9.8 : 11.2}" font-family="var(--mono)">${esc(lk.label)}</text>
+          `;
+        });
+
+        // Node state labels
+        const nodeCount = topic.nodes.length;
+        let nodesMarkup = "";
+        topic.nodes.forEach((n, idx) => {
+          let stText = "";
+          if (nodeCount === 2) {
+            stText = idx === 0 ? step.stateLeft : step.stateRight;
+          } else if (nodeCount === 3) {
+            stText = idx === 0 ? step.stateLeft : idx === 1 ? step.stateMid : step.stateRight;
+          } else {
+            if (idx === 0) stText = step.stateLeft;
+            else if (idx === nodeCount - 1) stText = step.stateRight;
+            else if (idx === 1) stText = step.stateMid;
+            else stText = "LDP 标签交换";
+          }
+
+          const isBlockedNode = isFaultNow && idx === nodeCount - 1;
+          const borderCol = isBlockedNode ? "#fb7185" : n.color;
+
+          nodesMarkup += `
+            <g transform="translate(${n.x}, ${n.y})">
+              <rect x="-74" y="-36" width="148" height="72" rx="14" fill="none" stroke="${borderCol}" stroke-opacity="0.35" stroke-width="1.5" class="node-pulse ${pausedCls}" />
+              <rect x="-70" y="-32" width="140" height="64" rx="12" fill="#0f1d36" stroke="${borderCol}" stroke-width="2" />
+              <rect x="-28" y="-44" width="56" height="18" rx="9" fill="#070d19" stroke="${borderCol}" stroke-width="1.2" />
+              <text x="0" y="-31.5" text-anchor="middle" fill="${borderCol}" font-size="9.5" font-weight="700" font-family="var(--mono)">${esc(n.role)}</text>
+              <text x="0" y="-4" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="700">${esc(n.label)}</text>
+              <text x="0" y="15" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="var(--mono)">${esc(n.sub)}</text>
+              <rect x="-66" y="45" width="132" height="24" rx="12" fill="${isBlockedNode ? "rgba(251,113,133,0.18)" : "rgba(56,189,248,0.1)"}" stroke="${isBlockedNode ? "#fb7185" : "rgba(148,163,184,0.28)"}" stroke-width="1" />
+              <text x="0" y="61" text-anchor="middle" fill="${isBlockedNode ? "#fecdd3" : "#e2e8f0"}" font-size="11" font-family="var(--mono)">${esc(isBlockedNode ? "DROP / 阻塞" : stText)}</text>
+            </g>
+          `;
+        });
+
+        const pos = computePacketPos(topic, step.dir, isFaultNow);
+        const clampedX = Math.max(150, Math.min(730, pos.x));
+        const pktBg = isFaultNow ? "#3f1220" : "#0b223d";
+        const pktStroke = isFaultNow ? "#fb7185" : step.pktColor;
+        const pktTitle = isFaultNow ? "✕ " + step.packet + " (丢弃)" : pos.arrow + " " + step.packet;
+
+        const faultBurst = isFaultNow
+          ? `<g transform="translate(${clampedX}, 136)">
+               <circle r="15" fill="#fb7185" fill-opacity="0.22" stroke="#fb7185" stroke-width="2" />
+               <text x="0" y="5" text-anchor="middle" fill="#ffe4e6" font-size="15" font-weight="800">✕</text>
+             </g>`
+          : "";
+
+        els.topoSvg.innerHTML = `
+          <defs>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <text x="16" y="22" fill="#64748b" font-size="10.5" font-family="var(--mono)">${esc(state.scenario === "fault" ? "SCENARIO: FAULT INJECTION · " + topic.faultLabel : "SCENARIO: NORMAL CONVERGENCE")}</text>
+          ${linksMarkup}
+          ${nodesMarkup}
+          ${faultBurst}
+          <g transform="translate(${clampedX}, ${pos.y})" filter="url(#glow)">
+            <g class="pkt-pop">
+              <rect x="-138" y="-23" width="276" height="44" rx="11" fill="${pktBg}" stroke="${pktStroke}" stroke-width="1.8" />
+              <text x="0" y="-4" text-anchor="middle" fill="#f8fafc" font-size="12.2" font-weight="700" font-family="var(--mono)">${esc(pktTitle)}</text>
+              <text x="0" y="12" text-anchor="middle" fill="${isFaultNow ? "#fecdd3" : "#bae6fd"}" font-size="10">${esc(step.pktMeta)}</text>
+            </g>
+          </g>
+          <text x="440" y="242" text-anchor="middle" fill="#64748b" font-size="11">${esc(state.scenario === "fault" && isFaultNow ? "已命中典型故障断点，点击下方「正常流程」或切换「排障流程图」查看恢复路径" : "提示：当前为纯矢量 SVG + CSS 动态演示，可直接封装为 VitePress Vue 组件")}</text>
+        `;
+      }
+
+      function renderPoster() {
+        const topic = TOPICS[state.topicId];
+        const steps = getVisibleSteps(topic);
+        if (state.stepIndex >= steps.length) {
+          state.stepIndex = steps.length - 1;
+          state.selectedFieldIdx = null;
+        }
+        const step = steps[state.stepIndex];
+        const isFaultNow = state.scenario === "fault" && Boolean(step.faultStop);
+
+        els.stageLabel.textContent = isFaultNow ? "01 协议交互动画（命中故障断点）" : "01 协议交互动画";
+        els.stageCounter.textContent = `步骤 ${state.stepIndex + 1} / ${steps.length}`;
+
+        renderTopology(topic, step, isFaultNow);
+
+        // Stepper
+        els.stepperWrap.innerHTML = steps
+          .map((s, i) => {
+            const cls = [
+              "step-pill",
+              i < state.stepIndex ? "done" : "",
+              i === state.stepIndex ? (isFaultNow ? "fault" : "current") : ""
+            ].filter(Boolean).join(" ");
+            return `
+              <button type="button" class="${cls}" data-step="${i}">
+                <span class="step-num">STEP 0${i + 1}</span>
+                <span class="step-name">${esc(s.short)}</span>
+                <span class="step-sub">${esc(state.scenario === "fault" && s.faultStop ? "阻塞点" : s.sub)}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        // Playback controls
+        els.btnPlay.textContent = state.playing ? "暂停" : "播放";
+        els.btnPrev.disabled = state.stepIndex === 0;
+        els.btnNext.disabled = state.stepIndex === steps.length - 1;
+
+        // Badges & explanation
+        const badgeList = isFaultNow ? ["故障模拟", "阻塞断点", ...step.badges.slice(1)] : step.badges;
+        els.stepBadges.innerHTML = badgeList
+          .map((b, idx) => {
+            const tone = isFaultNow && idx < 2 ? "rose" : idx === 0 ? "cyan" : "emerald";
+            return `<span class="tag ${tone}">${esc(b)}</span>`;
+          })
+          .join("");
+
+        els.stepHeading.textContent = isFaultNow ? step.faultHeading : step.heading;
+        els.stepBody.textContent = isFaultNow ? step.faultBody : step.body;
+        els.stepCallout.textContent = isFaultNow ? step.faultTip : step.tip;
+        els.stepCallout.className = isFaultNow ? "callout fault" : "callout";
+
+        // VRP commands
+        renderCommands(els.cmdBox, state.vrpVer === "vrp5" ? step.cmd5 : step.cmd8);
+        els.cmdExpect.innerHTML = `<strong>预期结果：</strong>${esc(step.expect)}`;
+        els.cmdVrpNote.textContent = topic.vrpNotes[state.vrpVer];
+
+        els.verVrp5.classList.toggle("active", state.vrpVer === "vrp5");
+        els.verVrp8.classList.toggle("active", state.vrpVer === "vrp8");
+
+        renderPacketDissection(state.topicId, state.stepIndex, isFaultNow);
+      }
+
+      function renderFlowchart() {
+        const topic = TOPICS[state.topicId];
+        const fc = topic.flowchart;
+        const map = {};
+        fc.nodes.forEach((n) => { map[n.id] = n; });
+
+        if (!map[state.selectedFlowNodeId]) {
+          state.selectedFlowNodeId = fc.nodes[0].id;
+        }
+        const selected = map[state.selectedFlowNodeId];
+
+        const palette = {
+          start: { fill: "#13294b", stroke: "#38bdf8", text: "#f8fafc" },
+          check: { fill: "#162444", stroke: "#818cf8", text: "#f8fafc" },
+          fix:   { fill: "#341422", stroke: "#fb7185", text: "#ffe4e6" },
+          ok:    { fill: "#0e2f28", stroke: "#10b981", text: "#d1fae5" }
+        };
+
+        let edgeMarkup = "";
+        fc.edges.forEach((e) => {
+          const a = map[e.from];
+          const b = map[e.to];
+          const ax = a.x + a.w / 2;
+          const ay = a.y + a.h / 2;
+          const bx = b.x + b.w / 2;
+          const by = b.y + b.h / 2;
+
+          let x1 = ax, y1 = a.y + a.h, x2 = bx, y2 = b.y;
+          if (Math.abs(ay - by) < 12) {
+            y1 = ay;
+            y2 = by;
+            if (bx < ax) {
+              x1 = a.x;
+              x2 = b.x + b.w;
+            } else {
+              x1 = a.x + a.w;
+              x2 = b.x;
+            }
+          }
+
+          const activeEdge = e.from === selected.id || e.to === selected.id;
+          const strokeCol = activeEdge ? "#38bdf8" : "rgba(148,163,184,0.42)";
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+
+          const pathD = Math.abs(ay - by) < 12 || Math.abs(x1 - x2) < 6
+            ? `M ${x1} ${y1} L ${x2} ${y2}`
+            : `M ${x1} ${y1} L ${x1} ${my} L ${x2} ${my} L ${x2} ${y2}`;
+
+          edgeMarkup += `<path d="${pathD}" fill="none" stroke="${strokeCol}" stroke-width="${activeEdge ? 2.4 : 1.5}" marker-end="url(#arrowHead)" />`;
+          if (e.label) {
+            const cjk = (e.label.match(/[\u4e00-\u9fff（）]/g) || []).length;
+            const ascii = e.label.length - cjk;
+            const lw = Math.max(44, Math.ceil(cjk * 11 + ascii * 6.4 + 18));
+            edgeMarkup += `
+              <rect x="${mx - lw / 2}" y="${my - 10}" width="${lw}" height="19" rx="5" fill="#070d19" stroke="${activeEdge ? "rgba(56,189,248,0.65)" : "rgba(148,163,184,0.3)"}" stroke-width="0.9" />
+              <text x="${mx}" y="${my + 3}" text-anchor="middle" fill="${activeEdge ? "#bae6fd" : "#cbd5e1"}" font-size="10">${esc(e.label)}</text>
+            `;
+          }
+        });
+
+        let nodeMarkup = "";
+        fc.nodes.forEach((n) => {
+          const p = palette[n.kind] || palette.check;
+          const isSel = n.id === selected.id;
+          nodeMarkup += `
+            <g class="flow-node" data-fnode="${esc(n.id)}" role="button" tabindex="0" aria-label="${esc(n.title)}">
+              <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12"
+                fill="${p.fill}"
+                stroke="${isSel ? "#f8fafc" : p.stroke}"
+                stroke-width="${isSel ? 2.6 : 1.5}" />
+              <text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 - 4}" text-anchor="middle" fill="${p.text}" font-size="12.8" font-weight="700">${esc(n.title)}</text>
+              <text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 14}" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${esc(n.sub)}</text>
+            </g>
+          `;
+        });
+
+        els.flowSvg.innerHTML = `
+          <defs>
+            <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M 0 1 L 7 4 L 0 7 z" fill="#64748b" />
+            </marker>
+          </defs>
+          ${edgeMarkup}
+          ${nodeMarkup}
+        `;
+
+        const toneMap = { start: "cyan", check: "amber", fix: "rose", ok: "emerald" };
+        els.flowBadges.innerHTML = selected.badges
+          .map((b, i) => `<span class="tag ${i === 0 ? toneMap[selected.kind] : ""}">${esc(b)}</span>`)
+          .join("");
+        els.flowHeading.textContent = selected.title;
+        els.flowBody.textContent = selected.body;
+        els.flowAction.textContent = "处理动作：" + selected.action;
+        els.flowAction.className = selected.kind === "fix" ? "callout fault" : "callout";
+        renderCommands(els.flowCmdBox, selected.cmd);
+        els.flowExpect.innerHTML = `<strong>正常判据：</strong>${esc(selected.expect)}`;
+      }
+
+      function renderAll() {
+        const topic = TOPICS[state.topicId];
+        els.eyebrow.textContent = topic.eyebrow;
+        els.title.textContent = topic.title;
+        els.summary.textContent = topic.summary;
+        els.path.textContent = topic.path;
+
+        // Topic tabs active state
+        els.topicTabs.querySelectorAll("[data-topic]").forEach((btn) => {
+          const active = btn.getAttribute("data-topic") === state.topicId;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+
+        // Mode state
+        const isPoster = state.mode === "poster";
+        els.modePoster.classList.toggle("active", isPoster);
+        els.modeFlow.classList.toggle("active", !isPoster);
+        els.viewPoster.classList.toggle("hidden", !isPoster);
+        els.viewFlow.classList.toggle("hidden", isPoster);
+        els.scenarioGroup.classList.toggle("hidden", !isPoster);
+
+        // Scenario buttons
+        els.scenNormal.classList.toggle("active", state.scenario === "normal");
+        els.scenFault.classList.toggle("fault-active", state.scenario === "fault");
+        els.scenFault.classList.remove("active");
+        els.scenFault.textContent = "故障：" + topic.faultLabel;
+
+        // Layout state
+        const isPortrait = state.layout === "portrait";
+        els.posterFrame.classList.toggle("portrait", isPortrait);
+        els.layoutToggle.textContent = isPortrait ? "宽屏 16:9" : "竖版 3:4";
+        els.layoutToggle.classList.toggle("active", isPortrait);
+
+        // Speed buttons
+        els.speedGroup.querySelectorAll("[data-speed]").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.getAttribute("data-speed")) === state.speed);
+        });
+
+        els.footerMode.textContent = isPoster
+          ? "动态海报模式 · 可封装为 VitePress 组件"
+          : "排障决策流程图 · 对应 Runbook SOP";
+
+        if (isPoster) {
+          renderPoster();
+        } else {
+          renderFlowchart();
+        }
+      }
+
+      function syncTimer() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        if (!state.playing || state.mode !== "poster") return;
+        const intervalMs = Math.round(2800 / state.speed);
+        state.timerId = setInterval(() => {
+          const steps = getVisibleSteps(TOPICS[state.topicId]);
+          if (state.stepIndex < steps.length - 1) {
+            state.stepIndex += 1;
+            state.selectedFieldIdx = null;
+          } else {
+            state.stepIndex = 0;
+        state.selectedFieldIdx = null;
+          }
+          renderPoster();
+        }, intervalMs);
+      }
+
+      // Event listeners
+      els.topicTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-topic]");
+        if (!btn) return;
+        const id = btn.getAttribute("data-topic");
+        if (!TOPICS[id] || id === state.topicId) return;
+        state.topicId = id;
+        state.stepIndex = 0;
+        state.selectedFieldIdx = null;
+        state.scenario = "normal";
+        state.selectedFlowNodeId = TOPICS[id].flowchart.nodes[0].id;
+        renderAll();
+        syncTimer();
+      });
+
+      els.modePoster.addEventListener("click", () => {
+        state.mode = "poster";
+        renderAll();
+        syncTimer();
+      });
+
+      els.modeFlow.addEventListener("click", () => {
+        state.mode = "flowchart";
+        renderAll();
+        syncTimer();
+      });
+
+      els.layoutToggle.addEventListener("click", () => {
+        state.layout = state.layout === "wide" ? "portrait" : "wide";
+        renderAll();
+      });
+
+      els.scenNormal.addEventListener("click", () => {
+        state.scenario = "normal";
+        state.stepIndex = 0;
+        state.selectedFieldIdx = null;
+        renderAll();
+        syncTimer();
+      });
+
+      els.scenFault.addEventListener("click", () => {
+        state.scenario = "fault";
+        const steps = getVisibleSteps(TOPICS[state.topicId]);
+        state.stepIndex = steps.length - 1;
+        state.selectedFieldIdx = null;
+        state.playing = false;
+        renderAll();
+        syncTimer();
+      });
+
+      els.stepperWrap.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-step]");
+        if (!btn) return;
+        state.stepIndex = Number(btn.getAttribute("data-step"));
+        state.selectedFieldIdx = null;
+        renderPoster();
+        syncTimer();
+      });
+
+      els.btnPlay.addEventListener("click", () => {
+        state.playing = !state.playing;
+        renderPoster();
+        syncTimer();
+      });
+
+      els.btnPrev.addEventListener("click", () => {
+        if (state.stepIndex > 0) {
+          state.stepIndex -= 1;
+          state.selectedFieldIdx = null;
+          renderPoster();
+          syncTimer();
+        }
+      });
+
+      els.btnNext.addEventListener("click", () => {
+        const steps = getVisibleSteps(TOPICS[state.topicId]);
+        if (state.stepIndex < steps.length - 1) {
+          state.stepIndex += 1;
+            state.selectedFieldIdx = null;
+          renderPoster();
+          syncTimer();
+        }
+      });
+
+      els.btnReset.addEventListener("click", () => {
+        state.stepIndex = 0;
+        state.selectedFieldIdx = null;
+        renderPoster();
+        syncTimer();
+      });
+
+      els.speedGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-speed]");
+        if (!btn) return;
+        state.speed = Number(btn.getAttribute("data-speed"));
+        renderAll();
+        syncTimer();
+      });
+
+      els.verVrp5.addEventListener("click", () => {
+        state.vrpVer = "vrp5";
+        renderPoster();
+      });
+
+      els.verVrp8.addEventListener("click", () => {
+        state.vrpVer = "vrp8";
+        renderPoster();
+      });
+
+      els.btnCopy.addEventListener("click", () => copyText(els.cmdBox.dataset.rawCmd || els.cmdBox.textContent));
+      els.btnCopyFlow.addEventListener("click", () => copyText(els.flowCmdBox.dataset.rawCmd || els.flowCmdBox.textContent));
+
+      els.pktStrip.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-fidx]");
+        if (!btn) return;
+        state.selectedFieldIdx = Number(btn.getAttribute("data-fidx"));
+        const topic = TOPICS[state.topicId];
+        const steps = getVisibleSteps(topic);
+        const step = steps[state.stepIndex];
+        const isFaultNow = state.scenario === "fault" && Boolean(step.faultStop);
+        renderPacketDissection(state.topicId, state.stepIndex, isFaultNow);
+      });
+
+      function selectFlowNodeFromEvent(e) {
+        const g = e.target.closest("[data-fnode]");
+        if (!g) return;
+        state.selectedFlowNodeId = g.getAttribute("data-fnode");
+        renderFlowchart();
+      }
+
+      els.flowSvg.addEventListener("click", selectFlowNodeFromEvent);
+      els.flowSvg.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          const g = e.target.closest("[data-fnode]");
+          if (!g) return;
+          e.preventDefault();
+          state.selectedFlowNodeId = g.getAttribute("data-fnode");
+          renderFlowchart();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (state.mode !== "poster") return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        const steps = getVisibleSteps(TOPICS[state.topicId]);
+        if (e.code === "Space" && tag !== "BUTTON") {
+          e.preventDefault();
+          state.playing = !state.playing;
+          renderPoster();
+          syncTimer();
+        } else if (e.key === "ArrowRight") {
+          state.stepIndex = Math.min(steps.length - 1, state.stepIndex + 1);
+          state.selectedFieldIdx = null;
+          renderPoster();
+          syncTimer();
+        } else if (e.key === "ArrowLeft") {
+          state.stepIndex = Math.max(0, state.stepIndex - 1);
+          state.selectedFieldIdx = null;
+          renderPoster();
+          syncTimer();
+        } else if (e.key === "r" || e.key === "R") {
+          state.stepIndex = 0;
+        state.selectedFieldIdx = null;
+          renderPoster();
+          syncTimer();
+        }
+      });
+
+      renderAll();
+      syncTimer();
+    })();
+  </script>
+</body>
+</html>

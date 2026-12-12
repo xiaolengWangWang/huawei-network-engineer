@@ -1,0 +1,1 @@
+export const PAGE_DATA = {"id":"runbooks-index","route":"runbooks/index.html","sourceDoc":"docs/runbooks/index.md","type":"runbooks","track":"META","title":"高频排障速查中心","metaTitle":"高频排障速查索引","lead":"按「报文截断点 → 核心检查字段 → 首选华为 VRP 命令」汇总全部 19 篇上线专题的高频排障入口，与动态海报中的 <strong>故障拦截</strong> 模式一一对应。","blocks":[]};

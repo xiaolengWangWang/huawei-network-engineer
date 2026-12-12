@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.upstream-repo/
+.last-synced-commit
+.offline-pages-staging/
+__pycache__/
+.DS_Store
+
+offline-pages/
