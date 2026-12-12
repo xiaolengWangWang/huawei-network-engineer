@@ -6953,6 +6953,248 @@ html[data-theme="soft"] .flow-stage-wrap.fault-active {
 }
 
 /* Print Stylesheet */
+/* Plain-language guide callouts and theory intro */
+.plain-hero-callout {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ok) 8%, var(--bg-card-2));
+  border: 1px solid color-mix(in srgb, var(--ok) 28%, var(--border));
+  border-left: 3.5px solid var(--ok);
+  font-size: 13.5px;
+  color: var(--text);
+  line-height: 1.68;
+}
+
+.plain-hero-kicker {
+  display: inline-block;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ok);
+  background: var(--ok-soft);
+  padding: 1px 7px;
+  border-radius: 5px;
+}
+
+.plain-step-banner {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ok) 8%, var(--bg-card-2));
+  border: 1px solid color-mix(in srgb, var(--ok) 30%, var(--border));
+  border-left: 3.5px solid var(--ok);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--text);
+}
+
+.plain-step-banner.is-fault {
+  background: color-mix(in srgb, var(--fault) 9%, var(--bg-card-2));
+  border-color: color-mix(in srgb, var(--fault) 38%, var(--border));
+  border-left-color: var(--fault);
+}
+
+.plain-step-kicker {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.plain-step-banner.is-fault .plain-step-kicker {
+  background: var(--fault-soft);
+  color: var(--fault);
+}
+
+.plain-step-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.plain-guide-box {
+  margin-bottom: 16px;
+  padding: 15px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ok) 5%, var(--bg-card-2));
+  border: 1px solid color-mix(in srgb, var(--ok) 26%, var(--border));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  break-inside: avoid;
+}
+
+.plain-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.plain-guide-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.plain-guide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-soft);
+  flex-shrink: 0;
+}
+
+.plain-guide-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ok);
+  background: var(--ok-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.plain-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.plain-guide-panel {
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.plain-guide-panel p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+.plain-guide-panel strong,
+.plain-jargon-def strong,
+.plain-pitfall strong,
+.plain-hero-callout strong,
+.plain-step-text strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.plain-guide-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ok);
+}
+
+.plain-jargon-wrap {
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.plain-jargon-grid {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.plain-jargon-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12.6px;
+  line-height: 1.58;
+  min-width: 0;
+}
+
+.plain-jargon-term {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.plain-jargon-arrow {
+  flex-shrink: 0;
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.plain-jargon-def {
+  color: var(--text-2);
+  min-width: 0;
+}
+
+.plain-pitfall {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--warn) 9%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--border));
+  font-size: 12.8px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.plain-pitfall-kicker {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--warn);
+  background: var(--warn-soft);
+  padding: 1px 7px;
+  border-radius: 5px;
+}
+
+.ov-card-plain {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .plain-hero-callout,
+  .plain-step-banner,
+  .plain-pitfall {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .plain-guide-grid,
+  .plain-jargon-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plain-jargon-item {
+    flex-wrap: wrap;
+  }
+}
+
 @media print {
   :root,
   html[data-theme] {
