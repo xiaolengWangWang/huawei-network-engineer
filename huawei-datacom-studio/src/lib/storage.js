@@ -23,9 +23,15 @@ export function saveMastered(set) {
   }
 }
 
+export const THEME_ORDER = ["dark", "light", "soft"];
+
+export function normalizeTheme(theme) {
+  return theme === "light" || theme === "soft" ? theme : "dark";
+}
+
 export function loadTheme() {
   try {
-    return localStorage.getItem(KEY_THEME) === "light" ? "light" : "dark";
+    return normalizeTheme(localStorage.getItem(KEY_THEME));
   } catch {
     return "dark";
   }
@@ -33,7 +39,7 @@ export function loadTheme() {
 
 export function saveTheme(theme) {
   try {
-    localStorage.setItem(KEY_THEME, theme);
+    localStorage.setItem(KEY_THEME, normalizeTheme(theme));
   } catch {
     // Ignore
   }

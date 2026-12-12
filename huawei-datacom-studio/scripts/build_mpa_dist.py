@@ -219,14 +219,19 @@ def render_shell_html(page_title: str, head_style: str, body_script: str, topic_
             <span>快速跳转</span>
             <kbd>Ctrl K</kbd>
           </button>
-          <button id="btn-theme" type="button" class="icon-btn" aria-label="切换明暗主题" title="切换深色 / 浅色模式">
-            <svg id="icon-sun" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <button id="btn-theme" type="button" class="icon-btn theme-toggle-btn" data-theme-mode="dark" aria-label="当前：深色主题（点击切换为浅色）" title="当前：深色主题（点击切换为浅色）">
+            <svg id="icon-sun" class="hidden" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
               <circle cx="10" cy="10" r="3.6"/>
               <path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3"/>
             </svg>
-            <svg id="icon-moon" class="hidden" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <svg id="icon-moon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/>
             </svg>
+            <svg id="icon-soft" class="hidden" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16.4 4.2c-5.4.1-9.8 2.8-11.2 8.2-.4 1.4-.3 2.5-.1 3.2 1 .2 2.2.2 3.5-.1 5.1-1.3 7.7-5.6 7.8-11.3Z"/>
+              <path d="M5.1 15.6c2.1-2.5 4.7-4.9 7.8-6.8"/>
+            </svg>
+            <span id="theme-btn-label" class="theme-btn-label">深色</span>
           </button>
         </div>
       </header>
