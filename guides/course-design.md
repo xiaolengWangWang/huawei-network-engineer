@@ -16,7 +16,7 @@
 
 仓库的三级课程目录有 49、90、90 个入口。HCIA 的 OSPF 邻接课存放在 [guides/ospf-neighbor.md](ospf-neighbor.md)。同名短课用完整路径区分，例如 [HCIA 的 DHCP Snooping](../HCIA/lessons/dhcp-snooping.md) 与 [HCIP 的 DHCP Snooping](../HCIP/lessons/dhcp-snooping.md)。每个入口在新地图中有一个主归属，便于复习时定位。
 
-选课、按章阅读、实验考核和错题回看采用本地流程。[校企桥课程页](https://www.xiaoqiqiao.com/new_yun/index.html#/Course) 在本次访问时要求登录，站内目录和课件尚待核对。下表用华为公开的三个 V1.0 大纲检查知识范围。主课、任务和练习按仓库目标编写，等级之间允许复用，表中标注了适合继续扩充的实训。
+选课、按章阅读、实验考核和错题回看采用本地流程。[校企桥课程页](https://www.xiaoqiqiao.com/new_yun/index.html#/Course) 已核对[四门课的章节目录与作业标题](xqq.md)，课件正文尚未核对。下表用华为公开的三个 V1.0 大纲检查知识范围。主课、任务和练习按仓库目标编写，等级之间允许复用，表中标注了适合继续扩充的实训。
 
 ### HCIA · 建立基本连通
 

@@ -1,4 +1,4 @@
-const { courses, faults, interviews } = JSON.parse(document.querySelector("#course-data").textContent);
+const { courses, faults, interviews, xqq } = JSON.parse(document.querySelector("#course-data").textContent);
 const main = document.querySelector("main");
 if (location.protocol === "file:" && location.pathname.endsWith("/public/courses.html")) {
   document.querySelector(".studio").href = "../offline-pages/index.html";
@@ -108,6 +108,10 @@ function catalog() {
   search();
 }
 
+function questionText(q) {
+  return [q.source, q.title, ...q.sections, q.prompt, q.why, q.lesson].join(" ");
+}
+
 function search() {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = text => terms.every(term => text.toLowerCase().includes(term));
@@ -138,6 +142,11 @@ function search() {
     }
   }
   if (terms.length) {
+    xqq.forEach((q, i) => {
+      if ((level === "全部" || q.source.startsWith(level + " ")) && matches(questionText(q))) {
+        hits.push(`<a class="hit" href="#review/xqq/${i}"><strong>${rich(q.prompt)}</strong><span>${rich(q.source)} · ${rich(q.title)}</span></a>`);
+      }
+    });
     interviews.forEach((topic, i) => {
       if (!list.some(c => c.topics.some(t => t.title === topic.title))) return;
       for (const item of topic.items) {
@@ -181,7 +190,7 @@ main.addEventListener("click", event => {
 });
 
 function reviewPage(mode, selectedTopic) {
-  const tabs = [["points", "考点辨析"], ["wrong", "错题重练"], ["oral", "专题问答"]];
+  const tabs = [["points", "考点辨析"], ["wrong", "错题重练"], ["oral", "专题问答"], ["xqq", "校企桥章节"]];
   const current = tabs.some(([id]) => id === mode) ? mode : "points";
   main.innerHTML = `<h1>考点复习</h1><div class="bar"><div class="row">
     ${tabs.map(([id,name]) => `<a class="btn ${current === id ? "" : "secondary"}" href="#review/${id}">${name}</a>`).join("")}
@@ -192,7 +201,16 @@ function reviewPage(mode, selectedTopic) {
     const terms = input.value.toLowerCase().trim().split(/\s+/);
     const matches = text => terms.every(term => text.toLowerCase().includes(term));
     const rows = [];
-    if (current === "oral") {
+    if (current === "xqq") {
+      xqq.forEach((q, i) => {
+        if (!matches(questionText(q))) return;
+        rows.push(`<section id="topic-${i}"><h3>${rich(q.source)} · ${rich(q.title)}</h3>
+          <p>${rich(q.sections.join("、"))}</p>
+          <p>${q.tasks ? "作业标题 " + q.tasks + " 条" : "仅参考章节目录"} · 本地自编题</p>
+          <details><summary>${rich(q.prompt)}</summary><p>${rich(q.why)}</p>
+          <a href="#${q.target}">关联学习 · ${rich(q.lesson)} →</a></details></section>`);
+      });
+    } else if (current === "oral") {
       interviews.forEach((topic, i) => {
         const items = topic.items.filter(q => matches([topic.title, q.prompt, q.why].join(" ")));
         if (!items.length) return;
@@ -217,7 +235,7 @@ function reviewPage(mode, selectedTopic) {
   }
   list();
   input.oninput = list;
-  if (current === "oral") document.getElementById("topic-" + selectedTopic)?.scrollIntoView();
+  if (current === "oral" || current === "xqq") document.getElementById("topic-" + selectedTopic)?.scrollIntoView();
 }
 
 function mine() {

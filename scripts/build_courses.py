@@ -122,6 +122,35 @@ def exam_material(courses, topics):
     return interviews
 
 
+def course_questions(courses):
+    targets = {f"{c['id']}/{i}": (ch["title"], c["path"])
+               for c in courses for i, ch in enumerate(c["chapters"], 1)}
+    rows = yaml.safe_load(read(ROOT / "curriculum/xqq.yml"))
+    seen = set()
+    for row in rows:
+        if (row["source"] in seen or not row["sections"] or row["tasks"] < 0
+                or not row["prompt"] or not row["why"] or row["target"] not in targets):
+            raise ValueError(f"检查校企桥章节 {row['source']}")
+        seen.add(row["source"])
+        row["lesson"], row["path"] = targets[row["target"]]
+    return rows
+
+
+def course_questions_guide(rows):
+    lines = ["# 校企桥课程目录与章节自测", "",
+             "2026-12-12 核对[校企桥课程中心](https://www.xiaoqiqiao.com/new_yun/index.html#/Course)的四门课。"
+             "小节按原目录排列，作业数按返回的标题条目统计，含仅标为简答题的条目。"
+             "未返回作业的章节仅参考目录。自测与解析为本地编写，未核对课件正文或官方答案。", "",
+             "本地章节提供相关练习，可能跨级。先口述判断依据，再展开解析。", ""]
+    for row in rows:
+        lines.extend([f"## {row['source']} · {row['title']}", "",
+                      "、".join(row["sections"]), "",
+                      f"作业标题 {row['tasks']} 条 · [关联学习 · {row['lesson']}](../{row['path']})", "",
+                      f"**{row['prompt']}**", "", "<details><summary>查看解析</summary>", "",
+                      row["why"], "", "</details>", ""])
+    return "\n".join(lines)
+
+
 def review_guide(data):
     lines = ["# 数通考点与专题自测", "",
              "先判断每条陈述，再展开解析。判断题为课程原创，专题问答提取自仓库原文。"
@@ -170,7 +199,8 @@ def assemble():
             owner.setdefault(item["path"], course["id"] + "/lab")
     if sorted(item["id"] for c in courses for item in c["review"]) != sorted(questions):
         raise ValueError("请按题号逐一关联 HCIA 复习题")
-    return {"courses": courses, "faults": read_faults(owner), "interviews": exam_material(courses, topics)}
+    return {"courses": courses, "faults": read_faults(owner), "interviews": exam_material(courses, topics),
+            "xqq": course_questions(courses)}
 
 
 def course_map(courses):
@@ -209,6 +239,7 @@ def main():
     html = read(source / "index.html").replace("/* STYLE */", read(source / "style.css"))
     html = html.replace("/* SCRIPT */", read(source / "app.js")).replace("/* CONTENT */", payload)
     outputs = {GUIDE: course_map(courses), GUIDE.with_name("exam-points.md"): review_guide(data), CENTER: html}
+    outputs[GUIDE.with_name("xqq.md")] = course_questions_guide(data["xqq"])
     for path, text in outputs.items():
         if args.check:
             if not path.exists() or read(path) != text:
