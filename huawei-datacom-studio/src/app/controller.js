@@ -29,6 +29,7 @@ import {
 } from "../lib/storage.js";
 import { renderFlowCard, startPacketFlight } from "../components/flowDiagram.js";
 import { getStepCliTabs, renderPacketInspector } from "../components/packetInspector.js";
+import { destroyPlainAnalogyAnims, initPlainAnalogyAnims } from "../components/plainAnalogyAnim.js";
 import { renderTheorySections } from "../components/theoryPanel.js";
 import {
   buildPaletteEntries,
@@ -361,6 +362,7 @@ function _bootStudioApp(ctx) {
       clearInterval(playTimer);
       playTimer = null;
     }
+    destroyPlainAnalogyAnims();
   }
 
   function setSidebarOpen(open) {
@@ -437,6 +439,7 @@ function _bootStudioApp(ctx) {
       return;
     }
     slot.innerHTML = renderTheorySections(desc.topic, state);
+    initPlainAnalogyAnims(slot);
     rewriteDocLinks(slot, ctx);
   }
 
@@ -550,6 +553,7 @@ function _bootStudioApp(ctx) {
         stopFlight = startPacketFlight();
         syncPlayTimer();
       }
+      initPlainAnalogyAnims(main);
     }
 
     rewriteDocLinks(main, ctx);
