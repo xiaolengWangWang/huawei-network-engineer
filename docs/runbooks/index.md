@@ -51,7 +51,7 @@ tags: [runbook, troubleshooting, vrp]
 | HCIP | [OSPFv2 邻接与 LSDB 同步](/hcip/ospfv2-adjacency-lsdb) | 邻居长期卡在 `ExStart` 无法进 `Full` | 空 `DD` 报文 `Interface MTU`（`1500 ≠ 1400`） | `display ospf error` |
 | HCIP | [IS-IS 协议架构与 LSP 泛洪同步](/hcip/isis-routing) | Level-1 邻接无法建立，R1 缺失出区默认路由 | `L1 LAN IIH`（Type `15`）TLV 1 `Area Address` 不一致（`49.0001 ≠ 49.0002`） | `display isis error` |
 | HCIP | [BGP 状态机与华为选路](/hcip/bgp-path-and-policy) | IBGP 路由表有前缀但无 `*>`，不进 IP 路由表 | 缺 `next-hop-local`，外部 `NEXT_HOP 10.0.12.1` 不可达 | `display bgp routing-table 10.1.1.0 24` |
-| HCIP | [路由策略与双点双向引入防环](/hcip/route-control) | 跨域路由出现次优绕行或双边界回灌成环 | ASBR2 `I2O` 漏拦 IS-IS Sub-TLV 1 `Tag 100` 且 `O_ASE 150 > IS-IS 15` | `display ospf lsdb ase 10.1.1.0` |
+| HCIP | [路由策略与双点双向引入防环](/hcip/route-control) | 跨域路由出现次优绕行或双边界回灌成环 | ASBR2 `I2O` 漏拦 IS-IS Sub-TLV 1 `Tag 100` 且 `O_ASE 150 > IS-IS 15` | `display ospf lsdb ase 10.1.10.0` |
 | HCIP | [VRRP 网关冗余与 BFD 联动](/hcip/campus-high-availability) | 主网关上行断链后终端持续断网形成黑洞 | SW1 漏配 `track bfd-session reduced 30`，BFD `Down` 仍维持 `Pri 120` 霸占 Master | `display vrrp interface Vlanif10 vrid 10` |
 | HCIP | [QoS DiffServ 标记与队列调度](/hcip/qos-engineering) | 广域拥塞时通话卡顿断续，R1 `TC_EF` 命中为 `0` | SW1 入口漏标记且误配 `trust 8021p`（保留 `DSCP 0 / ToS 0x00` 遭 `WRED` 丢弃） | `display traffic-policy applied-record` |
 | HCIP | [IP 组播 IGMP 与 PIM-SM](/hcip/multicast) | PIM 邻居与 IGMP 加组正常，接收者黑屏无组播流 | LHR 从次优口 `GE0/0/1` 收包 ≠ 单播回溯最优口 `GE0/0/0`（`RPF` 失败静默丢弃） | `display multicast rpf-info 10.1.1.10` |
