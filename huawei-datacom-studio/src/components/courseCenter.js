@@ -1,4 +1,7 @@
 import { escHtml, makeRouteHref, showToast } from "../lib/dom.js";
+import { formatPlainRich } from "../lib/plainTopicDetails.js";
+import { getPlainCourseGuide, getPlainUnifiedFault } from "../lib/plainCourseGuides.js";
+import { getPlainCourseLesson } from "../lib/plainCourseLessons.js";
 
 const CC_REPO_BASE = "https://github.com/xiaolengWangWang/huawei-network-engineer/blob/main/";
 const CC_STORE_KEY = "netlab.courses.v1.";
@@ -198,6 +201,7 @@ export function ccRenderCard(ctx, state, course, { showChapters = true } = {}) {
       </div>
       <h3 class="cc-card-title">${escHtml(course.title)}</h3>
       <p class="cc-card-goal">${escHtml(course.goal)}</p>
+      ${getPlainCourseGuide(course.id)?.card ? `<p class="plain-course-line"><span class="plain-mini-kicker">说人话</span><span>${formatPlainRich(getPlainCourseGuide(course.id).card)}</span></p>` : ""}
       ${pct > 0 ? `<div class="cc-mini-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>` : ""}
     </a>
     ${chaptersHtml}
@@ -505,8 +509,9 @@ function ccRenderFaults(ctx, state) {
       <div class="cc-box">
         ${faults
           .map(
-            (f) => `<details class="cc-details">
+            (f, fIdx) => `<details class="cc-details">
               <summary>${ccRich(f.symptom)}</summary>
+              ${getPlainUnifiedFault(fIdx) ? `<div class="plain-lesson-note"><span class="plain-mini-kicker">说人话</span><span>${formatPlainRich(getPlainUnifiedFault(fIdx))}</span></div>` : ""}
               <p>${ccRich(f.check)}</p>
               <div class="cc-row cc-row-wrap">
                 <a class="cc-btn" href="#${escHtml(f.target)}">回到相关课程章节</a>
@@ -663,10 +668,24 @@ function ccRenderStudy(ctx, state, course, rawStep, lesson) {
   if (chapter) {
     const isDone = progress.done.includes(number - 1);
     const isLast = number === course.chapters.length;
+    const chPlain = getPlainCourseGuide(course.id)?.chapters?.[number - 1] || null;
+    const chPlainHtml = chPlain
+      ? `<div class="plain-chapter-box" aria-label="本章大白话导读">
+          <div class="plain-chapter-head">
+            <span class="plain-chapter-title">这一章先说人话</span>
+            <span class="plain-mini-kicker">零黑话速览</span>
+          </div>
+          <div class="plain-chapter-grid">
+            <div class="plain-chapter-cell"><small>核心意思</small><p>${formatPlainRich(chPlain.tldr)}</p></div>
+            <div class="plain-chapter-cell"><small>生活比方</small><p>${formatPlainRich(chPlain.analogy)}</p></div>
+          </div>
+        </div>`
+      : "";
     articleHtml = `
       <div class="cc-sub">${ccRich(course.title)} / 第 ${number} 章</div>
       <h1>${ccRich(chapter.title)}</h1>
       ${number === 1 ? `<div class="cc-intro">${ccRich(course.intro)}</div>` : ""}
+      ${chPlainHtml}
       ${ccParagraphs(chapter.text)}
       <div class="cc-actions">
         ${number > 1 ? `<a class="cc-prev-link" href="${escHtml(link(number - 1))}">← 上一章</a>` : "<span></span>"}
@@ -679,13 +698,18 @@ function ccRenderStudy(ctx, state, course, rawStep, lesson) {
       ${ccRenderChapterLabBridge(ctx, state, course)}
       <h2>延伸短课 · ${(chapter.lessons || []).length}</h2>
       ${(chapter.lessons || [])
-        .map(
-          (item, i) => `<details class="cc-details" ${String(i) === String(lesson) ? "open" : ""}>
+        .map((item, i) => {
+          const lsPlain = getPlainCourseLesson(course.id, number - 1, i);
+          const lsPlainHtml = lsPlain
+            ? `<div class="plain-lesson-note"><span class="plain-mini-kicker">说人话</span><span>${formatPlainRich(lsPlain)}</span></div>`
+            : "";
+          return `<details class="cc-details" ${String(i) === String(lesson) ? "open" : ""}>
             <summary>${ccRich(item.title)}</summary>
+            ${lsPlainHtml}
             <p>${ccRich(item.text)}</p>
             ${ccOriginalLink(item, "阅读原文与练习")}
-          </details>`
-        )
+          </details>`;
+        })
         .join("")}
     `;
   } else if (step === "lab") {
