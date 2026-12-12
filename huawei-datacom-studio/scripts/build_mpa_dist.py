@@ -18,6 +18,10 @@ JS_ORDER = [
     "src/lib/storage.js",
     "src/lib/dom.js",
     "src/lib/plainGuides.js",
+    "src/lib/plainTopicDetails.js",
+    "src/lib/plainCourseGuides.js",
+    "src/lib/plainCourseLessons.js",
+    "src/components/plainAnalogyAnim.js",
     "src/components/flowDiagram.js",
     "src/components/packetInspector.js",
     "src/components/theoryPanel.js",
@@ -320,7 +324,11 @@ def main() -> None:
         f"export const COURSE_BACKLINKS = {backlinks_json};\n", encoding="utf-8"
     )
     courses_redirect_html = build_courses_redirect_html()
-    css_raw = (studio / "src" / "styles" / "main.css").read_text(encoding="utf-8")
+    css_raw = (
+        (studio / "src" / "styles" / "main.css").read_text(encoding="utf-8")
+        + "\n"
+        + (studio / "src" / "styles" / "plainGuides.css").read_text(encoding="utf-8")
+    )
     css_safe = re.sub(r"</style", r"<\\/style", css_raw, flags=re.IGNORECASE)
 
     topic_count = len(manifest["topics"])
@@ -465,7 +473,7 @@ __INPUTS__
         )
         vite_html = render_shell_html(
             e["title"],
-            f'<link rel="stylesheet" href="{base_path}src/styles/main.css" />',
+            f'<link rel="stylesheet" href="{base_path}src/styles/main.css" />\n  <link rel="stylesheet" href="{base_path}src/styles/plainGuides.css" />',
             vite_script,
             topic_count,
             page_count,
