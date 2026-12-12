@@ -114,6 +114,25 @@ function fdNormSegLabel(str) {
   return String(str || "").replace(/[*✓✗·\s]+/g, "").toLowerCase();
 }
 
+function fdEscPretty(str) {
+  return escHtml(str).replace(/→/g, '<span class="fd-arr">→</span>').replace(/←/g, '<span class="fd-arr">←</span>');
+}
+
+function fdFaultBadgeTone(text) {
+  const s = String(text || "");
+  if (
+    /(拒收|丢弃|丢语音|失败|错配|漏|缺|未达|未配|未收|无业务|无组播|无变更|无标签|无收包|无法|无\s*\*|无\s*L1|超时|中断|不可达|卡死|卡顿|黑洞|回灌|成环|误信|伪\s*Master|冲突|拦截|阻断|非法|错误|error|drop|stuck|halt|down|refused|169\.254|3\/0|仅\s*LLA|DSCP\s*0|Pri\s*0|RST\s*0x|≠|✗|!)/i.test(
+      s
+    )
+  ) {
+    return "fault";
+  }
+  if (/(正常|受保护|稳定|L2\s*透传|已通告|持续发流)/.test(s)) {
+    return "ok";
+  }
+  return "neutral";
+}
+
 function fdCalcPillWidth(text, minW = 96, maxW = 276) {
   return Math.round(Math.max(minW, Math.min(maxW, fdMonoLen(text) * 6.5 + 38)));
 }
@@ -128,9 +147,11 @@ function fdComputeSegDiff(prevSegs, curSegs, planeSwitch = false) {
       prevItems: [],
       items: safeCur.map((seg, idx) => ({ ...seg, idx, diff: "init", fromLabel: "" })),
       removed: [],
+      folded: [],
       addedCount: safeCur.length,
       changedCount: 0,
       removedCount: 0,
+      foldedCount: 0,
     };
   }
 
@@ -179,25 +200,35 @@ function fdComputeSegDiff(prevSegs, curSegs, planeSwitch = false) {
     }
   });
 
+  const hasOpaque = items.some((it) => /\bopaque\b|透传载荷|封装载荷/i.test(it.label));
+  if (hasOpaque) {
+    prevItems.forEach((p) => {
+      if (p.status === "rem") p.status = "fold";
+    });
+  }
   const removed = prevItems.filter((p) => p.status === "rem").map((p) => p.label);
+  const folded = prevItems.filter((p) => p.status === "fold").map((p) => p.label);
   return {
     hasPrev: true,
     prevItems,
     items,
     removed,
+    folded,
     addedCount: items.filter((i) => i.diff === "add").length,
     changedCount: items.filter((i) => i.diff === "chg").length,
     removedCount: removed.length,
+    foldedCount: folded.length,
   };
 }
 
 function fdClassifyEncapOp(segDiff, faultActive) {
   if (faultActive) return { label: "⚠ 拦截丢弃", cls: "op-fault" };
   if (!segDiff.hasPrev) return { label: segDiff.planeSwitch ? "数据面封装" : "初始封装", cls: "op-add" };
-  const { addedCount: a, removedCount: r, changedCount: c } = segDiff;
+  const { addedCount: a, removedCount: r, changedCount: c, foldedCount: f } = segDiff;
   if (a > 0 && r === 0) return { label: `压入封装 +${a}`, cls: "op-add" };
   if (r > 0 && a === 0) return { label: `弹出解封装 −${r}`, cls: "op-rem" };
   if (a > 0 && r > 0) return { label: `重封装 +${a}/−${r}`, cls: "op-chg" };
+  if (f > 0 && r === 0) return { label: "外层透传转发", cls: "op-keep" };
   if (c > 0) return { label: `头字段改写 ~${c}`, cls: "op-chg" };
   return { label: "原帧转发", cls: "op-keep" };
 }
@@ -225,6 +256,9 @@ function fdBuildCalloutText(segDiff, faultActive) {
   }
   if (removed.length) {
     return { text: `↑ 弹出 ${fdTruncVisual(removed[0], 13)}`, tone: "rem" };
+  }
+  if (segDiff.foldedCount > 0) {
+    return { text: "➜ 外层查表 · 内层透传", tone: "keep" };
   }
   if (changed.length) {
     return { text: `↻ 改写 ${fdTruncVisual(changed[0].label, 13)}`, tone: "chg" };
@@ -481,10 +515,29 @@ function fdDeviceIconSvg(kind, color) {
   }
 }
 
+const FD_THEME_COLOR_MAP = {
+  "#38bdf8": "var(--accent)",
+  "#818cf8": "var(--hcip)",
+  "#10b981": "var(--ok)",
+  "#34d399": "var(--ok)",
+  "#f59e0b": "var(--hcie)",
+  "#fbbf24": "var(--warn)",
+  "#a78bfa": "var(--proto)",
+  "#fb7185": "var(--fault)",
+  "#22d3ee": "var(--l4)",
+  "#94a3b8": "var(--text-3)",
+};
+
+function fdThemeColor(raw, fallback = "var(--accent)") {
+  if (!raw) return fallback;
+  const key = String(raw).trim().toLowerCase();
+  return FD_THEME_COLOR_MAP[key] || raw;
+}
+
 function fdStepColor(step, dual, faultActive) {
-  if (faultActive) return "#fb7185";
-  if (dual) return step.plane === "ctrl" ? "#a78bfa" : "#34d399";
-  return step.plane === "return" || step.toIdx < step.fromIdx ? "#34d399" : "#38bdf8";
+  if (faultActive) return "var(--fault)";
+  if (dual) return step.plane === "ctrl" ? "var(--proto)" : "var(--ok)";
+  return step.plane === "return" || step.toIdx < step.fromIdx ? "var(--ok)" : "var(--accent)";
 }
 
 function fdStepKindClass(step, dual, faultActive) {
@@ -592,9 +645,9 @@ function fdBuildHopPath(x1, x2, laneInfo, nodeY, boxH, boxW) {
   const ex = x2 - dir * anchorOffset;
   const sy = isUpper ? topY - 4 : botY + 4;
 
-  const baseCtrl = 30 + Math.min(18, Math.max(0, laneInfo.span - 1) * 9);
-  const laneStep = laneInfo.maxLane >= 3 ? 9.5 : 13;
-  const ctrlH = Math.min(72, baseCtrl + lane * laneStep);
+  const baseCtrl = 52 + Math.min(20, Math.max(0, laneInfo.span - 1) * 10);
+  const laneStep = laneInfo.maxLane >= 3 ? 10 : 14;
+  const ctrlH = Math.min(88, baseCtrl + lane * laneStep);
   const cy = isUpper ? sy - ctrlH : sy + ctrlH;
 
   const p0 = { x: sx, y: sy };
@@ -648,8 +701,8 @@ export function renderMiniFlowSvg(topicMeta) {
   const margin = count === 3 ? 52 : 39;
   const span = W - margin * 2;
   const xs = nodes.map((_, i) => (count === 1 ? W / 2 : margin + (span * i) / (count - 1)));
-  const topCol = dual ? "#a78bfa" : topicMeta.accent || "#38bdf8";
-  const botCol = "#34d399";
+  const topCol = dual ? "var(--proto)" : fdThemeColor(topicMeta.accent, "var(--accent)");
+  const botCol = "var(--ok)";
 
   const xFirst = xs[0];
   const xLast = xs[count - 1];
@@ -676,8 +729,8 @@ export function renderMiniFlowSvg(topicMeta) {
 
   const planeStrips = dual
     ? `
-      <rect x="6" y="4" width="${W - 12}" height="24" rx="5" fill="#a78bfa" opacity="0.08"/>
-      <rect x="6" y="${H - 28}" width="${W - 12}" height="24" rx="5" fill="#34d399" opacity="0.08"/>
+      <rect x="6" y="4" width="${W - 12}" height="24" rx="5" fill="var(--proto)" opacity="0.08"/>
+      <rect x="6" y="${H - 28}" width="${W - 12}" height="24" rx="5" fill="var(--ok)" opacity="0.08"/>
     `
     : "";
 
@@ -701,7 +754,7 @@ export function renderMiniFlowSvg(topicMeta) {
       const cx = xs[i];
       const x = cx - boxW / 2;
       const y = midY - boxH / 2;
-      const col = nd.color || "#38bdf8";
+      const col = fdThemeColor(nd.color, "var(--accent)");
       return `
         <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${boxW}" height="${boxH}" rx="7"
           fill="var(--bg-card)" stroke="${col}" stroke-width="1.3"/>
@@ -726,16 +779,17 @@ export function renderMiniFlowSvg(topicMeta) {
       ${botArcGlow}
       ${botArc}
       ${fdTinyArrow(faultOnBot ? midX + 26 : midX, botPeakY, -1, botCol, 0.92)}
-      <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="5.2" class="fault-barrier-core" stroke="#fb7185" stroke-width="1.35"/>
-      <path d="M${(fx - 2).toFixed(1)} ${(fy - 2).toFixed(1)}L${(fx + 2).toFixed(1)} ${(fy + 2).toFixed(1)}M${(fx + 2).toFixed(1)} ${(fy - 2).toFixed(1)}L${(fx - 2).toFixed(1)} ${(fy + 2).toFixed(1)}" stroke="#fb7185" stroke-width="1.25" stroke-linecap="round"/>
+      <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="5.2" class="fault-barrier-core" stroke="var(--fault)" stroke-width="1.35"/>
+      <path d="M${(fx - 2).toFixed(1)} ${(fy - 2).toFixed(1)}L${(fx + 2).toFixed(1)} ${(fy + 2).toFixed(1)}M${(fx + 2).toFixed(1)} ${(fy - 2).toFixed(1)}L${(fx - 2).toFixed(1)} ${(fy + 2).toFixed(1)}" stroke="var(--fault)" stroke-width="1.25" stroke-linecap="round"/>
       ${nodeBoxes}
     </svg>
   `;
 }
 
-function fdRenderTopologySvg(flow, state, segDiff) {
+function fdRenderTopologySvg(flow, state, segDiff, planeSwitch = false) {
   const steps = flow.steps;
   const step = steps[state.stepIdx] || steps[0];
+  const prevStep = state.stepIdx > 0 ? steps[state.stepIdx - 1] : null;
   const isFaultStep = state.stepIdx === flow.faultStep;
   const faultActive = state.isFault && isFaultStep;
   const dual = Boolean(flow.dualPlane);
@@ -743,7 +797,7 @@ function fdRenderTopologySvg(flow, state, segDiff) {
   const showPacket = state.flowShowPacket !== false;
 
   const W = 980;
-  const H = dual ? 396 : 372;
+  const H = dual ? 426 : 398;
   const nodeY = Math.round(H / 2);
   const { boxW, boxH, centers } = fdGetNodeLayout(flow.nodes.length, W);
   const topY = nodeY - boxH / 2;
@@ -860,13 +914,40 @@ function fdRenderTopologySvg(flow, state, segDiff) {
       : centers[step.toIdx] + boxW / 2 + 4;
   const wireBitsSvg =
     Math.abs(wireEndX - wireStartX) >= 18
-      ? [1, 2, 3]
+      ? [
+          { n: 1, w: 16, h: 3.4 },
+          { n: 2, w: 12, h: 2.8 },
+          { n: 3, w: 8, h: 2.2 },
+        ]
           .map(
-            (n) =>
-              `<circle id="wire-bit-${n}" cx="${wireStartX.toFixed(1)}" cy="${nodeY}" r="${n === 1 ? 2.5 : n === 2 ? 2.0 : 1.6}" fill="${activeColor}" opacity="0" pointer-events="none"/>`
+            (b) =>
+              `<rect id="wire-bit-${b.n}" data-bw="${b.w}" x="${wireStartX.toFixed(1)}" y="${(nodeY - b.h / 2).toFixed(1)}" width="${b.w}" height="${b.h}" rx="${(b.h / 2).toFixed(1)}" fill="${activeColor}" opacity="0" pointer-events="none"/>`
           )
           .join("")
       : "";
+
+  let fibBridgeSvg = "";
+  if (dual && planeSwitch && !faultActive) {
+    const goDown = step.plane === "data";
+    const side = prevStep && prevStep.fromIdx < step.fromIdx ? 1 : prevStep && prevStep.fromIdx > step.fromIdx ? -1 : step.fromIdx >= flow.nodes.length - 1 ? 1 : -1;
+    const rawFx = centers[step.fromIdx] + side * Math.min(boxW * 0.28, 46);
+    const fx = Math.max(70, Math.min(W - 70, rawFx));
+    const yStart = goDown ? topY - 40 : botY + 40;
+    const yEnd = goDown ? topY - 4 : botY + 4;
+    const badgeY = goDown ? topY - 49 : botY + 49;
+    const tipTxt = goDown ? "▼ 表项下发 FIB" : "▲ 上送控制面";
+    fibBridgeSvg = `
+      <g class="fd-fib-bridge" pointer-events="none">
+        <line x1="${fx.toFixed(1)}" y1="${yStart.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${yEnd.toFixed(1)}"
+          stroke="url(#fd-fib-grad)" stroke-width="2.3" stroke-dasharray="4 3" opacity="0.95" class="fd-fib-stem"/>
+        <circle cx="${fx.toFixed(1)}" cy="${yEnd.toFixed(1)}" r="2.8" fill="${activeColor}"/>
+        <rect x="${(fx - 46).toFixed(1)}" y="${(badgeY - 9).toFixed(1)}" width="92" height="18" rx="9"
+          class="fd-callout-bg" stroke="${goDown ? "var(--ok)" : "var(--proto)"}" stroke-opacity="0.72" stroke-width="1"/>
+        <text x="${fx.toFixed(1)}" y="${(badgeY + 3).toFixed(1)}" text-anchor="middle"
+          fill="${goDown ? "var(--ok)" : "var(--proto)"}" font-size="8.4" font-weight="800" font-family="var(--font-sans)">${tipTxt}</text>
+      </g>
+    `;
+  }
 
   const sparkLinesSvg = faultActive
     ? Array.from({ length: 6 }, (_, i) => {
@@ -880,7 +961,7 @@ function fdRenderTopologySvg(flow, state, segDiff) {
     <circle id="src-port-dot" cx="${activePath.sx.toFixed(1)}" cy="${activePath.sy.toFixed(1)}" r="4.2" fill="${activeColor}" opacity="0.95"/>
     ${
       faultActive
-        ? `<path d="${activePath.rightD}" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 6" opacity="0.28" stroke-linecap="round"/>`
+        ? `<path d="${activePath.rightD}" fill="none" stroke="var(--fault)" stroke-width="2" stroke-dasharray="4 6" opacity="0.28" stroke-linecap="round"/>`
         : ""
     }
     <path d="${activeMainD}" fill="none" stroke="${activeColor}" stroke-width="9" opacity="0.14" stroke-linecap="round"/>
@@ -899,9 +980,9 @@ function fdRenderTopologySvg(flow, state, segDiff) {
   const faultMarkerSvg = faultActive
     ? `
       <g id="fault-barrier-group" class="fault-barrier" data-bx="${activePath.midX.toFixed(1)}" data-by="${activePath.midY.toFixed(1)}" transform="translate(${activePath.midX.toFixed(1)}, ${activePath.midY.toFixed(1)})">
-        <circle r="19" fill="none" stroke="#fb7185" stroke-width="2.2" class="fault-x-ring"/>
-        <circle r="14.2" class="fault-barrier-core" stroke="#fb7185" stroke-width="2.4"/>
-        <path d="M-5 -5L5 5M5 -5L-5 5" stroke="#fb7185" stroke-width="2.6" stroke-linecap="round"/>
+        <circle r="19" fill="none" stroke="var(--fault)" stroke-width="2.2" class="fault-x-ring"/>
+        <circle r="14.2" class="fault-barrier-core" stroke="var(--fault)" stroke-width="2.4"/>
+        <path d="M-5 -5L5 5M5 -5L-5 5" stroke="var(--fault)" stroke-width="2.6" stroke-linecap="round"/>
       </g>
     `
     : "";
@@ -925,15 +1006,43 @@ function fdRenderTopologySvg(flow, state, segDiff) {
         idx < hiHop &&
         (!faultActive || (activePath.dir > 0 ? cx <= activePath.midX : cx >= activePath.midX));
       const isBlockedDst = faultActive && isDst;
-      const baseColor = nd.color || "#38bdf8";
-      const nodeColor = faultActive && isEndpoint ? "#fb7185" : isTransit ? activeColor : baseColor;
+      const baseColor = fdThemeColor(nd.color, "var(--accent)");
+      const nodeColor = faultActive && isEndpoint ? "var(--fault)" : isTransit ? activeColor : baseColor;
       const badgeText = faultActive && nd.faultBadge ? nd.faultBadge : nd.badge;
       const kind = fdInferDeviceKind(nd);
       const roleTag = isSrc ? "SRC" : isBlockedDst ? "DROP" : isDst ? "DST" : isTransit ? "PASS" : "";
       const labelLines = fdWrapLabel(nd.label, labelMaxVisual);
       const fullTip = `${nd.label}\n${nd.role}${nd.sub ? " · " + nd.sub : ""}${badgeText ? "\n状态：" + badgeText : ""}\n点击跳转至第 ${(nd.focusStep ?? 0) + 1} 步`;
       const cardOpacity = isEndpoint ? 1 : isTransit ? 0.96 : 0.86;
-      const isFaultBadge = faultActive && Boolean(nd.faultBadge);
+      const badgeTone = faultActive && nd.faultBadge ? fdFaultBadgeTone(nd.faultBadge) : "default";
+      const badgeFill =
+        badgeTone === "fault"
+          ? "rgba(251,113,133,0.18)"
+          : badgeTone === "ok"
+            ? "rgba(52,211,153,0.1)"
+            : badgeTone === "neutral"
+              ? "var(--bg-card-2)"
+              : "var(--bg-card-2)";
+      const badgeStroke =
+        badgeTone === "fault"
+          ? "rgba(251,113,133,0.58)"
+          : badgeTone === "ok"
+            ? "rgba(52,211,153,0.42)"
+            : badgeTone === "neutral"
+              ? "var(--border-strong)"
+              : isEndpoint
+                ? nodeColor
+                : "var(--border)";
+      const badgeTextCol =
+        badgeTone === "fault"
+          ? "var(--fault)"
+          : badgeTone === "ok"
+            ? "var(--ok)"
+            : badgeTone === "neutral"
+              ? "var(--text-2)"
+              : isEndpoint
+                ? nodeColor
+                : "var(--text-2)";
 
       const labelSvg =
         labelLines.length === 2
@@ -984,7 +1093,7 @@ function fdRenderTopologySvg(flow, state, segDiff) {
                   stroke="${nodeColor}" stroke-width="${isEndpoint ? 0 : 1}"/>
                 <text x="${x + boxW - 26}" y="${y + 14.2}" text-anchor="middle"
                   class="${isEndpoint ? "node-role-text-solid" : ""}"
-                  fill="${isEndpoint ? "#06111f" : nodeColor}"
+                  fill="${isEndpoint ? "var(--on-accent, #06111f)" : nodeColor}"
                   font-size="7.9" font-weight="800" font-family="var(--font-mono)">${roleTag}</text>
               `
               : ""
@@ -994,7 +1103,7 @@ function fdRenderTopologySvg(flow, state, segDiff) {
             <rect x="-18.5" y="-16.5" width="37" height="33" rx="9"
               fill="${baseColor}" fill-opacity="${isEndpoint ? 0.16 : 0.1}"
               stroke="${baseColor}" stroke-opacity="${isEndpoint ? 0.42 : 0.2}" stroke-width="1"/>
-            ${fdDeviceIconSvg(kind, isBlockedDst ? "#fb7185" : baseColor)}
+            ${fdDeviceIconSvg(kind, isBlockedDst ? "var(--fault)" : baseColor)}
             ${
               isSrc
                 ? `<rect id="fd-src-scan" x="-16" y="-14" width="32" height="4.5" rx="2.2" fill="${activeColor}" opacity="0" pointer-events="none"/>`
@@ -1004,12 +1113,20 @@ function fdRenderTopologySvg(flow, state, segDiff) {
           ${labelSvg}
           <text x="${cx}" y="${y + 81}" text-anchor="middle" fill="var(--text-3)" font-size="9.6" font-family="var(--font-mono)">${escHtml(fdTruncVisual(nd.sub, subMaxVisual))}</text>
           <rect x="${x + 10}" y="${y + 90}" width="${boxW - 20}" height="21" rx="6.5"
-            fill="${isFaultBadge ? "rgba(251,113,133,0.18)" : "var(--bg-card-2)"}"
-            stroke="${isFaultBadge ? "rgba(251,113,133,0.52)" : isEndpoint ? nodeColor : "var(--border)"}"
-            stroke-opacity="${isFaultBadge ? 1 : isEndpoint ? 0.42 : 1}" stroke-width="1"/>
+            fill="${badgeFill}"
+            stroke="${badgeStroke}"
+            stroke-opacity="${badgeTone !== "default" ? 1 : isEndpoint ? 0.42 : 1}" stroke-width="1"/>
           <text x="${cx}" y="${y + 103.8}" text-anchor="middle"
-            fill="${isFaultBadge ? "#fb7185" : isEndpoint ? nodeColor : "var(--text-2)"}"
+            fill="${badgeTextCol}"
             font-size="9.6" font-weight="700" font-family="var(--font-mono)">${escHtml(fdTruncVisual(badgeText, badgeMaxVisual))}</text>
+          ${
+            isTransit
+              ? `<g id="fd-transit-tag-${idx}" transform="translate(${cx}, ${(activePath.isUpper ? topY - 12 : botY + 12).toFixed(1)})" opacity="0" pointer-events="none">
+                  <rect x="-25" y="-8.5" width="50" height="17" rx="8.5" class="fd-callout-bg" stroke="${activeColor}" stroke-width="1.15"/>
+                  <text y="2.9" text-anchor="middle" fill="${activeColor}" font-size="8.2" font-weight="800" font-family="var(--font-sans)">↳ 透传</text>
+                </g>`
+              : ""
+          }
         </g>
       `;
     })
@@ -1049,17 +1166,17 @@ function fdRenderTopologySvg(flow, state, segDiff) {
 
   const labelDy = activePath.isUpper
     ? faultActive
-      ? -30
+      ? -33
       : showPacket
-        ? -25
-        : -21
+        ? -27
+        : -22
     : faultActive
-      ? 30
+      ? 33
       : showPacket
-        ? 25
-        : 21;
-  const labelMinY = dual ? 49 : 46;
-  const labelMaxY = dual ? H - 49 : H - 46;
+        ? 27
+        : 22;
+  const labelMinY = dual ? 50 : 45;
+  const labelMaxY = dual ? H - 50 : H - 45;
   const initX = Math.max(popW / 2 + 16, Math.min(W - popW / 2 - 16, activePath.midX));
   const initY = Math.max(labelMinY, Math.min(labelMaxY, activePath.midY + labelDy));
 
@@ -1078,11 +1195,11 @@ function fdRenderTopologySvg(flow, state, segDiff) {
   const srcCall = fdBuildCalloutText(segDiff, faultActive);
   const srcCallCol =
     srcCall.tone === "add"
-      ? "#34d399"
+      ? "var(--ok)"
       : srcCall.tone === "rem"
-        ? "#fbbf24"
+        ? "var(--warn)"
         : srcCall.tone === "fault"
-          ? "#fb7185"
+          ? "var(--fault)"
           : activeColor;
   const srcCallW = Math.round(Math.max(76, Math.min(182, fdVisualLen(srcCall.text) * 6.4 + 20)));
   const srcCallX = Math.max(srcCallW / 2 + 20, Math.min(W - srcCallW / 2 - 20, centers[step.fromIdx]));
@@ -1091,17 +1208,19 @@ function fdRenderTopologySvg(flow, state, segDiff) {
   const dstNodeObj = flow.nodes[step.toIdx];
   const dstShort = dstNodeObj && dstNodeObj.id ? dstNodeObj.id.toUpperCase() : "DST";
   const dstCallText = faultActive ? "✕ 丢弃 DROP" : `✓ ${fdTruncVisual(dstShort, 8)} 签收`;
-  const dstCallCol = faultActive ? "#fb7185" : activeColor;
+  const dstCallCol = faultActive ? "var(--fault)" : activeColor;
   const dstCallW = Math.round(Math.max(74, Math.min(138, fdVisualLen(dstCallText) * 6.4 + 18)));
   const dstCallX = Math.max(
     dstCallW / 2 + 20,
     Math.min(W - dstCallW / 2 - 20, faultActive ? activePath.midX : centers[step.toIdx])
   );
   const dstCallY = faultActive
-    ? activePath.midY + (activePath.isUpper ? 25 : -25)
+    ? activePath.isUpper
+      ? Math.min(topY - 14.5, activePath.midY + 26.5)
+      : Math.max(botY + 14.5, activePath.midY - 26.5)
     : activePath.isUpper
-      ? botY + 18
-      : topY - 18;
+      ? botY + 19
+      : topY - 19;
 
   return `
     <svg id="flow-svg" class="flow-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"
@@ -1118,6 +1237,15 @@ function fdRenderTopologySvg(flow, state, segDiff) {
         <linearGradient id="fd-card-grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--bg-card-2)"/>
           <stop offset="100%" stop-color="var(--bg-card)"/>
+        </linearGradient>
+        <linearGradient id="fd-comet-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="10" y2="0">
+          <stop offset="0%" stop-color="${activeColor}" stop-opacity="0"/>
+          <stop offset="52%" stop-color="${activeColor}" stop-opacity="0.46"/>
+          <stop offset="100%" stop-color="${activeColor}" stop-opacity="0.98"/>
+        </linearGradient>
+        <linearGradient id="fd-fib-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--proto)"/>
+          <stop offset="100%" stop-color="var(--ok)"/>
         </linearGradient>
         <marker id="fd-arrow-active" viewBox="0 0 10 10" refX="7.6" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto">
           <path d="M 0 1.2 L 9.4 5 L 0 8.8 L 2.2 5 Z" fill="${activeColor}"/>
@@ -1138,23 +1266,22 @@ function fdRenderTopologySvg(flow, state, segDiff) {
       ${backboneLines}
       ${secondaryArcs}
       ${activeArcMarkup}
+      ${fibBridgeSvg}
       ${faultMarkerSvg}
       ${nodesSvg}
 
       <line id="flying-packet-tether" x1="${activePath.midX.toFixed(1)}" y1="${activePath.midY.toFixed(1)}"
         x2="${initX.toFixed(1)}" y2="${(initY - (activePath.isUpper ? -12 : 12)).toFixed(1)}"
-        stroke="${activeColor}" stroke-width="1.2" stroke-dasharray="2.5 2.5" opacity="0.55"/>
+        stroke="${activeColor}" stroke-width="1.15" stroke-dasharray="2.5 2.5" opacity="0.52"/>
 
-      <circle id="pkt-trail-5" r="1.7" fill="${activeColor}" opacity="0" pointer-events="none"/>
-      <circle id="pkt-trail-4" r="2.3" fill="${activeColor}" opacity="0" pointer-events="none"/>
-      <circle id="pkt-trail-3" r="3.1" fill="${activeColor}" opacity="0" pointer-events="none"/>
-      <circle id="pkt-trail-2" r="4.1" fill="${activeColor}" opacity="0" pointer-events="none"/>
-      <circle id="pkt-trail-1" r="5.3" fill="${activeColor}" opacity="0" pointer-events="none"/>
+      <path id="pkt-comet-outer" d="" fill="none" stroke="url(#fd-comet-grad)" stroke-width="11" stroke-linecap="round" opacity="0" pointer-events="none"/>
+      <path id="pkt-comet-core" d="" fill="none" stroke="url(#fd-comet-grad)" stroke-width="4.4" stroke-linecap="round" opacity="0" pointer-events="none"/>
 
       <g id="flying-packet-core" transform="translate(${activePath.midX.toFixed(1)}, ${activePath.midY.toFixed(1)})" pointer-events="none">
-        <circle r="13.5" fill="${activeColor}" opacity="0.28" filter="url(#fd-pkt-glow)"/>
-        <rect x="-10.5" y="-6.8" width="21" height="13.6" rx="6.8" fill="${activeColor}" stroke="var(--bg-stage)" stroke-width="1.5"/>
-        <path d="M-3.6 -3.1L1.6 0L-3.6 3.1M1.2 -3.1L5.5 0L1.2 3.1" fill="none" stroke="#06111f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle r="14.5" fill="${activeColor}" opacity="0.28" filter="url(#fd-pkt-glow)"/>
+        <rect x="-11" y="-7" width="22" height="14" rx="7" fill="${activeColor}" stroke="var(--bg-stage)" stroke-width="1.5"/>
+        <rect x="-8.5" y="-5" width="17" height="3.2" rx="1.6" fill="#ffffff" opacity="0.34"/>
+        <path d="M-3.8 -3L1.5 0L-3.8 3M1.1 -3L5.6 0L1.1 3" fill="none" stroke="var(--on-accent, #06111f)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
 
       <g id="flying-packet-label" transform="translate(${initX.toFixed(1)}, ${initY.toFixed(1)})">
@@ -1192,10 +1319,15 @@ function fdRenderSequenceSvg(flow, state) {
       : Math.round(leftPad + headW / 2 + ((usableW - headW) * i) / (count - 1))
   );
 
-  const headerH = 66;
-  const rowH = showPacket ? 64 : 56;
+  const headerH = 68;
+  const rowH = showPacket ? 66 : 56;
+  const splitIdx = dual
+    ? steps.findIndex((s, i) => i > 0 && steps[i - 1].plane !== s.plane)
+    : -1;
+  const dividerH = splitIdx > 0 ? 28 : 0;
+  const rowTopAt = (i) => headerH + i * rowH + (dividerH && i >= splitIdx ? dividerH : 0);
   const footPad = 18;
-  const H = headerH + steps.length * rowH + footPad;
+  const H = headerH + steps.length * rowH + dividerH + footPad;
   const step = steps[state.stepIdx] || steps[0];
   const faultActive = state.isFault && state.stepIdx === flow.faultStep;
   const activeColor = fdStepColor(step, dual, faultActive);
@@ -1204,9 +1336,9 @@ function fdRenderSequenceSvg(flow, state) {
     .map((nd, i) => {
       const cx = centers[i];
       const x = cx - headW / 2;
-      const col = nd.color || "#38bdf8";
+      const col = fdThemeColor(nd.color, "var(--accent)");
       const isActive = i === step.fromIdx || i === step.toIdx;
-      const lineCol = faultActive && isActive ? "#fb7185" : col;
+      const lineCol = faultActive && isActive ? "var(--fault)" : col;
       return `
         <g class="seq-lifeline">
           <line x1="${cx}" y1="${headerH - 8}" x2="${cx}" y2="${H - footPad + 4}"
@@ -1223,16 +1355,37 @@ function fdRenderSequenceSvg(flow, state) {
             stroke="${isActive ? lineCol : "var(--border-strong)"}"
             stroke-width="${isActive ? 1.9 : 1.15}"/>
           <rect x="${x + 1}" y="12.8" width="${headW - 2}" height="4.5" rx="2.2" fill="${lineCol}" opacity="${isActive ? 0.95 : 0.48}"/>
-          <text x="${cx}" y="33.5" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" font-family="var(--font-sans)">${escHtml(fdTruncVisual(nd.label, (headW - 22) / 7.35))}</text>
-          <text x="${cx}" y="47.5" text-anchor="middle" fill="var(--text-3)" font-size="8.6" font-family="var(--font-mono)">${escHtml(fdTruncVisual(nd.role, (headW - 16) / 5.4))}</text>
+          <g transform="translate(${x + 21}, 36.5) scale(0.66)">
+            <rect x="-17" y="-15" width="34" height="30" rx="8" fill="${col}" fill-opacity="${isActive ? 0.16 : 0.09}" stroke="${col}" stroke-opacity="${isActive ? 0.42 : 0.2}" stroke-width="1.2"/>
+            ${fdDeviceIconSvg(fdInferDeviceKind(nd), col)}
+          </g>
+          <text x="${x + 40}" y="34" fill="var(--text)" font-size="10.8" font-weight="700" font-family="var(--font-sans)">${escHtml(fdTruncVisual(nd.label, (headW - 48) / 7.3))}</text>
+          <text x="${x + 40}" y="47.5" fill="var(--text-3)" font-size="8.2" font-family="var(--font-mono)">${escHtml(fdTruncVisual(nd.role, (headW - 46) / 5.25))}</text>
         </g>
       `;
     })
     .join("");
 
+  const planeDividerSvg =
+    dividerH > 0
+      ? (() => {
+          const dy = headerH + splitIdx * rowH + dividerH / 2;
+          return `
+            <g class="seq-plane-divider" pointer-events="none">
+              <line x1="20" y1="${dy.toFixed(1)}" x2="${W - 20}" y2="${dy.toFixed(1)}"
+                stroke="url(#fd-fib-grad)" stroke-width="1.25" stroke-dasharray="5 4" opacity="0.62"/>
+              <rect x="${(W / 2 - 124).toFixed(1)}" y="${(dy - 9.5).toFixed(1)}" width="248" height="19" rx="9.5"
+                class="fd-callout-bg" stroke="var(--ok)" stroke-opacity="0.45" stroke-width="1"/>
+              <text x="${W / 2}" y="${(dy + 3.2).toFixed(1)}" text-anchor="middle"
+                fill="var(--ok)" font-size="8.8" font-weight="800" font-family="var(--font-sans)">▼ 控制面收敛完成 · 表项下发数据面转发</text>
+            </g>
+          `;
+        })()
+      : "";
+
   const rows = steps
     .map((s, idx) => {
-      const yTop = headerH + idx * rowH;
+      const yTop = rowTopAt(idx);
       const y = yTop + rowH * (showPacket ? 0.68 : 0.62);
       const isCur = idx === state.stepIdx;
       const isDone = idx < state.stepIdx;
@@ -1295,14 +1448,20 @@ function fdRenderSequenceSvg(flow, state) {
             stroke-opacity="${isCur ? 0.45 : 0}" stroke-width="1.2"/>
 
           <circle cx="31" cy="${rowCenterY}" r="10" fill="${isCur ? col : "var(--bg-card-2)"}" stroke="${isCur || isDone || rowFault ? col : "var(--border-strong)"}" stroke-width="1.25"/>
-          <text x="31" y="${rowCenterY + 3.4}" text-anchor="middle" fill="${isCur ? "#06111f" : isDone || rowFault ? col : "var(--text-2)"}" font-size="9.2" font-weight="800" font-family="var(--font-mono)">${isDone && !isCur ? "✓" : idx + 1}</text>
+          <text x="31" y="${rowCenterY + 3.4}" text-anchor="middle" fill="${isCur ? "var(--on-accent, #06111f)" : isDone || rowFault ? col : "var(--text-2)"}" font-size="9.2" font-weight="800" font-family="var(--font-mono)">${isDone && !isCur ? "✓" : idx + 1}</text>
           <text x="48" y="${rowCenterY - 2.8}" fill="${isCur ? "var(--text)" : "var(--text-2)"}" font-size="10.2" font-weight="${isCur ? 700 : 600}" font-family="var(--font-sans)">${escHtml(shortName)}</text>
-          <text x="48" y="${rowCenterY + 11.2}" fill="${isF && state.isFault ? "#fb7185" : col}" font-size="8.4" font-weight="700" font-family="var(--font-mono)" opacity="0.9">${tagLabel}${isF ? " · ⚠ 故障点" : ""}</text>
+          <text x="48" y="${rowCenterY + 11.2}" fill="${isF && state.isFault ? "var(--fault)" : col}" font-size="8.4" font-weight="700" font-family="var(--font-mono)" opacity="0.9">${tagLabel}${isF ? " · ⚠ 故障点" : ""}</text>
 
+          ${
+            isCur
+              ? `<rect x="${x1 - 4}" y="${(yTop + 12).toFixed(1)}" width="8" height="${rowH - 24}" rx="4" fill="${col}" fill-opacity="0.28" stroke="${col}" stroke-width="1.15" pointer-events="none"/>
+                 <rect x="${x2 - 4}" y="${(yTop + 12).toFixed(1)}" width="8" height="${rowH - 24}" rx="4" fill="${col}" fill-opacity="${rowFault ? 0.08 : 0.2}" stroke="${col}" stroke-dasharray="${rowFault ? "2.5 2" : "none"}" stroke-width="1.1" pointer-events="none"/>`
+              : ""
+          }
           <circle cx="${x1}" cy="${y}" r="${isCur ? 4.4 : 3.2}" fill="${col}" opacity="${isCur ? 1 : 0.72}"/>
           ${
             rowFault
-              ? `<line x1="${(midX + dir * 14).toFixed(1)}" y1="${y}" x2="${(x2 - dir * 6).toFixed(1)}" y2="${y}" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="4 5" opacity="0.32"/>`
+              ? `<line x1="${(midX + dir * 14).toFixed(1)}" y1="${y}" x2="${(x2 - dir * 6).toFixed(1)}" y2="${y}" stroke="var(--fault)" stroke-width="1.8" stroke-dasharray="4 5" opacity="0.32"/>`
               : ""
           }
           ${
@@ -1325,9 +1484,9 @@ function fdRenderSequenceSvg(flow, state) {
             rowFault
               ? `
                 <g ${isCur ? `id="fault-barrier-group" data-bx="${midX.toFixed(1)}" data-by="${y.toFixed(1)}"` : ""} transform="translate(${midX.toFixed(1)}, ${y.toFixed(1)})">
-                  ${isCur ? `<circle r="13.5" fill="none" stroke="#fb7185" stroke-width="1.9" class="fault-x-ring"/>` : ""}
-                  <circle r="9.6" class="fault-barrier-core" stroke="#fb7185" stroke-width="2"/>
-                  <path d="M-3.5 -3.5L3.5 3.5M3.5 -3.5L-3.5 3.5" stroke="#fb7185" stroke-width="2" stroke-linecap="round"/>
+                  ${isCur ? `<circle r="13.5" fill="none" stroke="var(--fault)" stroke-width="1.9" class="fault-x-ring"/>` : ""}
+                  <circle r="9.6" class="fault-barrier-core" stroke="var(--fault)" stroke-width="2"/>
+                  <path d="M-3.5 -3.5L3.5 3.5M3.5 -3.5L-3.5 3.5" stroke="var(--fault)" stroke-width="2" stroke-linecap="round"/>
                 </g>
               `
               : ""
@@ -1339,7 +1498,7 @@ function fdRenderSequenceSvg(flow, state) {
     })
     .join("");
 
-  const curY = headerH + state.stepIdx * rowH + rowH * (showPacket ? 0.68 : 0.62);
+  const curY = rowTopAt(state.stepIdx) + rowH * (showPacket ? 0.68 : 0.62);
   const curSrcX = centers[step.fromIdx];
   const curDir = centers[step.toIdx] >= curSrcX ? 1 : -1;
   const curMidX = (curSrcX + centers[step.toIdx]) / 2;
@@ -1367,11 +1526,21 @@ function fdRenderSequenceSvg(flow, state) {
           <stop offset="0%" stop-color="var(--bg-card-2)"/>
           <stop offset="100%" stop-color="var(--bg-card)"/>
         </linearGradient>
+        <linearGradient id="fd-comet-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="10" y2="0">
+          <stop offset="0%" stop-color="${activeColor}" stop-opacity="0"/>
+          <stop offset="52%" stop-color="${activeColor}" stop-opacity="0.46"/>
+          <stop offset="100%" stop-color="${activeColor}" stop-opacity="0.98"/>
+        </linearGradient>
+        <linearGradient id="fd-fib-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="var(--proto)"/>
+          <stop offset="100%" stop-color="var(--ok)"/>
+        </linearGradient>
         <marker id="fd-arrow-active" viewBox="0 0 10 10" refX="7.6" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto">
           <path d="M 0 1.2 L 9.4 5 L 0 8.8 L 2.2 5 Z" fill="${activeColor}"/>
         </marker>
       </defs>
       ${headers}
+      ${planeDividerSvg}
       ${rows}
       <circle id="src-emit-ring" cx="${curSrcX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4" fill="none" stroke="${activeColor}" stroke-width="2" opacity="0" pointer-events="none"/>
       <circle id="impact-ripple" cx="${curEndX.toFixed(1)}" cy="${curY.toFixed(1)}" r="5" fill="none" stroke="${activeColor}" stroke-width="2.2" opacity="0" pointer-events="none"/>
@@ -1382,14 +1551,11 @@ function fdRenderSequenceSvg(flow, state) {
           class="fd-callout-bg" stroke="${activeColor}" stroke-width="1.15"/>
         <text y="2.9" text-anchor="middle" fill="${activeColor}" font-size="8.2" font-weight="800" font-family="var(--font-mono)">${escHtml(seqDstTxt)}</text>
       </g>
-      <circle id="pkt-trail-5" r="1.4" fill="${activeColor}" opacity="0" pointer-events="none"/>
-      <circle id="pkt-trail-4" r="1.9" fill="${activeColor}" opacity="0" pointer-events="none"/>
-      <circle id="pkt-trail-3" r="2.5" fill="${activeColor}" opacity="0" pointer-events="none"/>
-      <circle id="pkt-trail-2" r="3.4" fill="${activeColor}" opacity="0" pointer-events="none"/>
-      <circle id="pkt-trail-1" r="4.4" fill="${activeColor}" opacity="0" pointer-events="none"/>
+      <path id="pkt-comet-outer" d="" fill="none" stroke="url(#fd-comet-grad)" stroke-width="8.5" stroke-linecap="round" opacity="0" pointer-events="none"/>
+      <path id="pkt-comet-core" d="" fill="none" stroke="url(#fd-comet-grad)" stroke-width="3.4" stroke-linecap="round" opacity="0" pointer-events="none"/>
       <g id="flying-packet-core" transform="translate(${curMidX.toFixed(1)}, ${curY.toFixed(1)})" pointer-events="none">
-        <circle r="7.5" fill="${activeColor}" stroke="var(--bg-stage)" stroke-width="1.5"/>
-        <path d="M-2.2 -2.4L2.2 0L-2.2 2.4" fill="none" stroke="#06111f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle r="7.8" fill="${activeColor}" stroke="var(--bg-stage)" stroke-width="1.5"/>
+        <path d="M-2.3 -2.5L2.3 0L-2.3 2.5" fill="none" stroke="var(--on-accent, #06111f)" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
     </svg>
   `;
@@ -1413,15 +1579,18 @@ function fdRenderDockedPacketBar(step, segDiff, dual, faultActive, kindClass, ac
     ? segDiff.prevItems
         .map((p) => {
           const layer = FD_LAYER_META[p.layer] ? p.layer : "l2";
-          const stCls = p.status === "rem" ? "is-rem" : p.status === "chg" ? "is-chg" : "is-keep";
-          const prefix = p.status === "rem" ? "−" : "";
+          const stCls =
+            p.status === "rem" ? "is-rem" : p.status === "fold" ? "is-fold" : p.status === "chg" ? "is-chg" : "is-keep";
+          const prefix = p.status === "rem" ? "−" : p.status === "fold" ? "⊂ " : "";
           const tip =
             p.status === "rem"
               ? `本步已剥离：${p.label}`
-              : p.status === "chg"
-                ? `本步已改写：${p.label}`
-                : `本步保留：${p.label}`;
-          return `<span class="fpb-prev-chip seg-${layer} ${stCls}" title="${escHtml(tip)}">${prefix}${escHtml(p.label)}</span>`;
+              : p.status === "fold"
+                ? `本步作为不透明内层载荷透传（未解封装）：${p.label}`
+                : p.status === "chg"
+                  ? `本步已改写：${p.label}`
+                  : `本步保留：${p.label}`;
+          return `<span class="fpb-prev-chip seg-${layer} ${stCls}" title="${escHtml(tip)}">${prefix}${fdEscPretty(p.label)}</span>`;
         })
         .join("")
     : `<span class="fpb-prev-origin">${escHtml((srcNode && srcNode.id ? srcNode.id.toUpperCase() : "SRC") + (segDiff.planeSwitch ? " 依据控制面表项封装业务帧" : " 生成原始载荷"))}</span>`;
@@ -1461,7 +1630,7 @@ function fdRenderDockedPacketBar(step, segDiff, dual, faultActive, kindClass, ac
             <span class="seg-layer">${meta.short}${edgeTag}</span>
             ${diffHtml}
           </span>
-          <span class="fpb-val">${escHtml(seg.label)}</span>
+          <span class="fpb-val">${fdEscPretty(seg.label)}</span>
         </button>
       `;
     })
@@ -1471,7 +1640,29 @@ function fdRenderDockedPacketBar(step, segDiff, dual, faultActive, kindClass, ac
     ? `${(dstNode && dstNode.id ? dstNode.id.toUpperCase() : "DST")} 未收包`
     : step.actionPop;
 
+  const phaseEndKey = faultActive ? "drop" : "arrive";
   const phaseEndLabel = faultActive ? "3 拦截" : "3 签收";
+  const procStripHtml =
+    step.tfIn || step.tfOp || step.tfOut
+      ? `
+        <div class="flow-proc-strip ${faultActive ? "is-fault" : ""}" aria-label="设备处理三步管线">
+          <div class="flow-proc-cell" data-proc="in">
+            <span class="flow-proc-k">入站状态</span>
+            <span class="flow-proc-v">${fdEscPretty(step.tfIn || "—")}</span>
+          </div>
+          <span class="flow-proc-sep" aria-hidden="true">→</span>
+          <div class="flow-proc-cell" data-proc="op">
+            <span class="flow-proc-k">${faultActive ? "故障触发" : "设备处理"}</span>
+            <span class="flow-proc-v">${fdEscPretty((faultActive && step.tfFaultOp) || step.tfOp || "—")}</span>
+          </div>
+          <span class="flow-proc-sep" aria-hidden="true">→</span>
+          <div class="flow-proc-cell" data-proc="out">
+            <span class="flow-proc-k">${faultActive ? "阻断结果" : "出站结果"}</span>
+            <span class="flow-proc-v">${fdEscPretty((faultActive && step.tfFaultOut) || step.tfOut || "—")}</span>
+          </div>
+        </div>
+      `
+      : "";
   return `
     <div id="flow-pkt-dock" class="flow-pkt-dock ${kindClass} ${faultActive ? "is-fault" : ""}" data-phase="fly" aria-label="当前跳报文封装与解封装过程">
       <div class="flow-encap-row">
@@ -1484,10 +1675,13 @@ function fdRenderDockedPacketBar(step, segDiff, dual, faultActive, kindClass, ac
         </div>
 
         <div class="flow-encap-op ${encapOp.cls}" aria-label="封装动作">
-          <div class="flow-phase-pills" aria-hidden="true">
-            <span class="fp-dot" data-fp="prep">1 封装</span>
-            <span class="fp-dot" data-fp="fly">2 传输</span>
-            <span class="fp-dot" data-fp="${faultActive ? "drop" : "arrive"}">${phaseEndLabel}</span>
+          <div class="flow-phase-group" role="group" aria-label="点击定格或恢复动画阶段">
+            <div class="flow-phase-pills">
+              <button type="button" class="fp-dot" data-fp="prep" data-fd-phase="prep" aria-pressed="false" title="点击定格查看「封装」阶段">1 封装</button>
+              <button type="button" class="fp-dot" data-fp="fly" data-fd-phase="fly" aria-pressed="false" title="点击定格查看「传输」阶段">2 传输</button>
+              <button type="button" class="fp-dot" data-fp="${phaseEndKey}" data-fd-phase="${phaseEndKey}" aria-pressed="false" title="点击定格查看「${faultActive ? "拦截" : "签收"}」阶段">${phaseEndLabel}</button>
+            </div>
+            <div class="flow-phase-track" aria-hidden="true"><span id="fd-phase-fill" class="flow-phase-fill"></span></div>
           </div>
           <span class="flow-encap-op-badge">${encapOp.label}</span>
           <span class="flow-encap-op-sub">
@@ -1510,12 +1704,17 @@ function fdRenderDockedPacketBar(step, segDiff, dual, faultActive, kindClass, ac
         wireText || hexText
           ? `
             <div class="flow-pkt-meta">
-              ${wireText ? `<span class="flow-pkt-wire" title="${escHtml(wireText)}">${escHtml(wireText)}</span>` : ""}
-              ${hexText ? `<code class="flow-pkt-hex" title="关键字节十六进制">${escHtml(hexText)}</code>` : ""}
+              ${wireText ? `<span class="flow-pkt-wire" title="${escHtml(wireText)}">${fdEscPretty(wireText)}</span>` : ""}
+              ${
+                hexText
+                  ? `<span class="flow-pkt-hex-wrap"><code class="flow-pkt-hex" title="关键字节十六进制">${escHtml(hexText)}</code><button type="button" class="fpb-copy-btn" data-fd-copy-hex="${escHtml(hexText)}" title="复制当前跳关键十六进制字节">复制</button></span>`
+                  : ""
+              }
             </div>
           `
           : ""
       }
+      ${procStripHtml}
     </div>
   `;
 }
@@ -1540,7 +1739,7 @@ export function renderFlowCard(topic, state) {
   const stageSvg =
     viewMode === "seq"
       ? fdRenderSequenceSvg(flow, state)
-      : fdRenderTopologySvg(flow, state, segDiff);
+      : fdRenderTopologySvg(flow, state, segDiff, planeSwitch);
 
   const stepButtons = steps
     .map((s, idx) => {
@@ -1575,7 +1774,7 @@ export function renderFlowCard(topic, state) {
       : "";
 
   const expandedTransform =
-    expanded && (step.tfIn || step.tfOp || step.tfOut)
+    expanded && !dockedPacketBar && (step.tfIn || step.tfOp || step.tfOut)
       ? `
         <div class="flow-theater-tf ${faultActive ? "is-fault" : ""}">
           <div class="flow-theater-tf-item"><span>入站状态</span><p>${escHtml(step.tfIn || "—")}</p></div>
@@ -1609,6 +1808,7 @@ export function renderFlowCard(topic, state) {
       </div>
 
       <div class="flow-stage-wrap ${kindClass} ${faultActive ? "fault-active" : ""} ${state.isPlaying ? "is-playing" : ""}">
+        <div id="fd-stage-pill" class="fd-stage-pill" aria-live="polite"></div>
         <div class="flow-mobile-hint" aria-hidden="true">← 左右滑动查看完整${viewMode === "seq" ? "时序图" : "拓扑图"} →</div>
         <div class="flow-svg-scroll">
           ${stageSvg}
@@ -1618,7 +1818,7 @@ export function renderFlowCard(topic, state) {
 
         <div class="step-status-bar ${kindClass} ${faultActive ? "is-fault" : ""}">
           <div class="step-status-main">
-            <span class="dir-chip ${kindClass}">${escHtml(step.dirLabel)}</span>
+            <span class="dir-chip ${kindClass}">${fdEscPretty(step.dirLabel)}</span>
             <span class="step-status-text">${escHtml(statusText)}</span>
           </div>
           <span class="step-counter">第 ${state.stepIdx + 1} / ${steps.length} 步${state.isFault && !isFaultStep ? ` · 故障在第 ${flow.faultStep + 1} 步` : ""}</span>
@@ -1698,7 +1898,11 @@ export function startPacketFlight() {
   const sheenEl = document.getElementById("fd-train-sheen");
   const dockEl = document.getElementById("flow-pkt-dock");
 
-  const trails = [1, 2, 3, 4, 5].map((n) => document.getElementById(`pkt-trail-${n}`));
+  const cometOuterEl = document.getElementById("pkt-comet-outer");
+  const cometCoreEl = document.getElementById("pkt-comet-core");
+  const cometGradEl = svg.querySelector("#fd-comet-grad");
+  const phaseFillEl = document.getElementById("fd-phase-fill");
+  const stagePillEl = document.getElementById("fd-stage-pill");
   const wireBits = [1, 2, 3].map((n) => document.getElementById(`wire-bit-${n}`));
   const sparks = [0, 1, 2, 3, 4, 5].map((n) => document.getElementById(`drop-spark-${n}`));
   const sparkAngles = [-2.58, -1.82, -0.96, 0.84, 1.88, 2.68];
@@ -1731,6 +1935,7 @@ export function startPacketFlight() {
       const [idStr, cxStr] = pair.split(":");
       return {
         el: document.getElementById(`fd-node-flash-${idStr}`),
+        tag: document.getElementById(`fd-transit-tag-${idStr}`),
         cx: parseFloat(cxStr) || 0,
       };
     })
@@ -1778,16 +1983,101 @@ export function startPacketFlight() {
   let curPhase = "";
   let smoothedLx = null;
   let hoverPaused = false;
+  let pinnedPhase = "";
+  let copyTimer = 0;
+  const phaseTargets = isFault
+    ? { prep: 0.16, fly: 0.42, drop: 0.69 }
+    : { prep: 0.16, fly: 0.52, arrive: 0.85 };
+  const phaseNames = { prep: "1 封装", fly: "2 传输", arrive: "3 签收", drop: "3 拦截" };
+
+  function updateStagePill() {
+    if (!stagePillEl) return;
+    if (pinnedPhase) {
+      stagePillEl.textContent = `⏸ 已定格：${phaseNames[pinnedPhase] || pinnedPhase} · 再点阶段按钮恢复`;
+      stagePillEl.classList.add("is-visible");
+    } else if (hoverPaused) {
+      stagePillEl.textContent = "⏸ 悬停定格 · 点击协议头块联动 HEX";
+      stagePillEl.classList.add("is-visible");
+    } else {
+      stagePillEl.classList.remove("is-visible");
+    }
+  }
+
+  function syncPinnedButtons() {
+    if (!dockEl) return;
+    dockEl.querySelectorAll("[data-fd-phase]").forEach((btn) => {
+      const on = btn.dataset.fdPhase === pinnedPhase;
+      btn.classList.toggle("is-pinned", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  const onDockClick = (ev) => {
+    const target = ev.target && ev.target.closest ? ev.target.closest("[data-fd-phase], [data-fd-copy-hex]") : null;
+    if (!target) return;
+    if (target.dataset.fdPhase) {
+      const req = target.dataset.fdPhase;
+      pinnedPhase = pinnedPhase === req ? "" : req;
+      syncPinnedButtons();
+      updateStagePill();
+      if (pinnedPhase && phaseTargets[pinnedPhase] != null) {
+        elapsed = phaseTargets[pinnedPhase] * cycleMs;
+        renderFrame(phaseTargets[pinnedPhase], true);
+      }
+      return;
+    }
+    const hex = target.dataset.fdCopyHex;
+    if (hex) {
+      const done = () => {
+        target.textContent = "已复制 ✓";
+        target.classList.add("is-copied");
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          target.textContent = "复制";
+          target.classList.remove("is-copied");
+        }, 1600);
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(hex).then(done, () => {
+          const ta = document.createElement("textarea");
+          ta.value = hex;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (_) {}
+          ta.remove();
+          done();
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = hex;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        ta.remove();
+        done();
+      }
+    }
+  };
+
   const onEnter = () => {
     hoverPaused = true;
     resetSegTransforms();
+    updateStagePill();
   };
   const onLeave = () => {
     hoverPaused = false;
+    updateStagePill();
   };
   if (trainScope) {
     trainScope.addEventListener("pointerenter", onEnter);
     trainScope.addEventListener("pointerleave", onLeave);
+  }
+  if (dockEl) {
+    dockEl.addEventListener("click", onDockClick);
   }
 
   function setPhase(next) {
@@ -1872,14 +2162,14 @@ export function startPacketFlight() {
       } else {
         const p = Math.max(0, Math.min(1, (u - delay) / 0.34));
         const ease = 1 - Math.pow(1 - p, 2.2);
-        const dy = ease * (isUpper ? 5.5 : -5.5);
-        const dx = ease * 3.0;
-        const rot = ease * -7.5 * dropDir;
+        const dy = ease * (isUpper ? -2.2 : 2.2);
+        const dx = ease * 1.4;
+        const rot = ease * -3.0 * dropDir;
         r.inner.setAttribute(
           "transform",
-          `translate(${(r.cx + dx).toFixed(1)}, ${dy.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${(1 - ease * 0.06).toFixed(3)}) translate(${(-r.cx).toFixed(1)}, 0)`
+          `translate(${(r.cx + dx).toFixed(1)}, ${dy.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${(1 - ease * 0.08).toFixed(3)}) translate(${(-r.cx).toFixed(1)}, 0)`
         );
-        r.inner.setAttribute("opacity", (1 - ease * 0.42).toFixed(2));
+        r.inner.setAttribute("opacity", (1 - ease * 0.45).toFixed(2));
       }
     }
   }
@@ -1910,9 +2200,13 @@ export function startPacketFlight() {
         bit.setAttribute("opacity", "0");
         return;
       }
-      const x = wireX1 + (wireX2 - wireX1) * p;
-      const op = Math.sin(p * Math.PI) * (0.92 - idx * 0.2);
-      bit.setAttribute("cx", x.toFixed(1));
+      const bw = parseFloat(bit.dataset.bw) || 12;
+      const loX = Math.min(wireX1, wireX2);
+      const hiX = Math.max(wireX1, wireX2) - bw;
+      const rawX = wireX1 + (wireX2 - wireX1) * p - bw / 2;
+      const x = Math.max(loX, Math.min(hiX, rawX));
+      const op = Math.sin(p * Math.PI) * (0.92 - idx * 0.22);
+      bit.setAttribute("x", x.toFixed(1));
       bit.setAttribute("opacity", op.toFixed(2));
     });
   }
@@ -1921,11 +2215,15 @@ export function startPacketFlight() {
     for (const tr of transits) {
       if (!active) {
         tr.el.setAttribute("opacity", "0");
+        if (tr.tag) tr.tag.setAttribute("opacity", "0");
         continue;
       }
       const d = pktX - tr.cx;
       const glow = Math.exp(-(d * d) / 2400) * 0.86;
       tr.el.setAttribute("opacity", glow > 0.03 ? glow.toFixed(2) : "0");
+      if (tr.tag) {
+        tr.tag.setAttribute("opacity", glow > 0.12 ? Math.min(1, glow * 1.25).toFixed(2) : "0");
+      }
     }
   }
 
@@ -1991,12 +2289,13 @@ export function startPacketFlight() {
 
     if (labelEl) {
       const targetLx = Math.max(minX, Math.min(maxX, tx));
-      smoothedLx = snapLabel || smoothedLx === null ? targetLx : smoothedLx + (targetLx - smoothedLx) * 0.22;
+      smoothedLx = snapLabel || smoothedLx === null ? targetLx : smoothedLx + (targetLx - smoothedLx) * 0.14;
       const lx = Math.max(minX, Math.min(maxX, smoothedLx));
       const ly = Math.max(minY, Math.min(maxY, ty + labelDy + bobY));
-      const lblOpacity = opacity > 0.06 ? Math.max(0.92, opacity) : opacity * 12;
+      const minLblOp = isFault ? 0.64 : 0.88;
+      const lblOpacity = minLblOp + (1 - minLblOp) * Math.max(0, Math.min(1, opacity));
       labelEl.setAttribute("transform", `translate(${lx.toFixed(1)}, ${ly.toFixed(1)})`);
-      labelEl.setAttribute("opacity", Math.max(0, Math.min(1, lblOpacity)).toFixed(2));
+      labelEl.setAttribute("opacity", lblOpacity.toFixed(2));
       if (tetherEl) {
         const anchorX = Math.max(lx - popW / 2 + 18, Math.min(lx + popW / 2 - 18, tx));
         const anchorY = isUpper ? ly + 12.5 : ly - 12.5;
@@ -2004,55 +2303,53 @@ export function startPacketFlight() {
         tetherEl.setAttribute("y1", ty.toFixed(1));
         tetherEl.setAttribute("x2", anchorX.toFixed(1));
         tetherEl.setAttribute("y2", anchorY.toFixed(1));
-        tetherEl.setAttribute("opacity", (opacity * 0.62).toFixed(2));
+        tetherEl.setAttribute("opacity", (opacity * 0.58).toFixed(2));
       }
     }
 
-    const gap = isSeq ? 0.034 : 0.04;
-    trails.forEach((dot, idx) => {
-      if (!dot) return;
-      const tr = ratio - gap * (idx + 1);
-      if (!showTrail || tr <= 0.012 || opacity <= 0.05) {
-        dot.setAttribute("opacity", "0");
-        return;
+    if (cometOuterEl && cometCoreEl) {
+      const tailSpan = isSeq ? 0.2 : 0.24;
+      const rStart = Math.max(0.01, ratio - tailSpan);
+      const rEnd = Math.max(0.01, Math.min(0.985, ratio));
+      if (!showTrail || rEnd - rStart < 0.025 || opacity <= 0.05) {
+        cometOuterEl.setAttribute("opacity", "0");
+        cometCoreEl.setAttribute("opacity", "0");
+      } else {
+        const samples = 9;
+        let dStr = "";
+        let p0 = null;
+        let pLast = null;
+        for (let i = 0; i <= samples; i++) {
+          const sr = rStart + ((rEnd - rStart) * i) / samples;
+          const sp = pathEl.getPointAtLength(totalLen * sr);
+          if (i === 0) {
+            p0 = sp;
+            dStr = `M ${sp.x.toFixed(1)} ${sp.y.toFixed(1)}`;
+          } else {
+            pLast = sp;
+            dStr += ` L ${sp.x.toFixed(1)} ${sp.y.toFixed(1)}`;
+          }
+        }
+        if (cometGradEl && p0 && pLast) {
+          cometGradEl.setAttribute("x1", p0.x.toFixed(1));
+          cometGradEl.setAttribute("y1", p0.y.toFixed(1));
+          cometGradEl.setAttribute("x2", pLast.x.toFixed(1));
+          cometGradEl.setAttribute("y2", pLast.y.toFixed(1));
+        }
+        cometOuterEl.setAttribute("d", dStr);
+        cometCoreEl.setAttribute("d", dStr);
+        cometOuterEl.setAttribute("opacity", (opacity * 0.36).toFixed(2));
+        cometCoreEl.setAttribute("opacity", (opacity * 0.88).toFixed(2));
       }
-      const tp = pathEl.getPointAtLength(totalLen * Math.min(0.98, tr));
-      const a = opacity * Math.max(0, 0.66 - idx * 0.12);
-      dot.setAttribute("cx", tp.x.toFixed(1));
-      dot.setAttribute("cy", tp.y.toFixed(1));
-      dot.setAttribute("opacity", a.toFixed(2));
-    });
+    }
 
     return tx;
   }
 
-  // Crisp static pose for initial paint and prefers-reduced-motion
-  placeAt(isFault ? 0.68 : 0.52, 1, { showTrail: true, snapLabel: true });
-  setPhase("fly");
-  if (reducedMotion) {
-    return () => {
-      if (trainScope) {
-        trainScope.removeEventListener("pointerenter", onEnter);
-        trainScope.removeEventListener("pointerleave", onLeave);
-      }
-    };
-  }
-
-  let rafId = 0;
-  let elapsed = 0;
-  let lastTs = 0;
-
-  function tick(ts) {
-    if (document.hidden || hoverPaused) {
-      lastTs = 0;
-      rafId = requestAnimationFrame(tick);
-      return;
+  function renderFrame(u, snap = false) {
+    if (phaseFillEl) {
+      phaseFillEl.style.transform = `scaleX(${Math.max(0.02, Math.min(1, u)).toFixed(3)})`;
     }
-    if (lastTs) {
-      elapsed = (elapsed + Math.min(80, ts - lastTs)) % cycleMs;
-    }
-    lastTs = ts;
-    const u = elapsed / cycleMs;
 
     updateTrainModules(u);
     updateSheen(u);
@@ -2062,7 +2359,7 @@ export function startPacketFlight() {
       const p = u / 0.24;
       setPhase("prep");
       const sc = 0.65 + 0.42 * easeOutBack(p);
-      placeAt(0.025, Math.min(1, p / 0.25), { sx: sc, sy: sc, showTrail: false, snapLabel: p < 0.08 });
+      placeAt(0.025, Math.min(1, p / 0.25), { sx: sc, sy: sc, showTrail: false, snapLabel: snap || p < 0.08 });
       if (srcFlashEl) srcFlashEl.setAttribute("opacity", (Math.sin(p * Math.PI) * 0.85).toFixed(2));
       if (srcScanEl) {
         srcScanEl.setAttribute("y", (-14 + p * 23.5).toFixed(1));
@@ -2093,6 +2390,7 @@ export function startPacketFlight() {
           sy: 1 / Math.sqrt(stretch),
           showTrail: true,
           bobY: bob,
+          snapLabel: snap,
         });
         setRing(emitRingEl, Math.min(1, 0.45 + p * 1.6), 4, 24, 0.85);
         setRing(rippleEl, 0, 14, 22, 0.9);
@@ -2116,6 +2414,7 @@ export function startPacketFlight() {
           sx: squashX,
           sy: 1 / Math.sqrt(squashX),
           showTrail: false,
+          snapLabel: snap,
         });
         if (barrierEl) {
           const bxOff = b < 0.42 ? Math.sin(b * Math.PI * 14) * (1 - b / 0.42) * 3.2 : 0;
@@ -2132,7 +2431,7 @@ export function startPacketFlight() {
         updateWireBits(0, false);
         updateTransits(0, false);
         setCallout(srcCallEl, srcCallX, srcCallY, 1, 0);
-        setCallout(dstCallEl, dstCallX, dstCallY, Math.min(1, b * 1.08), isUpper ? 6 : -6);
+        setCallout(dstCallEl, dstCallX, dstCallY, Math.min(1, b * 1.08), isUpper ? 3.5 : -3.5);
       }
     } else if (u < 0.78) {
       // Beat 2: Cruise along link with launch stretch + comet trail + wire bits + transit relay glow
@@ -2150,6 +2449,7 @@ export function startPacketFlight() {
         sy: 1 / Math.sqrt(stretch),
         showTrail: true,
         bobY: bob,
+        snapLabel: snap,
       });
       setRing(emitRingEl, Math.min(1, 0.45 + p * 1.5), 4, 24, 0.85);
       setRing(rippleEl, 0, 5, 20, 0.85);
@@ -2165,7 +2465,7 @@ export function startPacketFlight() {
       if (srcFlashEl) srcFlashEl.setAttribute("opacity", "0");
       if (srcScanEl) srcScanEl.setAttribute("opacity", "0");
       const absorb = 1 - f * 0.35;
-      placeAt(0.965, Math.max(0, 1 - f * 1.35), { sx: absorb, sy: absorb, showTrail: false });
+      placeAt(0.965, Math.max(0, 1 - f * 1.35), { sx: absorb, sy: absorb, showTrail: false, snapLabel: snap });
       setRing(emitRingEl, 1, 4, 24, 0);
       setRing(rippleEl, f, 5, 22, 0.9);
       setRing(ripple2El, Math.max(0, (f - 0.18) / 0.82), 5, 33, 0.62);
@@ -2180,15 +2480,47 @@ export function startPacketFlight() {
       setCallout(dstCallEl, dstCallX, dstCallY, f, isUpper ? 7 : -7);
     }
 
+  }
+
+  // Crisp static pose for initial paint and prefers-reduced-motion
+  renderFrame(isFault ? 0.42 : 0.52, true);
+  if (reducedMotion) {
+    return () => {
+      if (copyTimer) clearTimeout(copyTimer);
+      if (trainScope) {
+        trainScope.removeEventListener("pointerenter", onEnter);
+        trainScope.removeEventListener("pointerleave", onLeave);
+      }
+      if (dockEl) dockEl.removeEventListener("click", onDockClick);
+    };
+  }
+
+  let rafId = 0;
+  let elapsed = 0;
+  let lastTs = 0;
+
+  function tick(ts) {
+    if (document.hidden || hoverPaused || pinnedPhase) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    if (lastTs) {
+      elapsed = (elapsed + Math.min(80, ts - lastTs)) % cycleMs;
+    }
+    lastTs = ts;
+    renderFrame(elapsed / cycleMs, false);
     rafId = requestAnimationFrame(tick);
   }
 
   rafId = requestAnimationFrame(tick);
   return () => {
     if (rafId) cancelAnimationFrame(rafId);
+    if (copyTimer) clearTimeout(copyTimer);
     if (trainScope) {
       trainScope.removeEventListener("pointerenter", onEnter);
       trainScope.removeEventListener("pointerleave", onLeave);
     }
+    if (dockEl) dockEl.removeEventListener("click", onDockClick);
   };
 }
