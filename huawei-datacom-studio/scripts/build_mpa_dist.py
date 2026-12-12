@@ -21,6 +21,7 @@ JS_ORDER = [
     "src/components/packetInspector.js",
     "src/components/theoryPanel.js",
     "src/components/shell.js",
+    "src/components/courseCenter.js",
     "src/components/hubViews.js",
     "src/app/controller.js",
 ]
@@ -30,6 +31,60 @@ EXPORT_DECL_RE = re.compile(
     re.MULTILINE,
 )
 CLOSING_SCRIPT_RE = re.compile(r"</script", re.IGNORECASE)
+COURSE_DATA_RE = re.compile(
+    r'<script\s+id="course-data"\s+type="application/json">(.*?)</script>',
+    re.DOTALL | re.IGNORECASE,
+)
+
+
+def extract_course_data(studio: Path) -> dict:
+    pub_courses = studio / "public" / "courses.html"
+    fallback_js = studio / "src" / "data" / "courses.js"
+    if pub_courses.is_file():
+        raw_html = pub_courses.read_text(encoding="utf-8")
+        m = COURSE_DATA_RE.search(raw_html)
+        if m:
+            parsed = json.loads(m.group(1))
+            if isinstance(parsed, dict) and isinstance(parsed.get("courses"), list):
+                return parsed
+    if fallback_js.is_file():
+        try:
+            return load_export_json(fallback_js, "COURSE_DATA")
+        except Exception:
+            pass
+    return {"courses": [], "faults": []}
+
+
+def build_course_backlinks(course_data: dict) -> dict:
+    backlinks: dict[str, list[dict]] = {}
+    for c in course_data.get("courses", []):
+        ref = {"id": c["id"], "title": c["title"], "level": c["level"]}
+        for t in c.get("topics", []):
+            route = t.get("route")
+            if not route:
+                continue
+            arr = backlinks.setdefault(route, [])
+            if not any(x["id"] == ref["id"] for x in arr):
+                arr.append(ref)
+    return backlinks
+
+
+def build_courses_redirect_html() -> str:
+    return (
+        '<!doctype html>\n'
+        '<html lang="zh-CN">\n'
+        '<head>\n'
+        '  <meta charset="utf-8">\n'
+        '  <meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        '  <title>正在跳转到课程中心 · 华为数通一站式学习中心</title>\n'
+        '  <script>location.replace("index.html" + (location.hash || "#catalog"));</script>\n'
+        '  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#070c17;color:#e6edf7;font:14px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}a{color:#38bdf8;text-decoration:none}a:hover{text-decoration:underline}</style>\n'
+        '</head>\n'
+        '<body>\n'
+        '  <p>课程中心已与首页知识总览合并，正在跳转… <a href="index.html#catalog">立即打开首页课程中心 →</a></p>\n'
+        '</body>\n'
+        '</html>\n'
+    )
 
 
 def escape_inline_script(code: str) -> str:
@@ -252,6 +307,16 @@ def main() -> None:
 
     manifest_raw = (studio / "src" / "data" / "manifest.js").read_text(encoding="utf-8")
     manifest = load_export_json(studio / "src" / "data" / "manifest.js", "MANIFEST")
+    course_data = extract_course_data(studio)
+    course_json = json.dumps(course_data, ensure_ascii=False, separators=(",", ":"))
+    backlinks_json = json.dumps(build_course_backlinks(course_data), ensure_ascii=False, separators=(",", ":"))
+    (studio / "src" / "data" / "courses.js").write_text(
+        f"export const COURSE_DATA = {course_json};\n", encoding="utf-8"
+    )
+    (studio / "src" / "data" / "courseBacklinks.js").write_text(
+        f"export const COURSE_BACKLINKS = {backlinks_json};\n", encoding="utf-8"
+    )
+    courses_redirect_html = build_courses_redirect_html()
     css_raw = (studio / "src" / "styles" / "main.css").read_text(encoding="utf-8")
     css_safe = re.sub(r"</style", r"<\\/style", css_raw, flags=re.IGNORECASE)
 
@@ -279,7 +344,7 @@ def main() -> None:
                 "title": (
                     f"{p['title']} · 华为数通交互式协议实验室"
                     if p["type"] != "home"
-                    else f"华为数通交互式协议实验室 · {page_count} 页面理论 × 动态流程图 × 报文演变"
+                    else f"华为数通一站式学习中心 · {len(course_data.get('courses', []))} 门主课 × {page_count} 页协议实验室"
                 ),
                 "data_rel": None if p["type"] == "home" else f"src/data/pages/{p['id']}.js",
                 "export_name": None if p["type"] == "home" else "PAGE_DATA",
@@ -314,8 +379,12 @@ def main() -> None:
         f'        {e["key"]}: resolve(__dirname, "{e["route"]}"),'
         for e in entries
     )
+    redirect_js_lit = json.dumps(courses_redirect_html, ensure_ascii=False)
     vite_cfg = """import { defineConfig } from "vite";
 import { resolve } from "node:path";
+import { writeFileSync } from "node:fs";
+
+const COURSES_REDIRECT_HTML = __REDIRECT_HTML__;
 
 function adjustFileFallbackForDist() {
   return {
@@ -326,6 +395,9 @@ function adjustFileFallbackForDist() {
       return html
         .replace('__HDS_OFFLINE_PREFIX__="../offline-pages/"', '__HDS_OFFLINE_PREFIX__="../../offline-pages/"')
         .replace('__HDS_OFFLINE_PREFIX__="./offline-pages/"', '__HDS_OFFLINE_PREFIX__="../offline-pages/"');
+    },
+    closeBundle() {
+      writeFileSync(resolve(__dirname, "dist/courses.html"), COURSES_REDIRECT_HTML, "utf-8");
     },
   };
 }
@@ -341,7 +413,7 @@ __INPUTS__
     },
   },
 });
-""".replace("__INPUTS__", rollup_lines)
+""".replace("__INPUTS__", rollup_lines).replace("__REDIRECT_HTML__", redirect_js_lit)
     (studio / "vite.config.js").write_text(vite_cfg, encoding="utf-8")
 
     topics_by_route: dict[str, dict] = {}
@@ -361,6 +433,10 @@ __INPUTS__
         ]
         page_arg = "null"
         topic_arg = "null"
+        course_arg = "COURSE_DATA" if e["type"] == "home" else "null"
+        imports.insert(1, f'import {{ COURSE_BACKLINKS }} from "{base_path}src/data/courseBacklinks.js";')
+        if e["type"] == "home":
+            imports.insert(1, f'import {{ COURSE_DATA }} from "{base_path}src/data/courses.js";')
         if data_rel:
             imports.insert(1, f'import {{ {exp_name} }} from "{base_path}{data_rel}";')
             if e["type"] == "topic":
@@ -379,6 +455,8 @@ __INPUTS__
             "      manifest: MANIFEST,\n"
             f"      page: {page_arg},\n"
             f"      topic: {topic_arg},\n"
+            f"      courseData: {course_arg},\n"
+            "      courseBacklinks: COURSE_BACKLINKS,\n"
             "    });\n  </script>\n  "
             + build_fallback_script(f"{base_path}offline-pages/", route)
         )
@@ -405,9 +483,14 @@ __INPUTS__
                 else:
                     pages_by_route[route] = parsed
 
+        course_inline = f"const COURSE_DATA = {course_json};\n" if e["type"] == "home" else ""
+        backlinks_inline = f"const COURSE_BACKLINKS = {backlinks_json};"
         offline_iife = (
             "(function () {\n'use strict';\n"
             + manifest_js
+            + "\n"
+            + course_inline
+            + backlinks_inline
             + "\n"
             + data_inline
             + "\n"
@@ -420,6 +503,8 @@ __INPUTS__
             "  manifest: MANIFEST,\n"
             f"  page: {page_arg},\n"
             f"  topic: {topic_arg},\n"
+            f"  courseData: {course_arg},\n"
+            "  courseBacklinks: COURSE_BACKLINKS,\n"
             "});\n})();"
         )
         off_html = render_shell_html(
@@ -437,7 +522,7 @@ __INPUTS__
 
     (offline_tmp / "_probe.js").write_text("window.__HDS_OFFLINE_OK__ = true;\n", encoding="utf-8")
 
-    shutil.copy2(studio / "public" / "courses.html", offline_tmp / "courses.html")
+    (offline_tmp / "courses.html").write_text(courses_redirect_html, encoding="utf-8")
     pub_posters = studio / "public" / "posters"
     if pub_posters.exists():
         off_posters = offline_tmp / "posters"
@@ -450,17 +535,22 @@ __INPUTS__
     offline_tmp.rename(offline)
 
     print(f"Vite MPA HTML entries : {len(entries)}")
+    print(f"Course Center data    : {len(course_data.get('courses', []))} courses, {len(course_data.get('faults', []))} faults")
     print(f"Offline HTML pages    : {len(offline_sizes)} (min {min(offline_sizes):,} B, max {max(offline_sizes):,} B)")
 
     if args.single_file:
         out_html = Path(args.single_file).resolve()
         topics_json = json.dumps(topics_by_route, ensure_ascii=False, separators=(",", ":"))
         pages_json = json.dumps(pages_by_route, ensure_ascii=False, separators=(",", ":"))
-        default_route = "hcia/vlan-and-vlanif.html" if "hcia/vlan-and-vlanif.html" in topics_by_route else "index.html"
+        default_route = "index.html"
         single_iife = (
             "(function () {\n'use strict';\n"
             + manifest_js
-            + "\nconst TOPICS_BY_ROUTE = "
+            + "\nconst COURSE_DATA = "
+            + course_json
+            + ";\nconst COURSE_BACKLINKS = "
+            + backlinks_json
+            + ";\nconst TOPICS_BY_ROUTE = "
             + topics_json
             + ";\nconst PAGES_BY_ROUTE = "
             + pages_json
@@ -472,12 +562,14 @@ __INPUTS__
             f'  defaultRoute: "{default_route}",\n'
             "  defaultStep: 1,\n"
             "  manifest: MANIFEST,\n"
+            "  courseData: COURSE_DATA,\n"
+            "  courseBacklinks: COURSE_BACKLINKS,\n"
             "  topicsByRoute: TOPICS_BY_ROUTE,\n"
             "  pagesByRoute: PAGES_BY_ROUTE,\n"
             "});\n})();"
         )
         single_html = render_shell_html(
-            f"华为数通交互式协议实验室 · {page_count} 页面理论 × 动态流程图 × 报文演变",
+            f"华为数通一站式学习中心 · {len(course_data.get('courses', []))} 门主课 × {page_count} 页协议实验室",
             f"<style>\n{css_safe}\n  </style>",
             f"<script>\n{escape_inline_script(single_iife)}\n  </script>",
             topic_count,

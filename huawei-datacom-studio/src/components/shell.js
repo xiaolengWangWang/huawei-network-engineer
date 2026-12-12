@@ -54,23 +54,44 @@ export function renderSidebarNav(ctx, state) {
     return q.split(/\s+/).every((tok) => ph.includes(tok));
   });
 
-  const hubHtml = matchedPages.length
+  const extraCourseLinks = [
+    { hash: "catalog", icon: "▤", label: "课程目录 (12)", hay: "课程中心 课程目录 12门 courses netlab 短课 catalog" },
+    { hash: "labs", icon: "⊞", label: "协议实验室", hay: "协议实验室 实验室 26页 labs 动态报文" },
+    { hash: "faults", icon: "⚑", label: "统一排障", hay: "统一排障 按现象排障 faults 证据 故障" },
+    { hash: "mine", icon: "★", label: "我的学习", hay: "我的学习 进度 成绩 错题 mine" },
+  ].filter((item) => !q || q.split(/\s+/).every((tok) => item.hay.includes(tok)));
+  const hubCount = matchedPages.length + extraCourseLinks.length;
+  const activeCcView = state.currentRoute === "index.html" ? state.courseViewName || "" : "";
+  const hubHtml = hubCount
     ? `
       <div class="hub-section">
         <div class="nav-group-head">
-          <span>功能与路线页</span>
-          <span>${matchedPages.length}</span>
+          <span>学习入口与专页</span>
+          <span>${hubCount}</span>
         </div>
         <div class="hub-links">
           ${matchedPages
             .map((p) => {
-              const isAct = state.currentRoute === p.route;
+              const isAct = state.currentRoute === p.route && !(p.type === "home" && activeCcView);
               const href = makeRouteHref(ctx, p.route);
               const icon = HUB_ICONS[p.type] || "·";
+              const label = p.type === "home" ? "融合总览" : p.short;
               return `
                 <a class="hub-link ${isAct ? "active" : ""}" href="${escHtml(href)}" data-route-link="${escHtml(p.route)}">
                   <span class="hub-ico" aria-hidden="true">${icon}</span>
-                  <span class="hub-lbl">${escHtml(p.short)}</span>
+                  <span class="hub-lbl">${escHtml(label)}</span>
+                </a>
+              `;
+            })
+            .join("")}
+          ${extraCourseLinks
+            .map((item) => {
+              const isAct = activeCcView === item.hash || (item.hash === "catalog" && activeCcView === "study");
+              const href = ctx.mode === "mpa" ? `${ctx.basePath}index.html#${item.hash}` : `#${item.hash}`;
+              return `
+                <a class="hub-link ${isAct ? "active" : ""}" href="${escHtml(href)}" data-course-hash="${escHtml(item.hash)}">
+                  <span class="hub-ico" aria-hidden="true">${item.icon}</span>
+                  <span class="hub-lbl">${escHtml(item.label)}</span>
                 </a>
               `;
             })
@@ -143,11 +164,58 @@ export function buildPaletteEntries(ctx, query) {
     entries.push({
       kind: "page",
       badge: "页面",
-      title: p.title,
+      title: p.type === "home" ? "首页 · 课程与实验室融合总览" : p.title,
       sub: p.route,
       route: p.route,
       query: "",
-      hay: `${p.short} ${p.title} ${p.route} ${p.sourceDoc}`.toLowerCase(),
+      hay: `${p.short} ${p.title} ${p.route} ${p.sourceDoc} 融合总览`.toLowerCase(),
+    });
+  }
+
+  entries.push(
+    {
+      kind: "page",
+      badge: "课程",
+      title: "课程目录 · 12 门场景主课",
+      sub: "index.html#catalog",
+      route: "index.html",
+      query: "",
+      courseHash: "catalog",
+      hay: "课程中心 课程目录 courses netlab 12门 短课 实验考核 catalog".toLowerCase(),
+    },
+    {
+      kind: "page",
+      badge: "排障",
+      title: "统一排障中心 · 现象引导 + VRP 矩阵",
+      sub: "index.html#faults",
+      route: "index.html",
+      query: "",
+      courseHash: "faults",
+      hay: "统一排障 按现象排障 faults 证据 排错".toLowerCase(),
+    },
+    {
+      kind: "page",
+      badge: "进度",
+      title: "我的学习 · 课程与实验室记录",
+      sub: "index.html#mine",
+      route: "index.html",
+      query: "",
+      courseHash: "mine",
+      hay: "我的学习 进度 成绩 错题复盘 mine".toLowerCase(),
+    }
+  );
+
+  const ccList = Array.isArray(ctx?.courseData?.courses) ? ctx.courseData.courses : [];
+  for (const c of ccList) {
+    entries.push({
+      kind: "topic",
+      badge: `${c.level} 主课`,
+      title: c.title,
+      sub: `index.html#${c.id}/1 · ${(c.chapters || []).length} 章 · 1 实验`,
+      route: "index.html",
+      query: "",
+      courseHash: `${c.id}/1`,
+      hay: `课程 主课 ${c.level} ${c.id} ${c.title} ${c.goal} ${(c.tags || []).join(" ")} ${(c.symptoms || []).join(" ")}`.toLowerCase(),
     });
   }
 
@@ -195,10 +263,15 @@ export function renderPaletteModal(ctx, state) {
     const rowsHtml = items.length
       ? items
           .map((it, idx) => {
-            const href = makeRouteHref(ctx, it.route, it.query);
+            const href = it.courseHash
+              ? (ctx.mode === "mpa" ? `${ctx.basePath}index.html#${it.courseHash}` : `#${it.courseHash}`)
+              : makeRouteHref(ctx, it.route, it.query);
+            const extraAttr = it.courseHash
+              ? `data-course-hash="${escHtml(it.courseHash)}"`
+              : `data-route-link="${escHtml(it.route)}" data-route-query="${escHtml(it.query)}"`;
             return `
               <a class="pal-item ${idx === activeIdx ? "active" : ""}" href="${escHtml(href)}"
-                data-route-link="${escHtml(it.route)}" data-route-query="${escHtml(it.query)}" data-pal-idx="${idx}">
+                ${extraAttr} data-pal-idx="${idx}">
                 <span class="pal-badge pal-${it.kind}">${escHtml(it.badge)}</span>
                 <span class="pal-copy">
                   <span class="pal-title">${escHtml(it.title)}</span>
@@ -302,7 +375,7 @@ export function renderPaletteModal(ctx, state) {
           ? "当前页面未通过内置本地服务打开，无法直接从浏览器触发 Git 拉取。"
           : "点击「立即拉取更新」将执行 scripts/sync-and-build.sh 检查 GitHub 最新提交并按需重建页面。";
     const metaParts = [`当前页面：${currentVer}`];
-    if (sync.lastCommit) metaParts.push(`最近同步：${sync.lastCommit.replace(/:([0-9a-f]{7})[0-9a-f]+$/, "@$1")}`);
+    if (sync.lastCommit) metaParts.push(`最近同步：${sync.lastCommit.replace(/:courses=[0-9a-f]+$/, "").replace(/:([0-9a-f]{7})[0-9a-f]+$/, "@$1")}`);
     if (sync.finishedAt && !isRunning) metaParts.push(`完成于 ${sync.finishedAt}`);
 
     host.innerHTML = `
