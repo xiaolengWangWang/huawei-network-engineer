@@ -1,18 +1,31 @@
 {
-  "schema_version": "3.1.0",
+  "schema_version": "3.2.0",
   "repository": "xiaolengWangWang/huawei-network-engineer",
   "stats": {
-    "total_indexed_docs": 13,
-    "published_topics": 6,
-    "interactive_packet_posters": 6,
+    "total_indexed_docs": 26,
+    "published_topics": 19,
+    "interactive_packet_posters": 19,
     "archived_legacy_stubs": 0
   },
   "posters": [
+    "acl-nat",
     "bgp",
+    "cutover-tshoot",
     "dhcp",
+    "ipv6-ndp",
+    "isis",
     "mpls",
+    "multicast-pim",
+    "netconf-telemetry",
     "ospf",
+    "qos-diffserv",
+    "route-control",
+    "routing-basics",
+    "srv6",
+    "stp-lacp",
+    "tcpip-arp",
     "vlan",
+    "vrrp-bfd",
     "vxlan"
   ],
   "docs": [
@@ -33,7 +46,41 @@
       "legacy_sources": [],
       "path": "docs/_templates/doc-schema.md",
       "route": "/_templates/doc-schema",
-      "bytes": 4265
+      "bytes": 4323
+    },
+    {
+      "id": "hcia-access-security-and-services",
+      "title": "ACL 包过滤、NAT 地址转换与 SSH / AAA 基础运维深度解析",
+      "track": "hcia",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 3022",
+        "RFC 4251",
+        "RFC 2865"
+      ],
+      "tags": [
+        "hcia",
+        "acl",
+        "nat",
+        "easy-ip",
+        "ssh",
+        "aaa",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "acl-nat",
+      "legacy_sources": [
+        "HCIA/lessons/acl-*.md",
+        "HCIA/lessons/nat-*.md",
+        "HCIA/lessons/aaa-*.md",
+        "HCIA/lessons/ssh-*.md",
+        "HCIA/lessons/snmp-*.md",
+        "HCIA/lessons/ntp-*.md"
+      ],
+      "path": "docs/hcia/access-security-and-services.md",
+      "route": "/hcia/access-security-and-services",
+      "bytes": 16614
     },
     {
       "id": "hcia-dhcp-dora-relay",
@@ -80,7 +127,142 @@
       "legacy_sources": [],
       "path": "docs/hcia/index.md",
       "route": "/hcia/",
-      "bytes": 1912
+      "bytes": 2746
+    },
+    {
+      "id": "hcia-ipv6-wlan-wan",
+      "title": "IPv6 NDP / SLAAC 无状态配置与 WLAN CAPWAP 隧道深度解析",
+      "track": "hcia",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 8200",
+        "RFC 4861",
+        "RFC 4862",
+        "RFC 5415"
+      ],
+      "tags": [
+        "hcia",
+        "ipv6",
+        "ndp",
+        "slaac",
+        "wlan",
+        "capwap",
+        "pppoe",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "ipv6-ndp",
+      "legacy_sources": [
+        "HCIA/lessons/ipv6-*.md",
+        "HCIA/lessons/nd-*.md",
+        "HCIA/lessons/slaac-*.md",
+        "HCIA/lessons/wlan-*.md",
+        "HCIA/lessons/capwap-*.md",
+        "HCIA/lessons/ppp-*.md"
+      ],
+      "path": "docs/hcia/ipv6-wlan-wan.md",
+      "route": "/hcia/ipv6-wlan-wan",
+      "bytes": 15854
+    },
+    {
+      "id": "hcia-routing-basics",
+      "title": "IPv4 静态路由、最长前缀匹配与单区域 OSPF 入门深度解析",
+      "track": "hcia",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 1812",
+        "RFC 4632",
+        "RFC 2328"
+      ],
+      "tags": [
+        "hcia",
+        "static-route",
+        "routing",
+        "lpm",
+        "ospf",
+        "vrp",
+        "packet-flow"
+      ],
+      "poster": "routing-basics",
+      "legacy_sources": [
+        "HCIA/lessons/static-route-*.md",
+        "HCIA/lessons/routing-*.md",
+        "HCIA/lessons/ospf-*.md",
+        "HCIA/lessons/default-route-*.md"
+      ],
+      "path": "docs/hcia/routing-basics.md",
+      "route": "/hcia/routing-basics",
+      "bytes": 14021
+    },
+    {
+      "id": "hcia-stp-and-link-aggregation",
+      "title": "STP / RSTP 破环机制与 Eth-Trunk LACP 链路聚合深度解析",
+      "track": "hcia",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "IEEE 802.1D",
+        "IEEE 802.1w",
+        "IEEE 802.1AX"
+      ],
+      "tags": [
+        "hcia",
+        "stp",
+        "rstp",
+        "eth-trunk",
+        "lacp",
+        "bpdu",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "stp-lacp",
+      "legacy_sources": [
+        "HCIA/lessons/stp.md",
+        "HCIA/lessons/stp-*.md",
+        "HCIA/lessons/rstp-*.md",
+        "HCIA/lessons/mstp-*.md",
+        "HCIA/lessons/eth-trunk-*.md",
+        "HCIA/lessons/lacp-*.md"
+      ],
+      "path": "docs/hcia/stp-and-link-aggregation.md",
+      "route": "/hcia/stp-and-link-aggregation",
+      "bytes": 14992
+    },
+    {
+      "id": "hcia-tcpip-fundamentals",
+      "title": "TCP/IP 基础转发、ARP 解析与 TCP 三次握手深度解析",
+      "track": "hcia",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 826",
+        "RFC 791",
+        "RFC 9293"
+      ],
+      "tags": [
+        "hcia",
+        "tcp",
+        "udp",
+        "arp",
+        "ipv4",
+        "icmp",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "tcpip-arp",
+      "legacy_sources": [
+        "HCIA/lessons/arp-*.md",
+        "HCIA/lessons/icmp-*.md",
+        "HCIA/lessons/ipv4-*.md",
+        "HCIA/lessons/subnet-*.md",
+        "HCIA/lessons/tcp-*.md",
+        "HCIA/lessons/udp-*.md"
+      ],
+      "path": "docs/hcia/tcpip-fundamentals.md",
+      "route": "/hcia/tcpip-fundamentals",
+      "bytes": 14131
     },
     {
       "id": "hcia-vlan-and-vlanif",
@@ -112,6 +294,41 @@
       "bytes": 16873
     },
     {
+      "id": "hcie-automation-and-nextgen",
+      "title": "OSPFv3、NETCONF / YANG 与 gRPC Telemetry 自动化运维深度解析",
+      "track": "hcie",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 5340",
+        "RFC 6241",
+        "RFC 7950",
+        "RFC 8639"
+      ],
+      "tags": [
+        "hcie",
+        "ospfv3",
+        "netconf",
+        "yang",
+        "telemetry",
+        "grpc",
+        "sd-wan",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "netconf-telemetry",
+      "legacy_sources": [
+        "HCIE/02-专项配置模板.md",
+        "HCIE/lessons/telemetry-*.md",
+        "HCIE/lessons/netconf-*.md",
+        "HCIE/lessons/yang-*.md",
+        "HCIE/lessons/sd-wan-*.md"
+      ],
+      "path": "docs/hcie/automation-and-nextgen.md",
+      "route": "/hcie/automation-and-nextgen",
+      "bytes": 13962
+    },
+    {
       "id": "hcie-index",
       "title": "HCIE 专题总览",
       "track": "hcie",
@@ -126,7 +343,7 @@
       "legacy_sources": [],
       "path": "docs/hcie/index.md",
       "route": "/hcie/",
-      "bytes": 1748
+      "bytes": 2220
     },
     {
       "id": "hcie-mpls-bgp-vpn-labels",
@@ -157,6 +374,71 @@
       "path": "docs/hcie/mpls-bgp-vpn-labels.md",
       "route": "/hcie/mpls-bgp-vpn-labels",
       "bytes": 14191
+    },
+    {
+      "id": "hcie-sr-and-srv6",
+      "title": "SR-MPLS 与 SRv6 SRH 源路由封装及 EVPN L3VPN 深度解析",
+      "track": "hcie",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 8402",
+        "RFC 8754",
+        "RFC 8986"
+      ],
+      "tags": [
+        "hcie",
+        "srv6",
+        "sr-mpls",
+        "srh",
+        "sid",
+        "evpn",
+        "ti-lfa",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "srv6",
+      "legacy_sources": [
+        "HCIE/01-高级协议与网络架构.md",
+        "HCIE/lessons/srv6-*.md",
+        "HCIE/lessons/sr-mpls-*.md"
+      ],
+      "path": "docs/hcie/sr-and-srv6.md",
+      "route": "/hcie/sr-and-srv6",
+      "bytes": 14999
+    },
+    {
+      "id": "hcie-troubleshooting-and-cutover",
+      "title": "复杂网络分层排错方法论与割接工程回退闭环深度解析",
+      "track": "hcie",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 4443",
+        "RFC 1191",
+        "RFC 5880"
+      ],
+      "tags": [
+        "hcie",
+        "troubleshooting",
+        "cutover",
+        "pmtud",
+        "mtu",
+        "mss",
+        "rollback",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "cutover-tshoot",
+      "legacy_sources": [
+        "HCIE/03-故障排错与割接.md",
+        "HCIE/lessons/cutover-*.md",
+        "HCIE/lessons/tshoot-*.md",
+        "HCIE/lessons/blackhole-*.md"
+      ],
+      "path": "docs/hcie/troubleshooting-and-cutover.md",
+      "route": "/hcie/troubleshooting-and-cutover",
+      "bytes": 12936
     },
     {
       "id": "hcie-vxlan-evpn-fabric",
@@ -218,6 +500,38 @@
       "bytes": 16691
     },
     {
+      "id": "hcip-campus-high-availability",
+      "title": "VRRP 网关冗余、BFD 快速检测与 iStack / M-LAG 高可用深度解析",
+      "track": "hcip",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 3768",
+        "RFC 5880"
+      ],
+      "tags": [
+        "hcip",
+        "vrrp",
+        "bfd",
+        "istack",
+        "m-lag",
+        "ha",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "vrrp-bfd",
+      "legacy_sources": [
+        "HCIP/02-园区高可用与QoS.md",
+        "HCIP/lessons/vrrp-*.md",
+        "HCIP/lessons/bfd-*.md",
+        "HCIP/lessons/stack-*.md",
+        "HCIP/lessons/m-lag-*.md"
+      ],
+      "path": "docs/hcip/campus-high-availability.md",
+      "route": "/hcip/campus-high-availability",
+      "bytes": 16734
+    },
+    {
       "id": "hcip-index",
       "title": "HCIP 专题总览",
       "track": "hcip",
@@ -232,7 +546,71 @@
       "legacy_sources": [],
       "path": "docs/hcip/index.md",
       "route": "/hcip/",
-      "bytes": 2056
+      "bytes": 2835
+    },
+    {
+      "id": "hcip-isis-routing",
+      "title": "IS-IS 协议架构、NSAP / NET 编址与 LSP 泛洪同步深度解析",
+      "track": "hcip",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "ISO/IEC 10589",
+        "RFC 1195",
+        "RFC 5305"
+      ],
+      "tags": [
+        "hcip",
+        "isis",
+        "net",
+        "lsp",
+        "csnp",
+        "dis",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "isis",
+      "legacy_sources": [
+        "HCIP/01-核心路由协议与策略.md",
+        "HCIP/lessons/isis-*.md",
+        "HCIP/lessons/is-is-*.md"
+      ],
+      "path": "docs/hcip/isis-routing.md",
+      "route": "/hcip/isis-routing",
+      "bytes": 16447
+    },
+    {
+      "id": "hcip-multicast",
+      "title": "IP 组播 IGMP、RPF 逆向路径校验与 PIM-SM RPT/SPT 切换深度解析",
+      "track": "hcip",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 3376",
+        "RFC 7761",
+        "RFC 4541"
+      ],
+      "tags": [
+        "hcip",
+        "multicast",
+        "igmp",
+        "pim-sm",
+        "rpf",
+        "rp",
+        "igmp-snooping",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "multicast-pim",
+      "legacy_sources": [
+        "HCIP/01-核心路由协议与策略.md",
+        "HCIP/lessons/igmp-*.md",
+        "HCIP/lessons/pim-*.md",
+        "HCIP/lessons/multicast-*.md"
+      ],
+      "path": "docs/hcip/multicast.md",
+      "route": "/hcip/multicast",
+      "bytes": 14310
     },
     {
       "id": "hcip-ospfv2-adjacency-lsdb",
@@ -262,6 +640,72 @@
       "bytes": 11932
     },
     {
+      "id": "hcip-qos-engineering",
+      "title": "QoS DiffServ 模型、DSCP 标记与监管整形队列调度深度解析",
+      "track": "hcip",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 2474",
+        "RFC 2475",
+        "RFC 2697",
+        "RFC 3246"
+      ],
+      "tags": [
+        "hcip",
+        "qos",
+        "diffserv",
+        "dscp",
+        "car",
+        "wred",
+        "pq-wfq",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "qos-diffserv",
+      "legacy_sources": [
+        "HCIP/02-园区高可用与QoS.md",
+        "HCIP/lessons/qos-*.md",
+        "HCIP/lessons/car-*.md",
+        "HCIP/lessons/wred-*.md"
+      ],
+      "path": "docs/hcip/qos-engineering.md",
+      "route": "/hcip/qos-engineering",
+      "bytes": 16248
+    },
+    {
+      "id": "hcip-route-control",
+      "title": "路由策略 Route-Policy、前缀列表与双点双向引入防环深度解析",
+      "track": "hcip",
+      "type": "topic",
+      "status": "stable",
+      "rfc": [
+        "RFC 2328",
+        "RFC 1195"
+      ],
+      "tags": [
+        "hcip",
+        "route-policy",
+        "ip-prefix",
+        "redistribution",
+        "tag",
+        "pbr",
+        "packet-flow",
+        "vrp"
+      ],
+      "poster": "route-control",
+      "legacy_sources": [
+        "HCIP/01-核心路由协议与策略.md",
+        "HCIP/lessons/route-policy-*.md",
+        "HCIP/lessons/ip-prefix-*.md",
+        "HCIP/lessons/filter-*.md",
+        "HCIP/lessons/pbr-*.md"
+      ],
+      "path": "docs/hcip/route-control.md",
+      "route": "/hcip/route-control",
+      "bytes": 17418
+    },
+    {
       "id": "home",
       "title": "首页",
       "track": "meta",
@@ -273,7 +717,7 @@
       "legacy_sources": [],
       "path": "docs/index.md",
       "route": "/",
-      "bytes": 1635
+      "bytes": 1889
     },
     {
       "id": "posters-gallery",
@@ -291,7 +735,7 @@
       "legacy_sources": [],
       "path": "docs/posters/index.md",
       "route": "/posters/",
-      "bytes": 1765
+      "bytes": 4377
     },
     {
       "id": "runbooks-index",
@@ -309,7 +753,7 @@
       "legacy_sources": [],
       "path": "docs/runbooks/index.md",
       "route": "/runbooks/",
-      "bytes": 2849
+      "bytes": 8525
     }
   ]
 }
