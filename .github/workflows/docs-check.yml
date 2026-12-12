@@ -8,6 +8,13 @@ on:
       - "README.md"
       - "catalog.json"
       - "curriculum/**"
+      - "HCIA/**"
+      - "HCIP/**"
+      - "HCIE/**"
+      - "guides/**"
+      - "references/**"
+      - "huawei-datacom-studio/src/data/manifest.js"
+      - "huawei-datacom-studio/public/courses.html"
       - "labs/**"
       - "runbooks/**"
       - "reference/**"
@@ -20,6 +27,13 @@ on:
       - "README.md"
       - "catalog.json"
       - "curriculum/**"
+      - "HCIA/**"
+      - "HCIP/**"
+      - "HCIE/**"
+      - "guides/**"
+      - "references/**"
+      - "huawei-datacom-studio/src/data/manifest.js"
+      - "huawei-datacom-studio/public/courses.html"
       - "labs/**"
       - "runbooks/**"
       - "reference/**"
@@ -53,6 +67,9 @@ jobs:
 
       - name: Check generated indexes and catalog
         run: python scripts/build_indexes.py --check
+
+      - name: Check course links, assessment mappings and offline course center
+        run: python scripts/build_courses.py --check
 
       - name: Validate metadata, links, diagrams and VRP commands
         run: python scripts/validate_repo.py

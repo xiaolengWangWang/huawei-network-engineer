@@ -160,8 +160,16 @@ def build_outputs() -> dict[Path, str]:
         if not group:
             continue
         root_lines.extend([f"### {labels[doc_type]}", ""])
-        root_lines.extend(render_table(readme_path, group, doc_type in ("concept", "lab")))
-        root_lines.append("")
+        if doc_type == "concept":
+            for level in LEVELS:
+                courses = [item for item in group if item["level"] == level]
+                if courses:
+                    root_lines.extend([f"#### {level.upper()}", ""])
+                    root_lines.extend(render_table(readme_path, courses, True))
+                    root_lines.append("")
+        else:
+            root_lines.extend(render_table(readme_path, group, doc_type == "lab"))
+            root_lines.append("")
     if not root_lines:
         root_lines = [
             "_当前处于迁移准备阶段，尚无原子文档迁入。现有 HCIA、HCIP、HCIE 学习入口保持不变。_"

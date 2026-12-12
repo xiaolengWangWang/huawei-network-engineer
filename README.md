@@ -2,6 +2,14 @@
 
 华为数通网络工程师知识库与技能包，覆盖 VRP 配置、网络故障排查、园区网设计、HCIA/HCIP/HCIE 学习实验和现网割接。
 
+## 跟一份报表学数通
+
+从总部电脑发出第一个包，到异地机房收齐文件。课程中心把短课、协议实验、情境题和复验记录放在同一条学习路径上。
+
+- [打开课程与知识点地图](guides/course-map.md) · [课程设计与大纲对照](guides/course-design.md)
+- [下载课程中心 HTML](huawei-datacom-studio/public/courses.html) 后用浏览器打开。完整实验室可在本地站点的 `/courses.html` 进入。
+- 从一件故障开始，依次看[跨 VLAN 的回包](curriculum/hcia/office-vlan.md)、[分支回程路由](curriculum/hcip/branch-routing.md)和[异地机房的包长边界](curriculum/hcie/dc-fabric.md)。
+
 ## 从零学习
 
 [华为数通图解课 · 全套课程地图](guides/datacom-roadmap.md)
@@ -58,8 +66,35 @@
 4. 生产变更必须提供影响评估、验证标准和回退方案。
 5. 官方考试范围与设备命令以华为当前官方文档为准。
 
-## 原子知识库（自动生成）
+## 分级课程目录
 
 <!-- AUTO-INDEX:START -->
-_当前处于迁移准备阶段，尚无原子文档迁入。现有 HCIA、HCIP、HCIE 学习入口保持不变。_
+### 学习课程
+
+#### HCIA
+
+| 顺序 | 标题 | 协议 / 技术 |
+| ---: | --- | --- |
+| 1 | [追踪报表的第一个包](curriculum/hcia/packet-path.md) | ethernet, vrp, ipv4, arp, tcp, udp, mtu |
+| 2 | [跨楼层的报表为何传不回](curriculum/hcia/office-vlan.md) | vlan, trunk, vlanif, arp, stp, lacp |
+| 3 | [从连上无线到打开报表](curriculum/hcia/client-access.md) | dhcp, dns, dhcp-snooping, wlan, pppoe, ipv6, acl, nat, aaa |
+
+#### HCIP
+
+| 顺序 | 标题 | 协议 / 技术 |
+| ---: | --- | --- |
+| 1 | [OSPF 已经 Full，分支为何不通](curriculum/hcip/branch-routing.md) | static, ospf, isis |
+| 2 | [双出口的流量听谁指挥](curriculum/hcip/path-policy.md) | bgp, ospf, route-policy, pbr |
+| 3 | [园区切换后为何仍会掉线](curriculum/hcip/campus-ha.md) | mstp, vrrp, bfd, bgp, wlan, radius |
+| 4 | [直播黑屏和卡顿从哪查](curriculum/hcip/live-video.md) | igmp, igmp-snooping, pim-sm, rpf, qos |
+
+#### HCIE
+
+| 顺序 | 标题 | 协议 / 技术 |
+| ---: | --- | --- |
+| 1 | [追踪一条跨站点的租户路由](curriculum/hcie/tenant-wan.md) | mpls, ldp, mp-bgp, l3vpn, srv6 |
+| 2 | [报表迁到异地后为何传不完](curriculum/hcie/dc-fabric.md) | vxlan, evpn, bgp, ipv4, mtu |
+| 3 | [找出间歇性超时的第一处断点](curriculum/hcie/fault-evidence.md) | tcp, ecmp, oam, twamp |
+| 4 | [从巡检数据中识别真实异常](curriculum/hcie/network-ops.md) | snmp, ntp, syslog, netconf, yang, telemetry |
+| 5 | [交付一次可回退的出口迁移](curriculum/hcie/safe-cutover.md) | bgp, nat, qos |
 <!-- AUTO-INDEX:END -->

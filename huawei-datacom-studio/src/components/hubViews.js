@@ -113,7 +113,7 @@ export function renderHomeView(ctx, state) {
       </div>
       <h1>华为数通交互式协议实验室</h1>
       <p>初学者可以从 HCIA 的 TCP/IP 与 ARP 开始，逐跳观察报文，点击字段查看对应的十六进制字节。熟悉基础后，在 HCIP 练习 OSPF 路由分析，或进入 HCIE 学习 VXLAN。排障时，先预测故障位置，再对照 VRP 配置验证判断。</p>
-      <p><a class="section-more-link" href="https://github.com/xiaolengWangWang/huawei-network-engineer" target="_blank" rel="noopener noreferrer">查看上游文档仓库（GitHub）</a></p>
+      <p>${ctx.mode === "mpa" ? `<a class="section-more-link" href="${escHtml(ctx.basePath)}courses.html">进入课程中心 · 分章学习与实验考核 →</a>　` : ""}<a class="section-more-link" href="https://github.com/xiaolengWangWang/huawei-network-engineer" target="_blank" rel="noopener noreferrer">查看上游文档仓库（GitHub）</a></p>
       <div class="kpi-row">
         <div class="kpi-box">
           <div class="kpi-val" style="color:var(--hcia)">${m.pageCount}</div>

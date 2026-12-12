@@ -1,0 +1,127 @@
+# 教学顺序与已有资料的关系。每组短课对应课程中同序的一个章节。
+# A、P、E 对应各等级 lessons/，跨目录来源使用完整路径。
+packet-path:
+  goal: 画出从电脑到网关的第一帧，算出一个 IP 包的长度。
+  lessons:
+    - [A/network-devices, A/lan-wan, A/link-status, A/vrp-views, A/vrp-access, A/vrp-save]
+    - [A/ipv4-subnet, A/vlsm, A/ipv4-address-scope, A/mac-learning, A/arp]
+    - [A/encapsulation, A/tcp-handshake, A/tcp-retransmission, A/udp-ports, A/mtu]
+  topics: [tcpip-arp]
+  review: [S01, S02, S03, S06, T01, N01, N02]
+  practice:
+    - HCIA/labs/03-基础接入与VRP命令.md
+    - HCIA/labs/02-分阶段基础实验手册.md
+office-vlan:
+  goal: 跟踪跨楼层请求和应答，验证备用链路能否接管。
+  lessons:
+    - [A/vlan, A/trunk, A/hybrid-port]
+    - [A/vlanif]
+    - [A/stp, A/rstp, A/lacp, P/eth-trunk-member-errors]
+  topics: [vlan, stp-lacp]
+  review: [S04, S05, S07, S08, M02, M10, T03, T07, T08]
+  practice:
+    - HCIA/labs/04-VLAN与Trunk.md
+    - HCIA/labs/05-VLANIF与静态路由.md
+    - HCIA/labs/08-STP与Eth-Trunk.md
+client-access:
+  goal: 从一份地址租约追到出口会话，定位用户卡在哪一步。
+  lessons:
+    - [A/dhcp, A/dhcp-relay, A/dns, A/dhcp-snooping, P/dhcp-snooping, P/service-path-vs-name-resolution]
+    - [A/pppoe, A/wlan-association, A/capwap, A/ipv6-addresses, A/ipv6-nd, A/ipv6-slaac, A/dhcpv6]
+    - [A/acl, A/nat, A/aaa, P/ipv6-acl]
+  topics: [dhcp, ipv6-ndp, acl-nat]
+  review: [S15, S16, S17, S18, S19, S20, M03, M04, M06, M07, T04, T05, T06]
+  practice:
+    - HCIA/labs/07-DHCP-ACL-NAT.md
+    - HCIA/labs/09-IPv6与WLAN验证.md
+    - HCIA/labs/10-DHCP-Snooping.md
+    - HCIA/labs/01-企业网综合实操实验.md
+branch-routing:
+  goal: 对照邻接、路由与转发表，找出缺失的回程前缀。
+  lessons:
+    - [A/connected-route, A/static-route, A/default-route, P/route-preference, P/next-hop-recursion, P/route-to-forwarding, P/igp-ecmp-eligibility]
+    - [guides/ospf-neighbor.md, A/ospf-area, A/ospf-cost, A/ospf-dr, P/ospf-hello-dead, P/ospf-network-type, P/ospf-areas, P/ospf-lsa, P/ospf-summary, P/ospf-intra-inter, P/ospf-stub-nssa, P/ospf-lsa-withdrawal, P/ospfv3-neighbor, P/ospfv3-prefix-lsa]
+    - [P/isis-net, P/isis-levels, P/isis-dis, P/isis-snp-sync, P/isis-route-leaking, P/isis-wide-metric, P/isis-overload, P/isis-passive-interface]
+  topics: [routing-basics, ospf, isis]
+  review: [S09, S10, S11, S12, S13, S14, M01, M08, T02, T09, T10]
+  practice:
+    - HCIA/labs/06-单区域OSPF.md
+    - HCIP/01-核心路由协议与策略.md
+path-policy:
+  goal: 对照选路结果与实际流量，解释双出口为何走了不同路径。
+  lessons:
+    - [P/bgp-session, P/bgp-missing-prefix, P/bgp-next-hop, P/bgp-path-selection, P/bgp-route-reflector, P/bgp-hold-keepalive, P/bgp-route-refresh, P/bgp-prefix-limit, P/bgp-localpref-prefval, P/bgp-med-neighbor-as, P/bgp-as-path-prepend, P/bgp-origin-attribute]
+    - [P/ip-prefix-length, P/route-policy-order, P/route-policy-match-logic, P/bgp-community, P/bgp-community-append, P/bgp-default-advertisement, P/bgp-policy-direction-audit, E/redistribution-seed-metric, E/redistribution-route-tag, E/redistribution-prefix-allowlist, E/ospf-external-e1-e2, E/ospf-external-forwarding-address, E/redistribution-path-preference, E/redistribution-route-withdrawal]
+    - [P/pbr-traffic-match, P/pbr-next-hop-failure, P/pbr-return-path, P/pbr-local-transit, P/pbr-overlapping-classes]
+  topics: [bgp, route-control]
+  practice:
+    - HCIP/01-核心路由协议与策略.md
+    - HCIP/labs/01-双核心双出口综合实验.md
+campus-ha:
+  goal: 记录网关切换和会话恢复的时间差，定位漫游中断。
+  lessons:
+    - [P/mstp-vlan-instance, P/mstp-boundary-port, P/vrrp-gateway, P/stp-vrrp-alignment, P/switch-stacking, P/vrrp-track-priority, P/vrrp-preempt-delay]
+    - [P/bfd-detection, P/bfd-detection-time, P/tracked-static-route, P/dual-egress-failover, P/dual-egress-nat, P/dual-egress-load-sharing, P/dual-egress-inbound-announcement, P/dual-egress-recovery-stability]
+    - [P/wlan-roaming, P/wlan-forwarding-modes, P/dot1x-admission, P/radius-timeout-reject]
+  topics: [vrrp-bfd]
+  practice:
+    - HCIP/labs/01-双核心双出口综合实验.md
+live-video:
+  goal: 沿组播树找出直播中断点，用队列计数解释卡顿。
+  lessons:
+    - [P/multicast-replication, P/igmp-membership, P/igmp-querier, P/igmp-snooping]
+    - [P/pim-sm-join, P/pim-rp, P/pim-shortest-path, P/multicast-ssm, P/multicast-rpf, P/multicast-route-check, P/multicast-scope]
+    - [P/qos-classification, P/qos-marking, P/qos-policing-shaping, P/qos-queue-congestion, P/qos-token-bucket-burst, P/qos-buffer-microburst, P/multicast-qos]
+  topics: [multicast-pim, qos-diffserv]
+  practice:
+    - HCIP/02-园区高可用与QoS.md
+tenant-wan:
+  goal: 跟踪租户路由和标签，判断报文从哪个出口离开骨干。
+  lessons:
+    - [E/mpls-fec, E/ldp-label-binding, E/mpls-label-operations, E/ldp-hello-session, E/mpls-lfib-hop-check, E/mpls-label-stack-mtu, E/mpls-igp-ldp-convergence, E/mpls-fast-reroute]
+    - [E/vpn-route-distinguisher, E/mp-bgp-vpnv4-family, E/vpn-route-import, E/vpn-pe-ce-routing, E/mpls-vpn-packet, E/mpls-vpn-inter-as, E/vpn-shared-service-rt, E/vpn-prefix-limit, E/vpnv6-ipv4-transport, E/vpn-rr-path-diversity, E/vpn-site-of-origin]
+    - [E/srv6-locator-sid, E/srv6-srh-order, E/srv6-end-dt4, E/srv6-end-x, E/srv6-policy-selection, E/srv6-policy-fib-install, E/srv6-encapsulation-mtu, E/srv6-policy-oam]
+  topics: [mpls, srv6]
+  practice:
+    - HCIE/labs/00-实验平台与设备能力矩阵.md
+    - HCIE/labs/01-MPLS-BGP-VPN综合实验.md
+dc-fabric:
+  goal: 从一组临界包长算出隧道开销，复验迁移后的应用。
+  lessons:
+    - [E/spine-leaf-path, E/underlay-loopback, E/underlay-ecmp, E/underlay-ebgp-as-loop, E/underlay-bfd-timers]
+    - [E/vxlan-vni-mapping, E/vxlan-encapsulation, E/vxlan-bum, E/vxlan-mtu, E/vxlan-symmetric-irb, E/vxlan-udp-demux]
+    - [E/evpn-type-2, E/evpn-type-3, E/evpn-type-5, E/evpn-mac-mobility, E/evpn-arp-suppression, E/evpn-distributed-gateway, E/evpn-multihoming-df, E/evpn-type-1-withdrawal, E/evpn-type-4-discovery, E/evpn-esi-split-horizon, E/evpn-rr-route-distribution]
+  topics: [vxlan]
+  practice:
+    - HCIE/02-专项配置模板.md
+fault-evidence:
+  goal: 选定一条失败流，在两个观测点之间缩小故障范围。
+  lessons:
+    - [E/fault-scope, P/one-way-reachability, P/mtu-large-packets, E/capture-boundary, E/convergence-timeline]
+    - [E/rib-fib-gap, P/ecmp-partial-failure, E/ecmp-flow-fault, E/queue-drop-evidence]
+    - [E/assurance-cfm-ccm, E/assurance-cfm-loopback, E/assurance-cfm-linktrace, E/assurance-lsp-ping, E/assurance-twamp-round-trip, E/assurance-one-way-delay, E/assurance-flow-sampling, E/assurance-flow-export-delay, E/assurance-ecmp-probe-evidence]
+  topics: [cutover-tshoot]
+  practice:
+    - guides/troubleshooting-index.md
+    - HCIE/03-故障排错与割接.md
+network-ops:
+  goal: 从接口计数推导速率，区分采集缺失与真实告警。
+  lessons:
+    - [A/snmp, A/syslog, A/ntp, E/inspection-command-matrix]
+    - [A/network-automation, A/sdn, E/netconf-yang, E/inspection-schema]
+    - [E/telemetry-sampling, E/state-diff, E/inspection-errors, E/alert-persistence]
+  topics: [netconf-telemetry]
+  review: [M09]
+  practice:
+    - references/vrp-command-cheatsheet.md
+safe-cutover:
+  goal: 用容量、时间和业务结果决定下一批变更或回退。
+  lessons:
+    - [E/failure-domain, E/redundancy-capacity, E/address-summarization, E/out-of-band-management, E/forwarding-scale, E/design-acceptance]
+    - [E/cutover-baseline, E/prechange-config-diff, E/cutover-dependency-order, E/cutover-batches]
+    - [E/rollback-trigger, E/rollback-verification]
+  topics: [cutover-tshoot]
+  review: [M05]
+  practice:
+    - references/network-design-and-cutover.md
+    - HCIE/03-故障排错与割接.md

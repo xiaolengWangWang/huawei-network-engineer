@@ -4,6 +4,10 @@
 
 在仓库根目录执行 `cd huawei-datacom-studio` 后运行下列命令。若从源码首次使用离线版，先执行 `python3 scripts/build_mpa_dist.py --studio-root .` 生成离线页面。
 
+## 课程中心
+
+在首页选择“进入课程中心”，或直接打开 `offline-pages/courses.html`。主课按章学习，实验考核按题反馈，对应的短课、互动专题和复习题可从课程内访问。知识点与章节的关系见[课程地图](../guides/course-map.md)，更新与构建步骤见[课程设计](../guides/course-design.md)。
+
 ## 两种使用方式
 
 ### 方式一：免安装零服务器直接双击打开（推荐快速查阅）

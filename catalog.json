@@ -1,1 +1,282 @@
-[]
+[
+  {
+    "id": "packet-path",
+    "title": "追踪报表的第一个包",
+    "path": "curriculum/hcia/packet-path.md",
+    "type": "concept",
+    "level": "hcia",
+    "protocols": [
+      "ethernet",
+      "vrp",
+      "ipv4",
+      "arp",
+      "tcp",
+      "udp",
+      "mtu"
+    ],
+    "symptoms": [
+      "端口已亮但传输很慢",
+      "找不到下一跳",
+      "小包通大包失败"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  },
+  {
+    "id": "office-vlan",
+    "title": "跨楼层的报表为何传不回",
+    "path": "curriculum/hcia/office-vlan.md",
+    "type": "concept",
+    "level": "hcia",
+    "protocols": [
+      "vlan",
+      "trunk",
+      "vlanif",
+      "arp",
+      "stp",
+      "lacp"
+    ],
+    "symptoms": [
+      "同一交换机能通跨交换机不通",
+      "网关能通跨 VLAN 不通",
+      "双上联只有一条转发"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  },
+  {
+    "id": "client-access",
+    "title": "从连上无线到打开报表",
+    "path": "curriculum/hcia/client-access.md",
+    "type": "concept",
+    "level": "hcia",
+    "protocols": [
+      "dhcp",
+      "dns",
+      "dhcp-snooping",
+      "wlan",
+      "pppoe",
+      "ipv6",
+      "acl",
+      "nat",
+      "aaa"
+    ],
+    "symptoms": [
+      "无线已连接却打不开网页",
+      "收到错误网关",
+      "有 IPv6 地址但无法访问外网",
+      "内网可用外网不通"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  },
+  {
+    "id": "branch-routing",
+    "title": "OSPF 已经 Full，分支为何不通",
+    "path": "curriculum/hcip/branch-routing.md",
+    "type": "concept",
+    "level": "hcip",
+    "protocols": [
+      "static",
+      "ospf",
+      "isis"
+    ],
+    "symptoms": [
+      "邻居正常但分支不通",
+      "回程缺少财务网段",
+      "链路状态数据库缺少前缀"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  },
+  {
+    "id": "path-policy",
+    "title": "双出口的流量听谁指挥",
+    "path": "curriculum/hcip/path-policy.md",
+    "type": "concept",
+    "level": "hcip",
+    "protocols": [
+      "bgp",
+      "ospf",
+      "route-policy",
+      "pbr"
+    ],
+    "symptoms": [
+      "双出口选路与预期不符",
+      "路由重复引入",
+      "策略命中后回包丢失"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  },
+  {
+    "id": "campus-ha",
+    "title": "园区切换后为何仍会掉线",
+    "path": "curriculum/hcip/campus-ha.md",
+    "type": "concept",
+    "level": "hcip",
+    "protocols": [
+      "mstp",
+      "vrrp",
+      "bfd",
+      "bgp",
+      "wlan",
+      "radius"
+    ],
+    "symptoms": [
+      "网关切换后跨核心绕行",
+      "双出口切换慢",
+      "无线漫游后业务中断"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  },
+  {
+    "id": "live-video",
+    "title": "直播黑屏和卡顿从哪查",
+    "path": "curriculum/hcip/live-video.md",
+    "type": "concept",
+    "level": "hcip",
+    "protocols": [
+      "igmp",
+      "igmp-snooping",
+      "pim-sm",
+      "rpf",
+      "qos"
+    ],
+    "symptoms": [
+      "有组成员却收不到直播",
+      "组播切换后黑屏",
+      "出口繁忙时画面卡顿"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  },
+  {
+    "id": "tenant-wan",
+    "title": "追踪一条跨站点的租户路由",
+    "path": "curriculum/hcie/tenant-wan.md",
+    "type": "concept",
+    "level": "hcie",
+    "protocols": [
+      "mpls",
+      "ldp",
+      "mp-bgp",
+      "l3vpn",
+      "srv6"
+    ],
+    "symptoms": [
+      "骨干互通但租户网段不可达",
+      "收到 VPNv4 路由却未导入",
+      "SRv6 策略无流量"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  },
+  {
+    "id": "dc-fabric",
+    "title": "报表迁到异地后为何传不完",
+    "path": "curriculum/hcie/dc-fabric.md",
+    "type": "concept",
+    "level": "hcie",
+    "protocols": [
+      "vxlan",
+      "evpn",
+      "bgp",
+      "ipv4",
+      "mtu"
+    ],
+    "symptoms": [
+      "报表上传卡住",
+      "VXLAN 小包能通大包失败",
+      "迁移后主机位置错误"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  },
+  {
+    "id": "fault-evidence",
+    "title": "找出间歇性超时的第一处断点",
+    "path": "curriculum/hcie/fault-evidence.md",
+    "type": "concept",
+    "level": "hcie",
+    "protocols": [
+      "tcp",
+      "ecmp",
+      "oam",
+      "twamp"
+    ],
+    "symptoms": [
+      "同一服务有些连接超时",
+      "路由存在但流量丢失",
+      "单向时延异常"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  },
+  {
+    "id": "network-ops",
+    "title": "从巡检数据中识别真实异常",
+    "path": "curriculum/hcie/network-ops.md",
+    "type": "concept",
+    "level": "hcie",
+    "protocols": [
+      "snmp",
+      "ntp",
+      "syslog",
+      "netconf",
+      "yang",
+      "telemetry"
+    ],
+    "symptoms": [
+      "接口速率突然归零",
+      "巡检字段缺失",
+      "遥测中断后告警消失"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  },
+  {
+    "id": "safe-cutover",
+    "title": "交付一次可回退的出口迁移",
+    "path": "curriculum/hcie/safe-cutover.md",
+    "type": "concept",
+    "level": "hcie",
+    "protocols": [
+      "bgp",
+      "nat",
+      "qos"
+    ],
+    "symptoms": [
+      "出口切换后出现拥塞",
+      "试点影响多个分支",
+      "回退后业务仍然超时"
+    ],
+    "related": {
+      "labs": [],
+      "runbooks": []
+    }
+  }
+]

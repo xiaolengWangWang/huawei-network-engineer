@@ -437,6 +437,7 @@ __INPUTS__
 
     (offline_tmp / "_probe.js").write_text("window.__HDS_OFFLINE_OK__ = true;\n", encoding="utf-8")
 
+    shutil.copy2(studio / "public" / "courses.html", offline_tmp / "courses.html")
     pub_posters = studio / "public" / "posters"
     if pub_posters.exists():
         off_posters = offline_tmp / "posters"
