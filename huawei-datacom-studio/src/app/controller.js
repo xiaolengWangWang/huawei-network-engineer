@@ -2,12 +2,15 @@ import {
   applyThemeToDom,
   copyText,
   escHtml,
+  isThemeMenuOpen,
   makeRouteHref,
   rewriteDocLinks,
+  setThemeMenuOpen,
   showToast,
 } from "../lib/dom.js";
 import {
   exportProgressJson,
+  getThemeMeta,
   loadAutoRefresh24h,
   loadLastRefreshAt,
   loadMastered,
@@ -1072,24 +1075,83 @@ function _bootStudioApp(ctx) {
   });
 
   // Shell controls
-  document.getElementById("btn-open-sidebar")?.addEventListener("click", () => setSidebarOpen(true));
+  const closeThemeMenu = (opts) => setThemeMenuOpen(false, opts);
+  const selectTheme = (nextTheme) => {
+    const meta = getThemeMeta(nextTheme);
+    state.theme = meta.id;
+    saveTheme(meta.id);
+    applyThemeToDom(meta.id);
+    closeThemeMenu();
+    showToast(`已切换为${meta.label}主题`);
+  };
+
+  document.getElementById("btn-open-sidebar")?.addEventListener("click", () => {
+    closeThemeMenu();
+    setSidebarOpen(true);
+  });
   document.getElementById("btn-close-sidebar")?.addEventListener("click", () => setSidebarOpen(false));
   document.getElementById("sidebar-backdrop")?.addEventListener("click", () => setSidebarOpen(false));
-  document.getElementById("btn-open-sync")?.addEventListener("click", openSyncModal);
-  document.getElementById("btn-open-palette")?.addEventListener("click", openPalette);
-  document.getElementById("btn-open-backup")?.addEventListener("click", openBackup);
+  document.getElementById("btn-open-sync")?.addEventListener("click", () => {
+    closeThemeMenu();
+    openSyncModal();
+  });
+  document.getElementById("btn-open-palette")?.addEventListener("click", () => {
+    closeThemeMenu();
+    openPalette();
+  });
+  document.getElementById("btn-open-backup")?.addEventListener("click", () => {
+    closeThemeMenu();
+    openBackup();
+  });
 
   const goHome = () => goHomeOverview();
   document.getElementById("btn-view-overview")?.addEventListener("click", goHome);
   document.getElementById("btn-home-brand")?.addEventListener("click", goHome);
 
-  document.getElementById("btn-theme")?.addEventListener("click", () => {
-    const idx = THEME_ORDER.indexOf(state.theme);
-    state.theme = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
-    saveTheme(state.theme);
-    applyThemeToDom(state.theme);
-    const names = { dark: "深色", light: "浅色", soft: "柔色" };
-    showToast(`已切换为${names[state.theme] || "深色"}主题`);
+  document.getElementById("btn-theme")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (e.shiftKey) {
+      const idx = THEME_ORDER.indexOf(state.theme);
+      selectTheme(THEME_ORDER[(idx + 1) % THEME_ORDER.length]);
+      return;
+    }
+    setThemeMenuOpen(!isThemeMenuOpen(), { focusActive: e.detail === 0 });
+  });
+
+  document.getElementById("theme-menu")?.addEventListener("click", (e) => {
+    const opt = e.target.closest("[data-theme-choice]");
+    if (!opt) return;
+    e.stopPropagation();
+    selectTheme(opt.dataset.themeChoice);
+  });
+
+  document.getElementById("theme-menu")?.addEventListener("keydown", (e) => {
+    const menu = document.getElementById("theme-menu");
+    if (!menu) return;
+    const opts = [...menu.querySelectorAll("[data-theme-choice]")];
+    if (!opts.length) return;
+    const cur = opts.indexOf(document.activeElement);
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      opts[(cur + 1) % opts.length].focus();
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      opts[(cur - 1 + opts.length) % opts.length].focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      opts[0].focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      opts[opts.length - 1].focus();
+    } else if (e.key === "Tab") {
+      closeThemeMenu();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (isThemeMenuOpen() && !e.target.closest("#theme-picker")) {
+      closeThemeMenu();
+    }
   });
 
   const searchInput = document.getElementById("topic-search");
@@ -1718,12 +1780,18 @@ function _bootStudioApp(ctx) {
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
+      closeThemeMenu();
       if (state.paletteOpen) closeModals();
       else openPalette();
       return;
     }
 
     if (e.key === "Escape") {
+      if (isThemeMenuOpen()) {
+        e.preventDefault();
+        closeThemeMenu({ returnFocus: true });
+        return;
+      }
       if (state.flowExpanded) {
         state.flowExpanded = false;
         rerenderFlowOnly();
@@ -1805,7 +1873,7 @@ function _bootStudioApp(ctx) {
       rerenderFlowOnly();
     } else if (e.key === "v" || e.key === "V") {
       e.preventDefault();
-      state.flowView = state.flowView === "seq" ? "topo" : "seq";
+      state.flowView = state.flowView === "seq" ? "seq" : "topo";
       rerenderFlowOnly();
     } else if (e.key === "p" || e.key === "P") {
       e.preventDefault();
