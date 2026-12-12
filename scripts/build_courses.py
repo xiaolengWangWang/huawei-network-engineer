@@ -136,16 +136,48 @@ def course_questions(courses):
     return rows
 
 
+def anchor(target):
+    return target.replace("/", "-")
+
+
+def xqq_anchor(row):
+    match = re.fullmatch(r"HCI[APE] (\d+) · 第(\d+)章", row["source"])
+    if not match:
+        raise ValueError(f"无法识别课程来源 {row['source']}")
+    return f"xqq-{match[1]}-{match[2]}"
+
+
+def chapter_index(courses):
+    lines = ["| 级别 | 主课 | 按考点跳转 |", "| --- | --- | --- |"]
+    for course in courses:
+        links = " · ".join(
+            f"[{ch['point']['title']}](#{course['id']}-{i})"
+            for i, ch in enumerate(course["chapters"], 1))
+        lines.append(f"| {course['level']} | {course['title']} | {links} |")
+    return lines + [""]
+
+
 def course_questions_guide(rows):
     lines = ["# 校企桥课程目录与章节自测", "",
              "2026-12-12 核对[校企桥课程中心](https://www.xiaoqiqiao.com/new_yun/index.html#/Course)的四门课。"
              "小节按原目录排列，作业数按返回的标题条目统计，含仅标为简答题的条目。"
              "未返回作业的章节仅参考目录。自测与解析为本地编写，未核对课件正文或官方答案。", "",
              "本地章节提供相关练习，可能跨级。先口述判断依据，再展开解析。", ""]
+    groups = {}
     for row in rows:
-        lines.extend([f"## {row['source']} · {row['title']}", "",
+        groups.setdefault(row["source"].split(" · ")[0], []).append(row)
+    lines.extend(["| 课程 | 章 | 小节 | 作业标题 |", "| --- | ---: | ---: | ---: |"])
+    for name, group in groups.items():
+        lines.append(f"| [{name}](#xqq-{name.split()[-1]}) | {len(group)} | "
+                     f"{sum(len(q['sections']) for q in group)} | {sum(q['tasks'] for q in group)} |")
+    lines.extend(["", "[知识点地图](course-map.md) · [考点辨析](exam-points.md)", ""])
+    for name, group in groups.items():
+        number = name.split()[-1]
+        lines.extend([f'<a name="xqq-{number}"></a>', "", f"## {name}", ""])
+        for row in group:
+            lines.extend([f'<a name="{xqq_anchor(row)}"></a>', "", f"### {row['source'].split(' · ')[1]} · {row['title']}", "",
                       "、".join(row["sections"]), "",
-                      f"作业标题 {row['tasks']} 条 · [关联学习 · {row['lesson']}](../{row['path']})", "",
+                      f"作业标题 {row['tasks']} 条 · [关联学习 · {row['lesson']}](course-map.md#{anchor(row['target'])})", "",
                       f"**{row['prompt']}**", "", "<details><summary>查看解析</summary>", "",
                       row["why"], "", "</details>", ""])
     return "\n".join(lines)
@@ -156,15 +188,20 @@ def review_guide(data):
              "先判断每条陈述，再展开解析。判断题为课程原创，专题问答提取自仓库原文。"
              "设备行为与命令需结合具体型号及版本核对。", "",
              "[知识点地图](course-map.md) · [大纲对照](course-design.md)", ""]
+    lines.extend(chapter_index(data["courses"]))
+    lines.extend(["[跳到专题口述练习](#oral)", ""])
     for course in data["courses"]:
         lines.extend([f"## {course['level']} · [{course['title']}](../{course['path']})", ""])
-        for chapter in course["chapters"]:
+        for i, chapter in enumerate(course["chapters"], 1):
+            key = f"{course['id']}-{i}"
+            lines.extend([f'<a name="{key}"></a>', "", f"### {chapter['title']}", ""])
             point = chapter["point"]
             verdict = "正确" if point["answer"] else "错误"
             lines.extend([f"**{point['title']}**　{point['prompt']}", "",
                           "<details><summary>查看解析</summary>", "",
-                          f"{verdict}。{point['why']}", "", "</details>", ""])
-    lines.extend(["## 专题口述练习", ""])
+                          f"{verdict}。{point['why']}", "",
+                          f"[回看原理与验证任务](course-map.md#{key})", "", "</details>", ""])
+    lines.extend(['<a name="oral"></a>', "", "## 专题口述练习", ""])
     for topic in data["interviews"]:
         lines.extend([f"### [{topic['title']}](../{topic['path']}#考证与面试自测)", ""])
         for item in topic["items"]:
@@ -203,19 +240,39 @@ def assemble():
             "xqq": course_questions(courses)}
 
 
-def course_map(courses):
+def course_map(courses, rows):
+    notes = yaml.safe_load(read(ROOT / "curriculum/knowledge.yml"))
+    titles = [ch["point"]["title"] for c in courses for ch in c["chapters"]]
+    if len(set(titles)) != len(titles) or set(titles) != set(notes):
+        raise ValueError(f"检查章节考点与知识点的对应关系 {set(titles) ^ set(notes)}")
+    related = {}
+    for row in rows:
+        related.setdefault(anchor(row["target"]), []).append(row)
     lines = [
         "# 数通课程与知识点地图", "",
-        "从业务问题进入课程。每章列出配套短课，点击标题可查看原理、流程图和练习。"
-        "短课标签代表原始课程难度，可跨级选读。", "",
-        "[考点与专题自测](exam-points.md) · [课程中心下载](../huawei-datacom-studio/public/courses.html) · "
-        "[课程设计与依据](course-design.md) · [按现象排查](troubleshooting-index.md)", "",
+        "按表格从左到右学习每门课。复习时可直接点击考点，先用自己的话解释原理，再完成验证任务。"
+        "短课前的级别表示原始难度，部分章节跨级选读。", "",
+        "[按认证顺序学习](datacom-roadmap.md) · [按现象排查](troubleshooting-index.md) · "
+        "[考点与专题自测](exam-points.md) · [校企桥章节](xqq.md) · "
+        "[课程中心下载](../huawei-datacom-studio/public/courses.html) · [大纲对照](course-design.md)", "",
+        '<a name="index"></a>', "", "## 考点速查", "",
+        *chapter_index(courses),
     ]
     for course in courses:
         lines.extend([f"## {course['level']} · [{course['title']}](../{course['path']})",
                       "", course["goal"], ""])
-        for chapter in course["chapters"]:
-            lines.extend([f"### {chapter['title']}", ""])
+        for i, chapter in enumerate(course["chapters"], 1):
+            key = f"{course['id']}-{i}"
+            title = chapter["point"]["title"]
+            concept, task = notes[title]
+            if not concept or not task:
+                raise ValueError(f"{title} 缺少原理或验证任务")
+            links = [f"[考点辨析](exam-points.md#{key})"]
+            for row in related.get(key, []):
+                links.append(f"[{row['source']}](xqq.md#{xqq_anchor(row)})")
+            lines.extend([f'<a name="{key}"></a>', "", f"### {chapter['title']}", "",
+                          f"**{title}**　{concept}", "", f"**验证任务**　{task}", "",
+                          " · ".join(links + ["[返回速查](#index)"]), ""])
             for item in chapter["lessons"]:
                 level = item["path"].split("/")[0] if item["path"].startswith("HCI") else "HCIA"
                 lines.append(f"- {level} · [{item['title']}](../{item['path']})")
@@ -238,7 +295,7 @@ def main():
     source = ROOT / "scripts/course-center"
     html = read(source / "index.html").replace("/* STYLE */", read(source / "style.css"))
     html = html.replace("/* SCRIPT */", read(source / "app.js")).replace("/* CONTENT */", payload)
-    outputs = {GUIDE: course_map(courses), GUIDE.with_name("exam-points.md"): review_guide(data), CENTER: html}
+    outputs = {GUIDE: course_map(courses, data["xqq"]), GUIDE.with_name("exam-points.md"): review_guide(data), CENTER: html}
     outputs[GUIDE.with_name("xqq.md")] = course_questions_guide(data["xqq"])
     for path, text in outputs.items():
         if args.check:
