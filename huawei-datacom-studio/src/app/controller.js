@@ -8,6 +8,7 @@ import {
   setThemeMenuOpen,
   showToast,
 } from "../lib/dom.js";
+import { formatPlainInline, getPlainGuide } from "../lib/plainGuides.js";
 import {
   exportProgressJson,
   getThemeMeta,
@@ -161,6 +162,11 @@ export function renderTopicPage(ctx, topic, state) {
         </div>
       </div>
       <div class="core-callout"><span class="core-kicker">核心结论</span>${topic.core}</div>
+      ${(() => {
+        const pg = getPlainGuide(topic.id);
+        if (!pg || !pg.tldr) return "";
+        return `<div class="plain-hero-callout"><span class="plain-hero-kicker">说人话</span><span>${formatPlainInline(pg.tldr)}</span></div>`;
+      })()}
       ${(() => {
         const links = (ctx.courseBacklinks && ctx.courseBacklinks[topic.route]) || [];
         if (!links.length) return "";
