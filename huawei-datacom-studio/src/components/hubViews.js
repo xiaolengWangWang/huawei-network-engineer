@@ -1,4 +1,5 @@
 import { escHtml, makeRouteHref } from "../lib/dom.js";
+import { getPlainGuide, stripPlainMarkup } from "../lib/plainGuides.js";
 import { renderMiniFlowSvg } from "./flowDiagram.js";
 import { renderBlocks } from "./theoryPanel.js";
 import { filterManifestTopics, matchesSearch } from "./shell.js";
@@ -74,6 +75,10 @@ function renderTopicCard(ctx, state, t, { withThumb = false } = {}) {
       ${withThumb ? `<div class="poster-thumb">${renderMiniFlowSvg(t)}</div>` : ""}
       <div class="ov-card-title">${escHtml(t.navLabel)}</div>
       <div class="ov-card-flow">${escHtml(t.flowTitle)}</div>
+      ${(() => {
+        const pg = getPlainGuide(t.id);
+        return pg && pg.tldr ? `<div class="ov-card-plain">${escHtml(stripPlainMarkup(pg.tldr))}</div>` : "";
+      })()}
       <div class="ov-card-foot">
         <span class="mono-sm ov-route">${escHtml(t.route)}</span>
         <span>${t.nodeCount} 节点 · ${t.stepCount} 步 →</span>
