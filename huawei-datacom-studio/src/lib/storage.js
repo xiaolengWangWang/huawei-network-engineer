@@ -23,10 +23,26 @@ export function saveMastered(set) {
   }
 }
 
-export const THEME_ORDER = ["dark", "light", "soft"];
+export const THEME_CATALOG = [
+  { id: "dark", label: "深色", desc: "深蓝实验室", tone: "dark", swatches: ["#070c17", "#101a2f", "#38bdf8"] },
+  { id: "nord", label: "极光", desc: "北欧雾蓝", tone: "dark", swatches: ["#1e2430", "#293140", "#88c0d0"] },
+  { id: "graphite", label: "暮砂", desc: "暖炭低蓝光", tone: "dark", swatches: ["#171614", "#25221e", "#e5a955"] },
+  { id: "forest", label: "松夜", desc: "深林运维", tone: "dark", swatches: ["#0c1512", "#152620", "#3fd0a1"] },
+  { id: "light", label: "浅色", desc: "清爽亮白", tone: "light", swatches: ["#f2f5fa", "#ffffff", "#0284c7"] },
+  { id: "soft", label: "柔色", desc: "燕麦暖纸", tone: "light", swatches: ["#f2eee6", "#faf7f2", "#3b7a8c"] },
+  { id: "sage", label: "竹韵", desc: "豆沙护眼绿", tone: "light", swatches: ["#e7efe9", "#f4f8f5", "#27735d"] },
+  { id: "mist", label: "雾岚", desc: "清冷雾灰蓝", tone: "light", swatches: ["#e9edf4", "#f6f8fb", "#4c5fa8"] },
+];
+
+export const THEME_ORDER = THEME_CATALOG.map((item) => item.id);
 
 export function normalizeTheme(theme) {
-  return theme === "light" || theme === "soft" ? theme : "dark";
+  return THEME_ORDER.includes(theme) ? theme : "dark";
+}
+
+export function getThemeMeta(theme) {
+  const mode = normalizeTheme(theme);
+  return THEME_CATALOG.find((item) => item.id === mode) || THEME_CATALOG[0];
 }
 
 export function loadTheme() {

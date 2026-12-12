@@ -1,3 +1,5 @@
+import { getThemeMeta, THEME_CATALOG } from "./storage.js";
+
 export function escHtml(str) {
   return String(str == null ? "" : str)
     .replace(/&/g, "&amp;")
@@ -64,49 +66,132 @@ export function rewriteDocLinks(container, ctx) {
   });
 }
 
-const THEME_META = {
-  dark: { label: "深色", nextLabel: "浅色" },
-  light: { label: "浅色", nextLabel: "柔色" },
-  soft: { label: "柔色", nextLabel: "深色" },
-};
+const THEME_GROUPS = [
+  { tone: "dark", title: "深色系" },
+  { tone: "light", title: "浅色与护眼" },
+];
 
-export function applyThemeToDom(theme) {
-  const mode = theme === "light" || theme === "soft" ? theme : "dark";
-  document.documentElement.setAttribute("data-theme", mode);
-  const btn = document.getElementById("btn-theme");
-  if (btn) {
-    btn.classList.add("theme-toggle-btn");
-    const meta = THEME_META[mode];
-    const tip = `当前：${meta.label}主题（点击切换为${meta.nextLabel}）`;
-    btn.setAttribute("title", tip);
-    btn.setAttribute("aria-label", tip);
-    btn.dataset.themeMode = mode;
-
-    if (!document.getElementById("icon-soft")) {
-      const tpl = document.createElement("template");
-      tpl.innerHTML =
-        '<svg id="icon-soft" class="hidden" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M16.4 4.2c-5.4.1-9.8 2.8-11.2 8.2-.4 1.4-.3 2.5-.1 3.2 1 .2 2.2.2 3.5-.1 5.1-1.3 7.7-5.6 7.8-11.3Z"/>' +
-        '<path d="M5.1 15.6c2.1-2.5 4.7-4.9 7.8-6.8"/>' +
-        "</svg>";
-      const svg = tpl.content.firstElementChild;
-      if (svg) btn.appendChild(svg);
-    }
-
-    let labelEl = document.getElementById("theme-btn-label");
-    if (!labelEl) {
-      labelEl = document.createElement("span");
-      labelEl.id = "theme-btn-label";
-      labelEl.className = "theme-btn-label";
-      btn.appendChild(labelEl);
-    }
-    labelEl.textContent = meta.label;
+function ensureThemePickerDom(btn) {
+  let picker = document.getElementById("theme-picker");
+  if (!picker && btn.parentElement) {
+    picker = document.createElement("div");
+    picker.id = "theme-picker";
+    picker.className = "theme-picker";
+    btn.parentElement.insertBefore(picker, btn);
+    picker.appendChild(btn);
   }
 
-  const sun = document.getElementById("icon-sun");
-  const moon = document.getElementById("icon-moon");
-  const soft = document.getElementById("icon-soft");
-  if (sun) sun.classList.toggle("hidden", mode !== "light");
-  if (moon) moon.classList.toggle("hidden", mode !== "dark");
-  if (soft) soft.classList.toggle("hidden", mode !== "soft");
+  let swatch = btn.querySelector(".theme-trigger-swatch");
+  if (!swatch) {
+    btn.innerHTML =
+      '<span class="theme-trigger-swatch" aria-hidden="true"></span>' +
+      '<span id="theme-btn-label" class="theme-btn-label"></span>' +
+      '<svg class="theme-btn-caret" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M2.6 4.5 6 7.8l3.4-3.3"/>' +
+      "</svg>";
+    swatch = btn.querySelector(".theme-trigger-swatch");
+  }
+
+  let menu = document.getElementById("theme-menu");
+  if (!menu && picker) {
+    menu = document.createElement("div");
+    menu.id = "theme-menu";
+    menu.className = "theme-menu hidden";
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", "选择界面主题");
+    picker.appendChild(menu);
+  }
+
+  if (menu && !menu.dataset.rendered) {
+    menu.innerHTML = THEME_GROUPS.map((group) => {
+      const items = THEME_CATALOG.filter((item) => item.tone === group.tone);
+      const cards = items
+        .map(
+          (item) =>
+            `<button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-choice="${escHtml(item.id)}">` +
+            `<span class="theme-option-top">` +
+            `<span class="theme-option-swatches" aria-hidden="true">` +
+            `<span class="theme-swatch-dot" style="background:${item.swatches[0]}"></span>` +
+            `<span class="theme-swatch-dot" style="background:${item.swatches[1]}"></span>` +
+            `<span class="theme-swatch-dot is-accent" style="background:${item.swatches[2]}"></span>` +
+            `</span>` +
+            `<svg class="theme-option-check" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 8.4 6.5 11.4 12.6 5"/></svg>` +
+            `</span>` +
+            `<span class="theme-option-name">${escHtml(item.label)}</span>` +
+            `<span class="theme-option-desc">${escHtml(item.desc)}</span>` +
+            `</button>`
+        )
+        .join("");
+      return (
+        `<div class="theme-menu-group">` +
+        `<div class="theme-menu-title">${escHtml(group.title)}</div>` +
+        `<div class="theme-menu-grid">${cards}</div>` +
+        `</div>`
+      );
+    }).join("");
+    menu.dataset.rendered = "1";
+  }
+
+  return { swatch, menu };
+}
+
+export function isThemeMenuOpen() {
+  const menu = document.getElementById("theme-menu");
+  return Boolean(menu && !menu.classList.contains("hidden"));
+}
+
+export function setThemeMenuOpen(open, opts = {}) {
+  const btn = document.getElementById("btn-theme");
+  const menu = document.getElementById("theme-menu");
+  if (!btn || !menu) return false;
+  const wasOpen = !menu.classList.contains("hidden");
+  const next = Boolean(open);
+  menu.classList.toggle("hidden", !next);
+  btn.setAttribute("aria-expanded", next ? "true" : "false");
+  btn.classList.toggle("is-open", next);
+  if (next && opts.focusActive) {
+    const active =
+      menu.querySelector('.theme-option[aria-checked="true"]') ||
+      menu.querySelector(".theme-option");
+    active?.focus();
+  } else if (!next && wasOpen && opts.returnFocus) {
+    btn.focus();
+  }
+  return wasOpen !== next;
+}
+
+export function applyThemeToDom(theme) {
+  const meta = getThemeMeta(theme);
+  document.documentElement.setAttribute("data-theme", meta.id);
+  document.documentElement.setAttribute("data-theme-tone", meta.tone);
+
+  const btn = document.getElementById("btn-theme");
+  if (!btn) return;
+
+  btn.classList.add("theme-toggle-btn");
+  btn.setAttribute("aria-haspopup", "menu");
+  btn.setAttribute("aria-controls", "theme-menu");
+  if (!btn.hasAttribute("aria-expanded")) {
+    btn.setAttribute("aria-expanded", "false");
+  }
+  const tip = `当前：${meta.label}主题（点击选择主题，Shift+点击快速切换）`;
+  btn.setAttribute("title", tip);
+  btn.setAttribute("aria-label", tip);
+  btn.dataset.themeMode = meta.id;
+
+  const { swatch, menu } = ensureThemePickerDom(btn);
+  if (swatch) {
+    swatch.style.setProperty("--swatch-bg", meta.swatches[0]);
+    swatch.style.setProperty("--swatch-accent", meta.swatches[2]);
+  }
+  const labelEl = document.getElementById("theme-btn-label");
+  if (labelEl) labelEl.textContent = meta.label;
+
+  if (menu) {
+    menu.querySelectorAll("[data-theme-choice]").forEach((opt) => {
+      const selected = opt.dataset.themeChoice === meta.id;
+      opt.classList.toggle("is-active", selected);
+      opt.setAttribute("aria-checked", selected ? "true" : "false");
+    });
+  }
 }

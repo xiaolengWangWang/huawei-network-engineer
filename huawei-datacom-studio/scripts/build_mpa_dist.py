@@ -121,11 +121,12 @@ def load_export_json(path: Path, const_name: str) -> dict:
 def render_shell_html(page_title: str, head_style: str, body_script: str, topic_count: int, page_count: int, docs_ver_short: str) -> str:
     t_esc = html.escape(page_title, quote=True)
     return f"""<!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" data-theme-tone="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{t_esc}</title>
+  <script>(function(){{try{{var t=localStorage.getItem("huawei_datacom_studio_theme_v1");var d={{dark:"dark",nord:"dark",graphite:"dark",forest:"dark",light:"light",soft:"light",sage:"light",mist:"light"}};if(t&&d[t]){{document.documentElement.setAttribute("data-theme",t);document.documentElement.setAttribute("data-theme-tone",d[t]);}}}}catch(e){{}}}})();</script>
   {head_style}
 </head>
 <body>
@@ -138,9 +139,9 @@ def render_shell_html(page_title: str, head_style: str, body_script: str, topic_
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
               <rect x="2" y="2" width="24" height="24" rx="7" stroke="currentColor" stroke-width="2" opacity="0.35"/>
-              <circle cx="8.5" cy="9.5" r="2.6" fill="#38bdf8"/>
-              <circle cx="19.5" cy="9.5" r="2.6" fill="#a78bfa"/>
-              <circle cx="14" cy="19" r="2.8" fill="#34d399"/>
+              <circle cx="8.5" cy="9.5" r="2.6" fill="var(--accent, #38bdf8)"/>
+              <circle cx="19.5" cy="9.5" r="2.6" fill="var(--proto, #a78bfa)"/>
+              <circle cx="14" cy="19" r="2.8" fill="var(--ok, #34d399)"/>
               <path d="M11 9.5h6M9.8 11.7l3 5.2M18.2 11.7l-3 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
           </span>
@@ -219,20 +220,16 @@ def render_shell_html(page_title: str, head_style: str, body_script: str, topic_
             <span>快速跳转</span>
             <kbd>Ctrl K</kbd>
           </button>
-          <button id="btn-theme" type="button" class="icon-btn theme-toggle-btn" data-theme-mode="dark" aria-label="当前：深色主题（点击切换为浅色）" title="当前：深色主题（点击切换为浅色）">
-            <svg id="icon-sun" class="hidden" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-              <circle cx="10" cy="10" r="3.6"/>
-              <path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3"/>
-            </svg>
-            <svg id="icon-moon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/>
-            </svg>
-            <svg id="icon-soft" class="hidden" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M16.4 4.2c-5.4.1-9.8 2.8-11.2 8.2-.4 1.4-.3 2.5-.1 3.2 1 .2 2.2.2 3.5-.1 5.1-1.3 7.7-5.6 7.8-11.3Z"/>
-              <path d="M5.1 15.6c2.1-2.5 4.7-4.9 7.8-6.8"/>
-            </svg>
-            <span id="theme-btn-label" class="theme-btn-label">深色</span>
-          </button>
+          <div id="theme-picker" class="theme-picker">
+            <button id="btn-theme" type="button" class="icon-btn theme-toggle-btn" data-theme-mode="dark" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu" aria-label="当前：深色主题（点击选择主题，Shift+点击快速切换）" title="当前：深色主题（点击选择主题，Shift+点击快速切换）">
+              <span class="theme-trigger-swatch" aria-hidden="true"></span>
+              <span id="theme-btn-label" class="theme-btn-label">深色</span>
+              <svg class="theme-btn-caret" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.6 4.5 6 7.8l3.4-3.3"/>
+              </svg>
+            </button>
+            <div id="theme-menu" class="theme-menu hidden" role="menu" aria-label="选择界面主题"></div>
+          </div>
         </div>
       </header>
 
